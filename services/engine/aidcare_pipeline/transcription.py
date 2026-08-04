@@ -26,57 +26,40 @@ def load_whisper_model():
     print("Transcription: Using OpenAI Whisper API (no local model to load).")
 
 
-def transcribe_audio_local(audio_file_path: str, language: str = None) -> str:
+def transcribe_audio_local(audio_file_path: str, language: str = None,
+                           provider: str = None) -> str:
     """
-    Transcribe audio using the OpenAI Whisper API.
+    Transcribe audio via the pluggable ASR provider abstraction.
+
+    The same providers power the benchmark (aidcare_pipeline/asr/), so the model
+    serving users is exactly the model we benchmark. Backward compatible: with no
+    `provider`, uses ASR_DEFAULT_PROVIDER (default 'openai'), preserving the prior
+    OpenAI-transcription behaviour and the (text) return type.
 
     Args:
         audio_file_path: Path to the audio file (mp3, wav, webm, m4a, etc.)
-        language: Optional BCP-47 language code hint (e.g., 'ha', 'yo', 'ig').
-                  Passed to Whisper API for improved accuracy.
+        language: Optional language-code hint ('ha', 'yo', 'ig', 'pcm', 'en').
+        provider: Optional ASR provider name ('sahara'|'openai'|'gemini'|'mms').
+                  Defaults to env ASR_DEFAULT_PROVIDER.
 
     Returns:
         Transcribed text string
 
     Raises:
-        ValueError: If OPENAI_API_KEY is not set
         FileNotFoundError: If the audio file does not exist
-        openai.OpenAIError: If the API call fails
+        RuntimeError: If the selected provider fails or is unavailable
     """
-    if not OPENAI_API_KEY:
-        raise ValueError("OPENAI_API_KEY environment variable is not set.")
-
     if not os.path.exists(audio_file_path):
         raise FileNotFoundError(f"Audio file not found: {audio_file_path}")
 
-    # Resolve Whisper language code
-    whisper_language = None
-    if language:
-        whisper_language = _WHISPER_LANGUAGE_MAP.get(language, 'en')
+    from aidcare_pipeline.asr import get_provider, DEFAULT_PROVIDER
+    provider_name = provider or DEFAULT_PROVIDER
 
-    print(f"Transcribing via OpenAI Whisper API: {audio_file_path} "
-          f"(language hint: {whisper_language or 'auto-detect'})...")
-
-    try:
-        from openai import OpenAI
-        client = OpenAI(api_key=OPENAI_API_KEY)
-
-        with open(audio_file_path, "rb") as audio_file:
-            kwargs = {
-                "model": "whisper-1",
-                "file": audio_file,
-                "response_format": "text",
-            }
-            if whisper_language:
-                kwargs["language"] = whisper_language
-
-            transcript = client.audio.transcriptions.create(**kwargs)
-
-        # When response_format="text", the API returns a plain string
-        transcript_text = transcript.strip() if isinstance(transcript, str) else str(transcript).strip()
-        print(f"Transcription successful ({len(transcript_text)} chars).")
-        return transcript_text
-
-    except Exception as e:
-        print(f"Error during OpenAI Whisper transcription for {audio_file_path}: {e}")
-        raise
+    print(f"Transcribing via ASR provider '{provider_name}': {audio_file_path} "
+          f"(language hint: {language or 'auto-detect'})...")
+    result = get_provider(provider_name).transcribe(audio_file_path, language)
+    if not result.ok:
+        raise RuntimeError(f"ASR provider '{provider_name}' failed: {result.error}")
+    print(f"Transcription successful ({len(result.text)} chars, "
+          f"{result.latency_ms:.0f}ms).")
+    return result.text

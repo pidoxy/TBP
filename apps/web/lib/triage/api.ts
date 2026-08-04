@@ -5,6 +5,24 @@ import { LanguageCode, NaijaTriageResult } from '@/lib/triage/types';
 
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL || ''}/api/v1`;
 
+// Preserve the real filename/extension so the ASR backend infers the correct
+// audio format. MediaRecorder blobs are webm; uploaded files keep their own name
+// (a .mp3 mislabeled as .webm makes OpenAI reject it as "corrupted/unsupported").
+function audioFileName(blob: Blob): string {
+  if (typeof File !== 'undefined' && blob instanceof File && blob.name) return blob.name;
+  const t = blob.type || '';
+  const ext = t.includes('mp4') || t.includes('m4a')
+    ? 'm4a'
+    : t.includes('mpeg') || t.includes('mp3')
+      ? 'mp3'
+      : t.includes('wav')
+        ? 'wav'
+        : t.includes('ogg')
+          ? 'ogg'
+          : 'webm';
+  return `recording.${ext}`;
+}
+
 // ---------------------------------------------------------------------------
 // Multilingual conversation continuation
 // ---------------------------------------------------------------------------
@@ -82,7 +100,8 @@ export async function processText(
 
 export async function processAudio(
   audioBlob: Blob,
-  language: LanguageCode
+  language: LanguageCode,
+  provider?: AsrProviderName
 ): Promise<{
   transcript?: string;
   triage_recommendation?: {
@@ -92,12 +111,15 @@ export async function processAudio(
   };
   extracted_symptoms?: string[];
   language?: string;
-  // Transcription-only response (when used as interim step)
+  // Full-pipeline response names the transcript `input_transcript`;
+  // the transcription-only path uses `transcript_text`.
+  input_transcript?: string;
   transcript_text?: string;
 }> {
   const formData = new FormData();
-  formData.append('audio_file', audioBlob, 'recording.webm');
+  formData.append('audio_file', audioBlob, audioFileName(audioBlob));
   formData.append('language', language);
+  if (provider) formData.append('provider', provider);
 
   const res = await fetch(`${API_BASE_URL}/naija/process_audio/`, {
     method: 'POST',
@@ -109,6 +131,61 @@ export async function processAudio(
     throw new Error(`Audio API error ${res.status}: ${err}`);
   }
 
+  return res.json();
+}
+
+// ---------------------------------------------------------------------------
+// Code-switch ASR: model picker + side-by-side "compare models" panel
+// ---------------------------------------------------------------------------
+
+export type AsrProviderName = 'sahara' | 'openai' | 'gemini' | 'mms';
+
+export interface AsrProviderStatus {
+  name: AsrProviderName;
+  available: boolean;
+  reason: string;
+}
+
+export interface AsrCompareEntry {
+  provider: AsrProviderName;
+  available: boolean;
+  reason?: string;
+  model?: string;
+  text?: string;
+  latency_ms?: number;
+  error?: string | null;
+  wer?: number; // present only when a reference transcript was supplied
+  cer?: number;
+}
+
+// GET /asr/providers — which models are usable right now (drives the picker)
+export async function getAsrProviders(): Promise<AsrProviderStatus[]> {
+  const res = await fetch(`${API_BASE_URL}/asr/providers/`);
+  if (!res.ok) throw new Error(`ASR providers error ${res.status}`);
+  const data = await res.json();
+  return data.providers as AsrProviderStatus[];
+}
+
+// POST /asr/compare — run ALL models on one clip; WER/CER when reference given
+export async function compareModels(
+  audioBlob: Blob,
+  language: LanguageCode,
+  opts?: { reference?: string; providers?: AsrProviderName[] }
+): Promise<{ language: string; reference: string | null; results: AsrCompareEntry[] }> {
+  const formData = new FormData();
+  formData.append('audio_file', audioBlob, audioFileName(audioBlob));
+  formData.append('language', language);
+  if (opts?.reference) formData.append('reference', opts.reference);
+  if (opts?.providers?.length) formData.append('providers', opts.providers.join(','));
+
+  const res = await fetch(`${API_BASE_URL}/asr/compare/`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`ASR compare error ${res.status}: ${err}`);
+  }
   return res.json();
 }
 

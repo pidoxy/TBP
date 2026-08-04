@@ -966,11 +966,14 @@ async def naija_process_text(
 async def naija_process_audio(
     audio_file: UploadFile = File(...),
     language: str = Form("en"),
+    provider: str = Form(""),
     retriever: GuidelineRetriever = Depends(get_chw_retriever_dependency),
 ):
     """
     Audio triage pipeline for Nigerian local languages.
-    Whisper is given a language hint for better accuracy.
+    `provider` selects the ASR model ('sahara'|'openai'|'gemini'|'mms'); empty =
+    server default (ASR_DEFAULT_PROVIDER). The chosen provider is the same code
+    path the benchmark scores.
     """
     unique_suffix = f"{int(time.time() * 1000)}_naija_{audio_file.filename}"
     file_path = os.path.join(TEMP_AUDIO_DIR, unique_suffix)
@@ -979,8 +982,12 @@ async def naija_process_audio(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(audio_file.file, buffer)
 
-        print(f"Naija Audio Mode [{language}] - Transcribing with language hint...")
-        transcript = transcribe_audio_local(file_path, language=language if language != 'pcm' else None)
+        print(f"Naija Audio Mode [{language}] - Transcribing (provider={provider or 'default'})...")
+        transcript = transcribe_audio_local(
+            file_path,
+            language=language if language != 'pcm' else None,
+            provider=provider or None,
+        )
         if not transcript:
             raise HTTPException(status_code=500, detail="Transcription failed or returned empty.")
         print(f"Naija Audio Mode [{language}] - Transcript: {transcript[:100]}...")
@@ -995,6 +1002,97 @@ async def naija_process_audio(
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Naija audio processing error: {str(e)}")
+    finally:
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except Exception:
+                pass
+
+
+@app.get("/asr/providers/")
+async def asr_providers():
+    """List ASR providers and whether each is usable right now (key/deps present).
+    The frontend uses this to populate the model picker and disable unavailable ones."""
+    from aidcare_pipeline.asr import available_providers
+    avail = available_providers()
+    return {
+        "providers": [
+            {"name": name, "available": reason == "", "reason": reason}
+            for name, reason in avail.items()
+        ]
+    }
+
+
+@app.post("/asr/compare/")
+async def asr_compare(
+    audio_file: UploadFile = File(...),
+    language: str = Form("en"),
+    reference: str = Form(""),
+    providers: str = Form(""),
+):
+    """Run the SAME clip through multiple ASR providers for the side-by-side demo
+    panel. Returns each provider's transcript + latency, and WER/CER when a
+    `reference` gold transcript is supplied. Unavailable providers are reported,
+    not silently skipped."""
+    import asyncio
+    from starlette.concurrency import run_in_threadpool
+    from aidcare_pipeline.asr import (
+        get_provider, registered_names, available_providers,
+    )
+    from benchmark.metrics import SampleScore
+
+    wanted = [p.strip() for p in providers.split(",") if p.strip()] or registered_names()
+    avail = available_providers()
+    # Cap per-model wall-clock so a slow/first-run-downloading model (e.g. MMS
+    # pulling weights) reports a timeout instead of stalling the whole panel.
+    per_model_timeout = float(os.getenv("ASR_COMPARE_TIMEOUT_S", "45"))
+
+    unique_suffix = f"{int(time.time() * 1000)}_compare_{audio_file.filename}"
+    file_path = os.path.join(TEMP_AUDIO_DIR, unique_suffix)
+    try:
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(audio_file.file, buffer)
+
+        lang = language if language != 'pcm' else None
+
+        async def run_one(name: str) -> dict:
+            if avail.get(name, "unknown") != "":
+                return {"provider": name, "available": False,
+                        "reason": avail.get(name, "unknown provider")}
+            # Providers are sync (some CPU-bound/blocking, e.g. MMS) — run each in
+            # a worker thread so they execute concurrently and never block the loop.
+            try:
+                res = await asyncio.wait_for(
+                    run_in_threadpool(get_provider(name).transcribe, file_path, lang),
+                    timeout=per_model_timeout,
+                )
+            except asyncio.TimeoutError:
+                return {"provider": name, "available": True,
+                        "error": f"timeout after {per_model_timeout:.0f}s "
+                                 f"(model may be loading weights on first run)"}
+            entry = {
+                "provider": name, "available": True, "model": res.model,
+                "text": res.text, "latency_ms": round(res.latency_ms or 0, 1),
+                "error": res.error,
+            }
+            if reference.strip() and res.ok:
+                sc = SampleScore.compute(reference, res.text)
+                entry["wer"] = round(sc.wer_norm, 3)
+                entry["cer"] = round(sc.cer_norm, 3)
+            return entry
+
+        results = await asyncio.gather(*[run_one(n) for n in wanted])
+
+        # Rank available+scored results by WER (best first) for the panel.
+        def _key(r):
+            return (not r.get("available"), r.get("wer", 1.0) if "wer" in r else 1.0)
+        results = sorted(results, key=_key)
+        return {"language": language, "reference": reference or None, "results": results}
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"ASR compare error: {str(e)}")
     finally:
         if os.path.exists(file_path):
             try:

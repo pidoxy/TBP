@@ -13,6 +13,7 @@ import patientRouter from "@/routes/patient.router";
 import consultationRouter from "@/routes/consultation.router";
 import transcribeRouter from "@/routes/transcribe.router";
 import naijaRouter from "@/routes/naija.router";
+import asrRouter from "@/routes/asr.router";
 import ttsRouter from "@/routes/tts.router";
 import dotenv from "dotenv";
 import morgan from "morgan";
@@ -72,6 +73,7 @@ app.use("/api/v1/patients", patientRouter);
 app.use("/api/v1/consultations", consultationRouter);
 app.use("/api/v1/transcribe", transcribeRouter);
 app.use("/api/v1/naija", naijaRouter);
+app.use("/api/v1/asr", asrRouter);
 app.use("/api/v1/tts", ttsRouter);
 app.get("/health", (_req, res) => {
   res.status(200).json({

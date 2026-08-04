@@ -30,6 +30,16 @@ export const streamMultipartToEngine = async <T = unknown>(
   return response.data as T;
 };
 
+/** Server-to-server JSON GET from the Engine. */
+export const getJsonFromEngine = async <T = unknown>(
+  enginePath: string
+): Promise<T> => {
+  const response = await axios.get(`${ENGINE_URL}${enginePath}`, {
+    headers: { accept: "application/json" },
+  });
+  return response.data as T;
+};
+
 /** Server-to-server JSON call to the Engine. */
 export const postJsonToEngine = async <T = unknown>(
   enginePath: string,

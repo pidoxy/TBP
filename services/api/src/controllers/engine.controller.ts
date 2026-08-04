@@ -5,6 +5,7 @@ import {
   streamMultipartToEngine,
   postJsonToEngine,
   postJsonToEngineBinary,
+  getJsonFromEngine,
 } from "@/lib/engine";
 
 /**
@@ -59,6 +60,20 @@ export const naijaProcessAudio = catchAsync(
     return res.status(StatusCodes.OK).json(data);
   }
 );
+
+// ── ASR (code-switch benchmark) proxies ──────────────────────────────────────
+
+// GET /api/v1/asr/providers  ->  Engine /asr/providers/
+export const asrProviders = catchAsync(async (_req: Request, res: Response) => {
+  const data = await getJsonFromEngine("/asr/providers/");
+  return res.status(StatusCodes.OK).json(data);
+});
+
+// POST /api/v1/asr/compare  ->  Engine /asr/compare/  (multipart: one clip, all models)
+export const asrCompare = catchAsync(async (req: Request, res: Response) => {
+  const data = await streamMultipartToEngine(req, `/asr/compare/`);
+  return res.status(StatusCodes.OK).json(data);
+});
 
 // POST /api/v1/tts/generate  ->  Engine /tts/generate/  (returns audio/mpeg)
 export const ttsGenerate = catchAsync(async (req: Request, res: Response) => {

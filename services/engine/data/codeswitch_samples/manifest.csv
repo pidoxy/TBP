@@ -1,0 +1,3 @@
+sample_id,audio_path,reference,language_pair,domain,accent_country,device_type,noise_condition,snr_db,consent,speaker_id
+example-001,audio/example-001.wav,"BP na high, chest dey pain me since morning",ha-en,health,NG-north,android-phone,clean,30,true,spk-01
+example-002,audio/example-002.wav,"ori n fo mi, I get fever and body dey hot",yo-en,health,NG-southwest,feature-phone,market-noise,12,true,spk-02
