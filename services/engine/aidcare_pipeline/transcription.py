@@ -52,8 +52,10 @@ def transcribe_audio_local(audio_file_path: str, language: str = None,
     if not os.path.exists(audio_file_path):
         raise FileNotFoundError(f"Audio file not found: {audio_file_path}")
 
-    from aidcare_pipeline.asr import get_provider, DEFAULT_PROVIDER
-    provider_name = provider or DEFAULT_PROVIDER
+    from aidcare_pipeline.asr import get_provider, resolve_provider, DEFAULT_PROVIDER
+    # Prefer the requested provider (or Sahara, the product default); fall back to
+    # any available provider so triage still works before the Sahara key is set.
+    provider_name = resolve_provider(provider or DEFAULT_PROVIDER)
 
     print(f"Transcribing via ASR provider '{provider_name}': {audio_file_path} "
           f"(language hint: {language or 'auto-detect'})...")

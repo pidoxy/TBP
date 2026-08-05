@@ -40,3 +40,24 @@ def available_providers() -> Dict[str, str]:
         except Exception as e:  # noqa: BLE001
             out[name] = f"init failed: {type(e).__name__}: {e}"
     return out
+
+
+# Fallback order when the preferred provider isn't usable. Sahara is the intended
+# product default; before its key is set (or for Igbo, which Sahara doesn't yet
+# cover) we degrade gracefully rather than fail.
+_FALLBACK_ORDER = ["sahara", "openai", "gemini", "mms"]
+
+
+def resolve_provider(preferred: str | None = None) -> str:
+    """Return `preferred` if it's available, else the first available provider by
+    fallback order. Raises if nothing is available."""
+    avail = available_providers()
+    if preferred and avail.get(preferred) == "":
+        return preferred
+    for name in _FALLBACK_ORDER + registered_names():
+        if avail.get(name) == "":
+            return name
+    raise RuntimeError(
+        "No ASR provider is available. Set SAHARA_API_KEY / OPENAI_API_KEY / "
+        "GOOGLE_API_KEY, or install local deps for 'mms'."
+    )

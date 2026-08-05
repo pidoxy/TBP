@@ -8,6 +8,7 @@ from .registry import (
     get_provider,
     registered_names,
     available_providers,
+    resolve_provider,
 )
 
 # --- Self-register every provider (factories; no heavy work at import time) ---
@@ -21,14 +22,15 @@ register("gemini", lambda: GeminiASR())
 register("mms", lambda: MMSASR())
 register("sahara", lambda: SaharaASR())
 
-# The provider the LIVE app uses by default. Overridable via ASR_DEFAULT_PROVIDER.
-# Hypothesis: 'sahara' wins on code-switch; until benchmarked/keyed, fall back.
+# Per the challenge, the PRODUCT/DEMO is built on Sahara — so it's the preferred
+# default. `resolve_provider()` degrades gracefully (to openai/gemini/mms) when
+# Sahara isn't keyed yet. Override the preference with ASR_DEFAULT_PROVIDER.
 import os
 
-DEFAULT_PROVIDER = os.getenv("ASR_DEFAULT_PROVIDER", "openai")
+DEFAULT_PROVIDER = os.getenv("ASR_DEFAULT_PROVIDER", "sahara")
 
 __all__ = [
     "ASRProvider", "ASRResult",
     "register", "get_provider", "registered_names", "available_providers",
-    "DEFAULT_PROVIDER",
+    "resolve_provider", "DEFAULT_PROVIDER",
 ]

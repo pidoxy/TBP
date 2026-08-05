@@ -1,22 +1,18 @@
 # aidcare_pipeline/asr/sahara.py
 # Intron Sahara v2.5 — African-accent-optimized, code-switch-aware ASR.
-# This is the challenge's required model and our hypothesized product default.
+# This is the challenge's REQUIRED model and the intended PRODUCT default: per the
+# challenge, the product and demo are built on Sahara; the benchmark then compares
+# Sahara against 2+ others.
 #
-# The exact request/response shape lives behind the authenticated docs
-# (docs.voice.intron.io; key from voice.intron.io -> Developers). Rather than
-# hardcode guesses, everything is env-configurable so this is a true drop-in once
-# the key + endpoint are confirmed:
+# API shape confirmed from docs.voice.intron.io (STT → File Upload Sync):
+#   POST https://infer.voice.intron.io/file/v1/upload/sync
+#   Authorization: Bearer <API_KEY>
+#   multipart: audio_file_blob=@<file>, audio_file_name="<name>",
+#              use_language_asr_input=<code>   (default "en")
+#   response JSON: data.audio_transcript
 #
-#   SAHARA_API_KEY        (or INTRON_API_KEY)   -- required
-#   SAHARA_BASE_URL       default https://api.intron.io
-#   SAHARA_TRANSCRIBE_PATH default /v1/transcribe
-#   SAHARA_AUTH_SCHEME    default "Bearer"      -- header: Authorization: Bearer <key>
-#   SAHARA_FILE_FIELD     default "file"        -- multipart field name for the audio
-#   SAHARA_LANG_FIELD     default "language"    -- form field for the language hint
-#   SAHARA_MODEL          default "sahara-2.5"
-#
-# TODO(confirm-with-docs): verify path/field names against docs.voice.intron.io
-# once the key is issued; only these env defaults should need to change.
+# Key: SAHARA_API_KEY (or INTRON_API_KEY), from voice.intron.io → Developer tab.
+# Endpoint/field names are env-overridable in case the API revs.
 
 from __future__ import annotations
 
@@ -25,28 +21,13 @@ from typing import Optional
 
 from .base import ASRProvider, ASRResult
 
-# Sahara advertises code-switch language *pairs*; pass Nigerian pair codes through.
-_LANG_MAP = {"ha": "ha-en", "yo": "yo-en", "ig": "ig-en", "pcm": "pcm", "en": "en"}
-
-
-def _extract_text(payload) -> str:
-    """Tolerate the common JSON response shapes until we confirm the exact one."""
-    if isinstance(payload, str):
-        return payload.strip()
-    if isinstance(payload, dict):
-        for key in ("text", "transcript", "transcription", "result"):
-            v = payload.get(key)
-            if isinstance(v, str):
-                return v.strip()
-        # nested { "results": [ { "transcript": ... } ] }
-        results = payload.get("results")
-        if isinstance(results, list) and results:
-            first = results[0]
-            if isinstance(first, dict):
-                for key in ("transcript", "text"):
-                    if isinstance(first.get(key), str):
-                        return first[key].strip()
-    return ""
+# Our language codes → Sahara `use_language_asr_input` codes (code-switch pairs).
+# Supported today: Hausa-, Yoruba-, Pidgin-English. Igbo-English is NOT yet live
+# (Intron: "coming next week") — omit the hint so Sahara doesn't reject 'ig'; the
+# app should prefer another provider for Igbo until Sahara adds it.
+_LANG_MAP = {"ha": "ha", "yo": "yo", "pcm": "pcm", "en": "en"}
+# Languages Sahara cannot yet code-switch (surface this instead of failing silently).
+_UNSUPPORTED = {"ig"}
 
 
 class SaharaASR(ASRProvider):
@@ -54,39 +35,45 @@ class SaharaASR(ASRProvider):
 
     def __init__(self):
         self.default_model = os.getenv("SAHARA_MODEL", "sahara-2.5")
-        self.base_url = os.getenv("SAHARA_BASE_URL", "https://api.intron.io").rstrip("/")
-        self.path = os.getenv("SAHARA_TRANSCRIBE_PATH", "/v1/transcribe")
-        self.auth_scheme = os.getenv("SAHARA_AUTH_SCHEME", "Bearer")
-        self.file_field = os.getenv("SAHARA_FILE_FIELD", "file")
-        self.lang_field = os.getenv("SAHARA_LANG_FIELD", "language")
+        self.url = os.getenv(
+            "SAHARA_URL", "https://infer.voice.intron.io/file/v1/upload/sync"
+        )
 
     def _key(self) -> Optional[str]:
         return os.environ.get("SAHARA_API_KEY") or os.environ.get("INTRON_API_KEY")
 
     def available(self) -> tuple[bool, str]:
         if not self._key():
-            return False, "SAHARA_API_KEY / INTRON_API_KEY not set (register at voice.intron.io -> Developers)"
+            return False, ("SAHARA_API_KEY / INTRON_API_KEY not set "
+                           "(voice.intron.io → Developer tab)")
         return True, ""
 
     def _transcribe(self, audio_path: str, language: Optional[str] = None) -> ASRResult:
         import httpx
 
-        url = f"{self.base_url}{self.path}"
-        headers = {"Authorization": f"{self.auth_scheme} {self._key()}".strip()}
-        data = {}
-        if language:
-            data[self.lang_field] = _LANG_MAP.get(language, language)
+        headers = {"Authorization": f"Bearer {self._key()}"}
+        data = {"audio_file_name": os.path.basename(audio_path)}
+        # Only send a language hint Sahara supports; else let it default to "en".
+        if language and language in _LANG_MAP:
+            data["use_language_asr_input"] = _LANG_MAP[language]
+        note = "igbo-english not yet supported by Sahara" if language in _UNSUPPORTED else None
 
         with open(audio_path, "rb") as fh:
-            files = {self.file_field: (os.path.basename(audio_path), fh, "application/octet-stream")}
+            files = {"audio_file_blob": (os.path.basename(audio_path), fh,
+                                         "application/octet-stream")}
             with httpx.Client(timeout=120.0) as client:
-                resp = client.post(url, headers=headers, data=data, files=files)
+                resp = client.post(self.url, headers=headers, data=data, files=files)
         resp.raise_for_status()
-        try:
-            payload = resp.json()
-        except Exception:
-            payload = resp.text
-        text = _extract_text(payload)
+        payload = resp.json()
+        # Documented shape: { "data": { "audio_transcript": "..." } }
+        text = ""
+        if isinstance(payload, dict):
+            d = payload.get("data")
+            if isinstance(d, dict):
+                text = (d.get("audio_transcript") or "").strip()
+            elif isinstance(payload.get("audio_transcript"), str):
+                text = payload["audio_transcript"].strip()
         return ASRResult(text=text, provider=self.name, model=self.default_model,
                          language_hint=language,
-                         raw={"status": resp.status_code})
+                         raw={"status": resp.status_code, "note": note} if note
+                              else {"status": resp.status_code})

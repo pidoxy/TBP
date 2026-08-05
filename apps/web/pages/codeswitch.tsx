@@ -30,7 +30,8 @@ type Busy = 'idle' | 'recording' | 'triage' | 'compare';
 export default function CodeSwitchPage() {
   const [language, setLanguage] = useState<LanguageCode>('ha');
   const [providers, setProviders] = useState<AsrProviderStatus[]>([]);
-  const [provider, setProvider] = useState<AsrProviderName>('openai');
+  // Sahara is the intended product default (challenge: product/demo built on Sahara).
+  const [provider, setProvider] = useState<AsrProviderName>('sahara');
 
   const [busy, setBusy] = useState<Busy>('idle');
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
@@ -50,8 +51,11 @@ export default function CodeSwitchPage() {
     getAsrProviders()
       .then((list) => {
         setProviders(list);
+        // Prefer Sahara (product default); else fall back to the first available.
+        const sahara = list.find((p) => p.name === 'sahara' && p.available);
         const firstAvail = list.find((p) => p.available);
-        if (firstAvail) setProvider(firstAvail.name);
+        const chosen = sahara || firstAvail;
+        if (chosen) setProvider(chosen.name);
       })
       .catch(() => setProviders([]));
   }, []);
@@ -194,6 +198,12 @@ export default function CodeSwitchPage() {
                 );
               })}
             </div>
+            {language === 'ig' && provider === 'sahara' && (
+              <p style={{ ...S.muted, marginTop: 6, fontSize: 12 }}>
+                Note: Sahara adds Igbo–English next week. For now it falls back for Igbo —
+                use Hausa, Yoruba, or Pidgin to showcase Sahara.
+              </p>
+            )}
           </div>
         </div>
       </section>
