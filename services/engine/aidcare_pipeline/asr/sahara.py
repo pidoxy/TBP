@@ -21,13 +21,9 @@ from typing import Optional
 
 from .base import ASRProvider, ASRResult
 
-# Our language codes → Sahara `use_language_asr_input` codes (code-switch pairs).
-# Supported today: Hausa-, Yoruba-, Pidgin-English. Igbo-English is NOT yet live
-# (Intron: "coming next week") — omit the hint so Sahara doesn't reject 'ig'; the
-# app should prefer another provider for Igbo until Sahara adds it.
-_LANG_MAP = {"ha": "ha", "yo": "yo", "pcm": "pcm", "en": "en"}
-# Languages Sahara cannot yet code-switch (surface this instead of failing silently).
-_UNSUPPORTED = {"ig"}
+# Our language codes → Sahara `use_language_asr_input` codes.
+# Keep this aligned with the current Intron supported-language list.
+_LANG_MAP = {"ha": "ha", "yo": "yo", "ig": "ig", "pcm": "pcm", "en": "en"}
 
 
 class SaharaASR(ASRProvider):
@@ -56,7 +52,6 @@ class SaharaASR(ASRProvider):
         # Only send a language hint Sahara supports; else let it default to "en".
         if language and language in _LANG_MAP:
             data["use_language_asr_input"] = _LANG_MAP[language]
-        note = "igbo-english not yet supported by Sahara" if language in _UNSUPPORTED else None
 
         with open(audio_path, "rb") as fh:
             files = {"audio_file_blob": (os.path.basename(audio_path), fh,
@@ -75,5 +70,4 @@ class SaharaASR(ASRProvider):
                 text = payload["audio_transcript"].strip()
         return ASRResult(text=text, provider=self.name, model=self.default_model,
                          language_hint=language,
-                         raw={"status": resp.status_code, "note": note} if note
-                              else {"status": resp.status_code})
+                         raw={"status": resp.status_code})

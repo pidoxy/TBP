@@ -2,6 +2,12 @@
 # ASR provider abstraction. Importing this package registers all providers
 # (lazily instantiated) and exposes the registry helpers.
 
+from dotenv import find_dotenv, load_dotenv
+
+# Ensure provider availability checks see the same .env-backed credentials whether
+# ASR is imported from the FastAPI app, the benchmark CLI, or an ad-hoc script.
+load_dotenv(find_dotenv(), override=False)
+
 from .base import ASRProvider, ASRResult
 from .registry import (
     register,
