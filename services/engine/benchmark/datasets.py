@@ -75,14 +75,20 @@ def load_huggingface(
     languages: Optional[list[str]] = None,
     cache_dir: str = "benchmark/_hf_audio",
 ) -> Iterator[BenchSample]:
-    """Stream an Intron code-switching dataset from HF and materialize each audio
-    clip to a wav on disk (providers take file paths). Requires `datasets` +
-    `soundfile`. Column names vary across datasets, so we probe common ones."""
-    from datasets import load_dataset  # lazy: only needed for the HF path
-    import soundfile as sf
+    """Stream a code-switch dataset from HF and materialize each clip to a local
+    file (providers take file paths). Dependency-light: disables audio decoding
+    (no torchcodec/soundfile needed) and handles BOTH inline-bytes and hf://-path
+    audio. Column names vary across datasets, so we probe common ones."""
+    from datasets import load_dataset, Audio  # lazy: only needed for the HF path
 
     os.makedirs(cache_dir, exist_ok=True)
     ds = load_dataset(dataset_id, split=split, streaming=True)
+    # Get raw audio (bytes/path), NOT a decoded array — OpenAI reads the file
+    # directly and MMS decodes it via torchaudio, so we never need torchcodec.
+    try:
+        ds = ds.cast_column("audio", Audio(decode=False))
+    except Exception:
+        pass
 
     text_cols = ("transcript", "text", "sentence", "transcription", "reference")
     pair_cols = ("language_pair", "language", "lang", "languages")
@@ -96,10 +102,11 @@ def load_huggingface(
             continue
 
         audio = row.get("audio")
-        if not isinstance(audio, dict) or "array" not in audio:
+        if not isinstance(audio, dict):
             continue
-        out_path = os.path.join(cache_dir, f"{dataset_id.replace('/', '_')}_{i:05d}.wav")
-        sf.write(out_path, audio["array"], audio.get("sampling_rate", 16000))
+        out_path = _materialize_audio(audio, cache_dir, dataset_id, i)
+        if not out_path:
+            continue
 
         meta = {"language_pair": str(pair) if pair else "",
                 "domain": str(row.get("domain", "")),
@@ -111,3 +118,29 @@ def load_huggingface(
         count += 1
         if limit and count >= limit:
             break
+
+
+def _materialize_audio(audio: dict, cache_dir: str, dataset_id: str, idx: int):
+    """Turn a HF audio cell {bytes|path} into a local file path — no decoding.
+    Handles inline bytes, remote hf:// paths (downloaded), and local paths."""
+    data = audio.get("bytes")
+    path = audio.get("path") or ""
+    ext = os.path.splitext(path)[1] or ".wav"
+    if data:
+        out = os.path.join(cache_dir, f"{dataset_id.replace('/', '_')}_{idx:05d}{ext}")
+        with open(out, "wb") as fh:
+            fh.write(data)
+        return out
+    if path.startswith("hf://datasets/"):
+        rest = path[len("hf://datasets/"):]
+        parts = rest.split("/")
+        repo_id, filename = "/".join(parts[:2]), "/".join(parts[2:])
+        revision = None
+        if "@" in repo_id:                    # hf://datasets/org/name@<revision>/file
+            repo_id, revision = repo_id.split("@", 1)
+        from huggingface_hub import hf_hub_download
+        return hf_hub_download(repo_id=repo_id, filename=filename,
+                               repo_type="dataset", revision=revision)
+    if path and os.path.exists(path):
+        return path
+    return None
