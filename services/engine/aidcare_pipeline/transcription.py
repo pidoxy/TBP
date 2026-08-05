@@ -53,15 +53,22 @@ def transcribe_audio_local(audio_file_path: str, language: str = None,
         raise FileNotFoundError(f"Audio file not found: {audio_file_path}")
 
     from aidcare_pipeline.asr import get_provider, resolve_provider, DEFAULT_PROVIDER
-    # Prefer the requested provider (or Sahara, the product default); fall back to
-    # any available provider so triage still works before the Sahara key is set.
-    provider_name = resolve_provider(provider or DEFAULT_PROVIDER)
-
-    print(f"Transcribing via ASR provider '{provider_name}': {audio_file_path} "
-          f"(language hint: {language or 'auto-detect'})...")
-    result = get_provider(provider_name).transcribe(audio_file_path, language)
-    if not result.ok:
-        raise RuntimeError(f"ASR provider '{provider_name}' failed: {result.error}")
-    print(f"Transcription successful ({len(result.text)} chars, "
-          f"{result.latency_ms:.0f}ms).")
-    return result.text
+    preferred = resolve_provider(provider or DEFAULT_PROVIDER)
+    # Live fallback chain: if the chosen provider's CALL fails (bad key, 403, empty),
+    # try the next API provider so triage still works. 'mms' is deliberately excluded
+    # — it's a 1B local model that must not load in the API process (benchmark-only).
+    chain = [preferred] + [p for p in ("sahara", "openai", "gemini") if p != preferred]
+    print(f"Transcribing '{audio_file_path}' (pref='{preferred}', "
+          f"language hint: {language or 'auto-detect'})...")
+    last_error = None
+    for name in chain:
+        result = get_provider(name).transcribe(audio_file_path, language)
+        if result.ok and result.text.strip():
+            if name != preferred:
+                print(f"ASR fallback: '{preferred}' unusable, served via '{name}'.")
+            print(f"Transcription OK via '{name}' ({len(result.text)} chars, "
+                  f"{result.latency_ms:.0f}ms).")
+            return result.text
+        last_error = result.error or "empty transcript"
+        print(f"ASR '{name}' unusable: {last_error}")
+    raise RuntimeError(f"All ASR providers failed. Last error: {last_error}")
