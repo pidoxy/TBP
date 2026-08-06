@@ -101,7 +101,8 @@ export async function processText(
 export async function processAudio(
   audioBlob: Blob,
   language: LanguageCode,
-  provider?: AsrProviderName
+  provider?: AsrProviderName,
+  outputLanguage?: LanguageCode
 ): Promise<{
   transcript?: string;
   triage_recommendation?: {
@@ -115,11 +116,18 @@ export async function processAudio(
   // the transcription-only path uses `transcript_text`.
   input_transcript?: string;
   transcript_text?: string;
+  asr_provider?: AsrProviderName;
+  asr_model?: string;
+  asr_latency_ms?: number;
+  requested_provider?: string;
 }> {
   const formData = new FormData();
   formData.append('audio_file', audioBlob, audioFileName(audioBlob));
   formData.append('language', language);
   if (provider) formData.append('provider', provider);
+  // Care-note output language — default English so the clinical handoff is English
+  // even when the patient speaks a mixed/other language.
+  formData.append('output_language', outputLanguage || 'en');
 
   const res = await fetch(`${API_BASE_URL}/naija/process_audio/`, {
     method: 'POST',

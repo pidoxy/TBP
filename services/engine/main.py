@@ -12,7 +12,11 @@ import json
 import uuid
 
 # --- AI pipeline modules ---
-from aidcare_pipeline.transcription import transcribe_audio_local, load_whisper_model
+from aidcare_pipeline.transcription import (
+    transcribe_audio_local,
+    transcribe_audio_with_result,
+    load_whisper_model,
+)
 from aidcare_pipeline.symptom_extraction import extract_symptoms_with_gemini 
 from aidcare_pipeline.clinical_info_extraction import extract_detailed_clinical_information 
 from aidcare_pipeline.clinical_support_generation import generate_clinical_support_details
@@ -62,6 +66,10 @@ class NaijaConversationInput(BaseModel):
 class NaijaTextInput(BaseModel):
     transcript_text: str
     language: str = 'en'
+    # Language for the care-note / recommendation OUTPUT. Defaults to `language`.
+    # The code-switch flow sets this to 'en' so the clinical handoff note is in
+    # English while the transcript stays in the spoken (mixed) language.
+    output_language: str | None = None
 
 class TTSRequest(BaseModel):
     text: str
@@ -918,6 +926,8 @@ async def naija_process_text(
     """
     transcript = transcript_input.transcript_text
     language = transcript_input.language
+    # Care-note output language (defaults to the input language for backward compat).
+    output_language = transcript_input.output_language or language
 
     if not transcript or not transcript.strip():
         raise HTTPException(status_code=400, detail="Transcript text cannot be empty.")
@@ -935,20 +945,21 @@ async def naija_process_text(
         retrieved_docs = retriever.retrieve_relevant_guidelines(symptoms, top_k=3)
         print(f"Naija Text Mode [{language}] - Retrieved {len(retrieved_docs)} guideline docs.")
 
-        # Recommendation generation — output in target language
-        print(f"Naija Text Mode [{language}] - Generating recommendation in {language}...")
+        # Recommendation generation — output in the requested OUTPUT language
+        print(f"Naija Text Mode [{language}] - Generating recommendation in {output_language}...")
         recommendation = generate_triage_recommendation(
             symptoms,
             retrieved_docs,
-            language=language,
+            language=output_language,
         )
         if not recommendation or (isinstance(recommendation, dict) and "error" in recommendation):
             error_detail = recommendation.get("error") if isinstance(recommendation, dict) else "Unknown error"
             raise HTTPException(status_code=500, detail=f"Recommendation failed: {error_detail}")
 
         return {
-            "mode": f"naija_triage_{language}",
-            "language": language,
+            "mode": f"naija_triage_{output_language}",
+            "language": output_language,
+            "input_language": language,
             "input_transcript": transcript,
             "extracted_symptoms": symptoms,
             "triage_recommendation": recommendation,
@@ -967,6 +978,7 @@ async def naija_process_audio(
     audio_file: UploadFile = File(...),
     language: str = Form("en"),
     provider: str = Form(""),
+    output_language: str = Form(""),
     retriever: GuidelineRetriever = Depends(get_chw_retriever_dependency),
 ):
     """
@@ -974,6 +986,9 @@ async def naija_process_audio(
     `provider` selects the ASR model ('sahara'|'openai'|'gemini'|'mms'); empty =
     server default (ASR_DEFAULT_PROVIDER). The chosen provider is the same code
     path the benchmark scores.
+    `output_language` sets the care-note language (defaults to `language`); the
+    code-switch UI passes 'en' so the handoff note is English while the transcript
+    stays in the spoken (mixed) language.
     """
     unique_suffix = f"{int(time.time() * 1000)}_naija_{audio_file.filename}"
     file_path = os.path.join(TEMP_AUDIO_DIR, unique_suffix)
@@ -983,18 +998,25 @@ async def naija_process_audio(
             shutil.copyfileobj(audio_file.file, buffer)
 
         print(f"Naija Audio Mode [{language}] - Transcribing (provider={provider or 'default'})...")
-        transcript = transcribe_audio_local(
+        asr_result = transcribe_audio_with_result(
             file_path,
             language=language if language != 'pcm' else None,
             provider=provider or None,
         )
+        transcript = asr_result.text
         if not transcript:
             raise HTTPException(status_code=500, detail="Transcription failed or returned empty.")
         print(f"Naija Audio Mode [{language}] - Transcript: {transcript[:100]}...")
 
-        # Delegate to the text pipeline
-        text_input = NaijaTextInput(transcript_text=transcript, language=language)
-        return await naija_process_text(transcript_input=text_input, retriever=retriever)
+        # Delegate to the text pipeline (care note in output_language; default en-safe)
+        text_input = NaijaTextInput(transcript_text=transcript, language=language,
+                                    output_language=output_language or None)
+        response = await naija_process_text(transcript_input=text_input, retriever=retriever)
+        response["asr_provider"] = asr_result.provider
+        response["asr_model"] = asr_result.model
+        response["asr_latency_ms"] = asr_result.latency_ms
+        response["requested_provider"] = provider or ""
+        return response
 
     except HTTPException:
         raise
