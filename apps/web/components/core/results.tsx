@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ClinicalSupportResponseV1, TriageRecommendationResponseV1 } from '@aidcare/contracts';
 import { api, ApiError } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import type { Chat } from '@/lib/types';
 import { Alert, Badge, Button, Field, Select, Textarea } from './ui';
 

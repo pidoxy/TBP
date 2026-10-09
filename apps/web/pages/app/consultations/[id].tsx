@@ -9,7 +9,7 @@ import { ReportActions } from '@/components/core/ReportActions';
 import { Alert, Badge, Button, ErrorAlert, Field, Select, Spinner, Textarea } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import type { Chat, Consultation, LanguageSetting, Page, Patient } from '@/lib/types';
 import { useRoom } from '@/lib/useRoom';
 

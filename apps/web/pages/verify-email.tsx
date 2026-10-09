@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AuthLayout } from '@/components/core/AppShell';
 import { Alert, Spinner } from '@/components/core/ui';
 import { api } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 
 export default function VerifyEmail() {
   const t = useT(); const router = useRouter();

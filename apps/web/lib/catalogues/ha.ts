@@ -1,0 +1,21 @@
+// DRAFT Hausa — machine-assisted, NOT native-reviewed (WP-38). Missing keys fall back to English.
+export const ha: Record<string, string> = {
+  'nav.patients': 'Marasa lafiya', 'nav.consultations': 'Shawarwari', 'nav.signout': 'Fita',
+  'common.send': 'Aika', 'common.cancel': 'Soke', 'common.retry': 'Sake gwadawa', 'common.loading': 'Ana lodawa…', 'common.close': 'Rufe',
+  'patient.startTriage': 'Fara tantance lafiya',
+  'consult.mode.TRIAGE': 'Tantance lafiya', 'consult.mode.CLINICAL': 'Taimakon likita',
+  'consult.status.ACTIVE': 'Ana yi', 'consult.status.ESCALATED': 'An mika wa likita', 'consult.status.COMPLETED': 'An gama',
+  'consult.language': 'Harshe', 'consult.placeholder': 'Bayyana alamomin rashin lafiya…', 'consult.notes': 'Bayanai ga mataimaki',
+  'consult.escalate': 'Mika wa likita', 'consult.complete': 'Kammala shawara', 'consult.escalated': 'An mika wa likita — an sanar da likitoci.', 'consult.completed': 'Wannan shawara ta kare.',
+  'consult.sendFailed': 'Ba a iya sarrafa wannan saƙo ba.', 'consult.live': 'Kai tsaye', 'consult.offline': 'Ana sake haɗawa…',
+  'light.GREEN': 'Ba gaggawa sosai ba', 'light.AMBER': 'Ka ga ma\'aikacin lafiya nan ba da jimawa ba', 'light.RED': 'Yi aiki yanzu',
+  'urgency.ROUTINE': 'Na yau da kullum', 'urgency.MONITOR': 'Ci gaba da dubawa', 'urgency.REFER': 'Aika asibiti', 'urgency.URGENT': 'Gaggawa', 'urgency.EMERGENCY': 'Matsananciyar gaggawa',
+  'result.draft': 'Rubutun AI — ba a duba shi ba tukuna', 'result.reviewed': 'Likita ya duba shi', 'result.actions': 'Abin da za a yi yanzu', 'result.redFlags': 'Alamomin haɗari da aka samu', 'result.refs': 'An dogara da',
+  'result.noMatch': 'Ba a sami umarnin da ya dace ba.', 'result.byRules': 'Dokokin tsaro sun ƙara gaggawa', 'result.report': 'Bayar da rahoton matsala', 'result.reportSent': 'Mun gode — an aika rahoton.',
+  'guided.next': 'Tambaya ta gaba', 'guided.typeOrSpeak': 'Rubuta ko ka faɗi amsarka a ƙasa.', 'guided.orType': 'Ko ka rubuta ko ka faɗi wata amsa a ƙasa.',
+  'voice.start': 'Yi magana', 'voice.stop': 'Tsaya', 'voice.recording': 'Ana naɗi', 'voice.transcribing': 'Ana mayar da muryarka rubutu…', 'voice.review': 'Duba rubutun da ke ƙasa ka gyara kurakurai kafin ka aika.',
+  'voice.err.UNSUPPORTED': 'Naɗin murya ba ya aiki a wannan burauza. Don Allah ka rubuta.', 'voice.err.DENIED': 'An hana amfani da makirufo. Ka ba da izini a saitunan burauza, ko ka rubuta.',
+  'voice.err.NO_MIC': 'Ba a sami makirufo ba.', 'voice.err.TOO_LARGE': 'Wannan naɗi ya yi tsawo. Kada ya wuce mintuna biyu.', 'voice.err.EMPTY': 'Ba a ji magana ba. Ka sake gwadawa kusa da makirufo.',
+  'report.pdf': 'Sauke rahoto (PDF)', 'report.copy': 'Kwafi takardar turawa', 'report.whatsapp': 'Aika ta WhatsApp', 'report.copied': 'An kwafi takardar turawa.', 'report.goTo': 'Je zuwa', 'report.failed': 'Ba a iya shirya rahoton ba.',
+  'disclaimer.footer': 'Taimakon yanke shawara ne kawai — ba ganewar cuta ba. Idan gaggawa ce, je asibitin da ya fi kusa.',
+};

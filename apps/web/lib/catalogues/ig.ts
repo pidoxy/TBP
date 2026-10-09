@@ -1,0 +1,21 @@
+// DRAFT Igbo — machine-assisted, NOT native-reviewed (WP-38). Missing keys fall back to English.
+export const ig: Record<string, string> = {
+  'nav.patients': 'Ndị ọrịa', 'nav.consultations': 'Ndụmọdụ', 'nav.signout': 'Pụọ',
+  'common.send': 'Zipu', 'common.cancel': 'Kagbuo', 'common.retry': 'Nwaa ọzọ', 'common.loading': 'Na-ebufe…', 'common.close': 'Mechie',
+  'patient.startTriage': 'Malite nlele ahụike',
+  'consult.mode.TRIAGE': 'Nlele ahụike', 'consult.mode.CLINICAL': 'Enyemaka dọkịta',
+  'consult.status.ACTIVE': 'Na-aga n\'ihu', 'consult.status.ESCALATED': 'E zigara dọkịta', 'consult.status.COMPLETED': 'Emechiri',
+  'consult.language': 'Asụsụ', 'consult.placeholder': 'Kọwaa ihe mgbaàmà…', 'consult.notes': 'Ndetu maka onye enyemaka',
+  'consult.escalate': 'Zipụ dọkịta', 'consult.complete': 'Mechie ndụmọdụ', 'consult.escalated': 'E zigara dọkịta — a mara ndị dọkịta ọkwa.', 'consult.completed': 'Ndụmọdụ a agwụla.',
+  'consult.sendFailed': 'Enweghị ike ịrụ ozi a.', 'consult.live': 'N\'ịntanetị', 'consult.offline': 'Na-ejikọgharị…',
+  'light.GREEN': 'Ọ naghị ewe ọsọ nke ukwuu', 'light.AMBER': 'Gaa hụ onye ọrụ ahụike n\'oge na-adịghị anya', 'light.RED': 'Mee ihe ugbu a',
+  'urgency.ROUTINE': 'Nkịtị', 'urgency.MONITOR': 'Na-ele anya', 'urgency.REFER': 'Zipụ n\'ụlọ ọgwụ', 'urgency.URGENT': 'Ọ dị ngwa', 'urgency.EMERGENCY': 'Ihe mberede',
+  'result.draft': 'Ihe AI dere — a elebeghị ya anya', 'result.reviewed': 'Dọkịta elebala ya anya', 'result.actions': 'Ihe a ga-eme ugbu a', 'result.redFlags': 'Ihe mgbaàmà ize ndụ achọtara', 'result.refs': 'Dabere na',
+  'result.noMatch': 'Achọtaghị ntuziaka kwesịrị ekwesị.', 'result.byRules': 'Iwu nchekwa mere ka ọ dị ngwa karị', 'result.report': 'Kọọ nsogbu', 'result.reportSent': 'Daalụ — ezigala akụkọ ahụ.',
+  'guided.next': 'Ajụjụ ọzọ', 'guided.typeOrSpeak': 'Dee ma ọ bụ kwuo azịza gị n\'okpuru.', 'guided.orType': 'Ma ọ bụ dee ma ọ bụ kwuo azịza ọzọ n\'okpuru.',
+  'voice.start': 'Kwuo okwu', 'voice.stop': 'Kwụsị', 'voice.recording': 'Na-edekọ', 'voice.transcribing': 'Na-agbanwe olu gị ka ọ bụrụ ederede…', 'voice.review': 'Lelee ederede dị n\'okpuru ma dozie njehie tupu ịzipụ.',
+  'voice.err.UNSUPPORTED': 'Ndekọ olu adịghị na ihe nchọgharị a. Biko dee ya.', 'voice.err.DENIED': 'A gbochiri iji igwe okwu. Kwe ka ọ rụọ n\'ntọala ihe nchọgharị, ma ọ bụ dee ya.',
+  'voice.err.NO_MIC': 'Achọtaghị igwe okwu.', 'voice.err.TOO_LARGE': 'Ndekọ ahụ toro ogologo. Biko ejikwala karịa nkeji abụọ.', 'voice.err.EMPTY': 'Anụghị okwu ọ bụla. Biko nwaa ọzọ, nso igwe okwu.',
+  'report.pdf': 'Budata akụkọ (PDF)', 'report.copy': 'Detuo akwụkwọ nrụpụta', 'report.whatsapp': 'Zipụ na WhatsApp', 'report.copied': 'Edeturu akwụkwọ nrụpụta.', 'report.goTo': 'Gaa na', 'report.failed': 'Enweghị ike ịkwadebe akụkọ ahụ.',
+  'disclaimer.footer': 'Enyemaka nke mkpebi naanị — ọ bụghị nchọpụta ọrịa. Ọ bụrụ na ọ bụ ihe mberede, gaa n\'ụlọ ọgwụ kacha nso.',
+};

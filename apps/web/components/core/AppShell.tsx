@@ -3,13 +3,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import type { ReactNode } from 'react';
 import { useAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
+import { useLang, useT } from '@/lib/lang';
+import { isDraft } from '@/lib/i18n';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { Button, Spinner } from './ui';
 
 export function Splash() { return <div className="flex min-h-screen items-center justify-center text-emerald-800"><Spinner /></div>; }
 
 export function AppShell({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
-  const t = useT();
+  const { t, lang } = useLang();
   const { me, signOut } = useAuth();
   const router = useRouter();
   const nav = [
@@ -35,9 +37,11 @@ export function AppShell({ title, children, wide }: { title: string; children: R
             <div className="font-medium text-slate-800">{me?.user.firstName} {me?.user.lastName}</div>
             <div>{me?.organization?.name} · {t(`role.${me?.user.role ?? 'CHW'}` as never)}</div>
           </div>
+          <LanguageSwitcher />
           <Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={async () => { await signOut(); await router.replace('/login'); }}>{t('nav.signout')}</Button>
         </div>
       </header>
+      {isDraft(lang) && <div role="note" className="bg-amber-50 px-4 py-1 text-center text-xs text-amber-900">Draft translation — not yet checked by a native speaker.</div>}
       <main className={`mx-auto w-full flex-1 px-4 py-6 ${wide ? 'max-w-6xl' : 'max-w-4xl'}`}>{children}</main>
       <footer className="border-t border-slate-200 bg-white px-4 py-3 text-center text-xs text-slate-500">{t('disclaimer.footer')}</footer>
     </div>
@@ -47,7 +51,8 @@ export function AppShell({ title, children, wide }: { title: string; children: R
 export function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   const t = useT();
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-emerald-50 to-white px-4 py-10">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-emerald-50 to-white px-4 py-10">
+      <LanguageSwitcher className="absolute right-4 top-4" />
       <Head><title>{`${title} · ${t('app.name')}`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /></Head>
       <Link href="/" className="mb-6 text-2xl font-bold text-emerald-900">{t('app.name')}</Link>
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

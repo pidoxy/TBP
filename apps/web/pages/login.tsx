@@ -5,7 +5,7 @@ import { AuthLayout } from '@/components/core/AppShell';
 import { Alert, Button, Field, Input } from '@/components/core/ui';
 import { ApiError } from '@/lib/api';
 import { safeNext, useAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 
 export default function Login() {
   const t = useT(); const router = useRouter(); const { me, loading, signIn } = useAuth();

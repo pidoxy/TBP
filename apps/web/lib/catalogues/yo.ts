@@ -1,0 +1,21 @@
+// DRAFT Yorùbá — machine-assisted, NOT native-reviewed (WP-38). Missing keys fall back to English.
+export const yo: Record<string, string> = {
+  'nav.patients': 'Àwọn aláìsàn', 'nav.consultations': 'Àwọn ìgbìmọ̀ràn', 'nav.signout': 'Jáde',
+  'common.send': 'Fi ránṣẹ́', 'common.cancel': 'Fagilé', 'common.retry': 'Tún gbìyànjú', 'common.loading': 'Ń gbé jáde…', 'common.close': 'Ti',
+  'patient.startTriage': 'Bẹ̀rẹ̀ ìdánimọ̀ ìlera',
+  'consult.mode.TRIAGE': 'Ìdánimọ̀ ìlera', 'consult.mode.CLINICAL': 'Ìrànlọ́wọ́ dókítà',
+  'consult.status.ACTIVE': 'Ń lọ lọ́wọ́', 'consult.status.ESCALATED': 'A ti gbé e lọ sọ́dọ̀ dókítà', 'consult.status.COMPLETED': 'Ti parí',
+  'consult.language': 'Èdè', 'consult.placeholder': 'Ṣàpèjúwe àwọn àmì àìsàn…', 'consult.notes': 'Àkọsílẹ̀ fún olùrànlọ́wọ́',
+  'consult.escalate': 'Gbé lọ sọ́dọ̀ dókítà', 'consult.complete': 'Parí ìgbìmọ̀ràn', 'consult.escalated': 'A ti gbé e lọ sọ́dọ̀ dókítà — a ti fi àwọn dókítà létí.', 'consult.completed': 'Ìgbìmọ̀ràn yìí ti parí.',
+  'consult.sendFailed': 'A kò lè ṣe iṣẹ́ ìfiranṣẹ́ yìí.', 'consult.live': 'Lórí ayélujára', 'consult.offline': 'Ń tún so pọ̀…',
+  'light.GREEN': 'Kò yára tó bẹ́ẹ̀', 'light.AMBER': 'Lọ rí òṣìṣẹ́ ìlera láìpẹ́', 'light.RED': 'Ṣe nǹkan báyìí',
+  'urgency.ROUTINE': 'Déédé', 'urgency.MONITOR': 'Máa ṣọ́ ọ', 'urgency.REFER': 'Fi ranṣẹ sí ilé-ìwòsàn', 'urgency.URGENT': 'Kánjúkánjú', 'urgency.EMERGENCY': 'Pàjáwìrì',
+  'result.draft': 'Àkọsílẹ̀ AI — a kò tíì yẹ̀ ẹ́ wò', 'result.reviewed': 'Dókítà ti yẹ̀ ẹ́ wò', 'result.actions': 'Ohun tí a ó ṣe báyìí', 'result.redFlags': 'Àwọn àmì ewu tí a rí', 'result.refs': 'Ó dá lórí',
+  'result.noMatch': 'A kò rí ìlànà tó bá a mu.', 'result.byRules': 'Àwọn òfin ààbò mú kí ó yára sí i', 'result.report': 'Ròyìn ìṣòro', 'result.reportSent': 'O ṣé — a ti ròyìn rẹ̀.',
+  'guided.next': 'Ìbéèrè tó kàn', 'guided.typeOrSpeak': 'Kọ tàbí sọ ìdáhùn rẹ nísàlẹ̀.', 'guided.orType': 'Tàbí kọ tàbí sọ ìdáhùn mìíràn nísàlẹ̀.',
+  'voice.start': 'Sọ̀rọ̀', 'voice.stop': 'Dúró', 'voice.recording': 'Ń gbà á sílẹ̀', 'voice.transcribing': 'Ń sọ ohùn rẹ di ọ̀rọ̀ àkọsílẹ̀…', 'voice.review': 'Wo ọ̀rọ̀ tó wà nísàlẹ̀, kí o sì tún àwọn àṣìṣe ṣe kí o tó fi ránṣẹ́.',
+  'voice.err.UNSUPPORTED': 'Ìgbàsílẹ̀ ohùn kò sí lórí ẹ̀rọ aṣàwákiri yìí. Jọ̀wọ́ kọ̀wé.', 'voice.err.DENIED': 'A ti dínà ìwọlé sí gbohùngbohùn. Gbà á láàyè nínú ètò aṣàwákiri, tàbí kọ̀wé.',
+  'voice.err.NO_MIC': 'A kò rí gbohùngbohùn.', 'voice.err.TOO_LARGE': 'Ìgbàsílẹ̀ yẹn gùn jù. Jọ̀wọ́ má jẹ́ kó ju ìṣẹ́jú méjì lọ.', 'voice.err.EMPTY': 'A kò gbọ́ ọ̀rọ̀ kankan. Jọ̀wọ́ tún gbìyànjú, sún mọ́ gbohùngbohùn.',
+  'report.pdf': 'Ṣe ìgbàsílẹ̀ ìròyìn (PDF)', 'report.copy': 'Ṣe ẹ̀dà ìwé ìfiranṣẹ́', 'report.whatsapp': 'Fi ránṣẹ́ lórí WhatsApp', 'report.copied': 'A ti ṣe ẹ̀dà ìwé ìfiranṣẹ́.', 'report.goTo': 'Lọ sí', 'report.failed': 'A kò lè ṣètò ìròyìn náà.',
+  'disclaimer.footer': 'Ìrànlọ́wọ́ ìpinnu nìkan ni — kì í ṣe ìdámọ̀ àìsàn. Tí ó bá jẹ́ pàjáwìrì, lọ sí ilé-ìwòsàn tó sún mọ́ ọ jù.',
+};

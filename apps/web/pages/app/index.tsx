@@ -6,7 +6,7 @@ import { PatientForm } from '@/components/core/PatientForm';
 import { Badge, Button, Card, ErrorAlert, Input, Modal, Spinner, urgencyTone } from '@/components/core/ui';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import type { Page, Patient } from '@/lib/types';
 import { useAsync } from '@/lib/useAsync';
 

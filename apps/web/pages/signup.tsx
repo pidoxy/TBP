@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { AuthLayout } from '@/components/core/AppShell';
 import { Alert, Button, Field, Input } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 
 export default function Signup() {
   const t = useT();

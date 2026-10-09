@@ -3,7 +3,7 @@ import { AppShell, Splash } from '@/components/core/AppShell';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, Input, Select, Spinner } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import type { Role, User } from '@/lib/types';
 import { useAsync } from '@/lib/useAsync';
 

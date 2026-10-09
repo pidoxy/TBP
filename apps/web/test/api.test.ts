@@ -68,6 +68,6 @@ describe('i18n t()', () => {
   it('interpolates and falls back to the key', () => {
     const t = makeT();
     expect(t('auth.signup.done.body', { email: 'a@b.c' })).toBe('We sent a verification link to a@b.c. Open it to activate your account.');
-    expect(makeT({})('nav.patients')).toBe('Patients');
+    expect(makeT('pcm')('nav.team')).toBe('Team');
   });
 });

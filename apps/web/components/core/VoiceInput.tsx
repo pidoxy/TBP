@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import { MAX_BYTES, MAX_SECONDS, extFor, formatClock, mapMediaError, pickMime, type VoiceError } from '@/lib/voice';
 import { Button, Spinner } from './ui';
 

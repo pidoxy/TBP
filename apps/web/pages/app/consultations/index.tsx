@@ -4,7 +4,7 @@ import { AppShell, Splash } from '@/components/core/AppShell';
 import { Badge, Card, ErrorAlert, Spinner } from '@/components/core/ui';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import type { Consultation, Page } from '@/lib/types';
 import { useAsync } from '@/lib/useAsync';
 

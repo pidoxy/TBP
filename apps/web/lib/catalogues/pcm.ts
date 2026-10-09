@@ -1,0 +1,21 @@
+// DRAFT Nigerian Pidgin — machine-assisted, NOT native-reviewed (WP-38). Missing keys fall back to English.
+export const pcm: Record<string, string> = {
+  'nav.patients': 'Patients', 'nav.consultations': 'Consultations', 'nav.signout': 'Sign out',
+  'common.send': 'Send', 'common.cancel': 'Cancel', 'common.retry': 'Try again', 'common.loading': 'E dey load…', 'common.close': 'Close',
+  'patient.startTriage': 'Start di check-up',
+  'consult.mode.TRIAGE': 'Check-up', 'consult.mode.CLINICAL': 'Doctor support',
+  'consult.status.ACTIVE': 'E dey go on', 'consult.status.ESCALATED': 'Dem don send am go doctor', 'consult.status.COMPLETED': 'E don finish',
+  'consult.language': 'Language', 'consult.placeholder': 'Tell us wetin dey do di person…', 'consult.notes': 'Note for di assistant',
+  'consult.escalate': 'Send go doctor', 'consult.complete': 'Finish consultation', 'consult.escalated': 'Dem don send am go doctor — dem don tell di doctors.', 'consult.completed': 'Dis consultation don finish.',
+  'consult.sendFailed': 'We no fit process dis message.', 'consult.live': 'Live', 'consult.offline': 'E dey connect again…',
+  'light.GREEN': 'E no too urgent', 'light.AMBER': 'Go see health worker soon', 'light.RED': 'Act now now',
+  'urgency.ROUTINE': 'Normal', 'urgency.MONITOR': 'Dey watch am', 'urgency.REFER': 'Send go clinic', 'urgency.URGENT': 'E urgent', 'urgency.EMERGENCY': 'Emergency',
+  'result.draft': 'AI draft — nobody don check am yet', 'result.reviewed': 'Doctor don check am', 'result.actions': 'Wetin to do now', 'result.redFlags': 'Danger signs wey we see', 'result.refs': 'E come from',
+  'result.noMatch': 'We no see correct guideline for dis one.', 'result.byRules': 'Safety rules make am more urgent', 'result.report': 'Report wahala', 'result.reportSent': 'Thank you — we don get di report.',
+  'guided.next': 'Next question', 'guided.typeOrSpeak': 'Type or talk your answer for under.', 'guided.orType': 'Or type or talk another answer for under.',
+  'voice.start': 'Talk', 'voice.stop': 'Stop', 'voice.recording': 'E dey record', 'voice.transcribing': 'E dey turn your voice to writing…', 'voice.review': 'Check di writing for under and correct any mistake before you send.',
+  'voice.err.UNSUPPORTED': 'Voice record no dey work for dis browser. Abeg type am.', 'voice.err.DENIED': 'Dem block microphone. Allow am for your browser settings, or type am.',
+  'voice.err.NO_MIC': 'We no see microphone.', 'voice.err.TOO_LARGE': 'Dat recording too long. Abeg make e no pass two minutes.', 'voice.err.EMPTY': 'We no hear anything. Abeg try again, go near di microphone.',
+  'report.pdf': 'Download report (PDF)', 'report.copy': 'Copy referral note', 'report.whatsapp': 'Share for WhatsApp', 'report.copied': 'Referral note don copy.', 'report.goTo': 'Go', 'report.failed': 'We no fit prepare di report.',
+  'disclaimer.footer': 'Na only support for decision — e no be diagnosis. If e be emergency, go di nearest hospital.',
+};

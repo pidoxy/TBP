@@ -1,4 +1,4 @@
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import { quickAnswers } from '@/lib/guided';
 import { Button } from './ui';
 

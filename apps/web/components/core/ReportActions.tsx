@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import { Alert, Button } from './ui';
 
 /** Report PDF + shareable referral note (FR-RPT-01/02). Everything is fetched with the session cookie; nothing is put in a URL. */

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { useT } from '@/lib/lang';
 import type { Patient } from '@/lib/types';
 import { Alert, Button, Field, Input, Select, Textarea } from './ui';
 
