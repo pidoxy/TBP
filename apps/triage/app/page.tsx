@@ -20,11 +20,111 @@ interface TriageResult {
 }
 
 type RecordingState = 'idle' | 'recording' | 'processing' | 'recorded';
+type LanguageCode = 'en' | 'ha' | 'yo' | 'ig' | 'pcm';
+type MicrophoneState = PermissionState | 'unsupported';
+
+const LANGUAGE_COPY: Record<
+  LanguageCode,
+  {
+    name: string;
+    nativeName: string;
+    greeting: string;
+    placeholder: string;
+    sendLabel: string;
+    completeLabel: string;
+    startLabel: string;
+    thinkingLabel: string;
+    microphoneError: string;
+  }
+> = {
+  en: {
+    name: 'English',
+    nativeName: 'English',
+    greeting: "Hello! I'm here to help assess your symptoms. You can type or use the microphone. Please tell me what symptoms you're experiencing.",
+    placeholder: 'Type your message or use the microphone...',
+    sendLabel: 'Send',
+    completeLabel: 'Complete Assessment',
+    startLabel: 'Start Health Assessment',
+    thinkingLabel: 'Analyzing your symptoms...',
+    microphoneError: 'Unable to access microphone. Please check your browser permissions and try again.',
+  },
+  ha: {
+    name: 'Hausa',
+    nativeName: 'Hausa',
+    greeting: 'Sannu! Ina nan don taimaka maka da lafiyarka. Zaka iya rubuta ko amfani da microphone. Ka fada mini abin da kake ji.',
+    placeholder: 'Rubuta yadda kake ji ko amfani da microphone...',
+    sendLabel: 'Aika',
+    completeLabel: 'Kammala Gwajin',
+    startLabel: 'Fara Gwajin Lafiya',
+    thinkingLabel: 'Ina nazarin alamunka...',
+    microphoneError: 'Ba a iya samun microphone ba. Don Allah duba izinin browser dinka ka sake gwadawa.',
+  },
+  yo: {
+    name: 'Yoruba',
+    nativeName: 'Yoruba',
+    greeting: 'E kaaro! Mo wa nibi lati ran o lowo pelu ayewo ilera. O le ko oro tabi lo microphone. So ohun ti o n se o.',
+    placeholder: 'Ko ohun ti o n se e tabi lo microphone...',
+    sendLabel: 'Fi ranse',
+    completeLabel: 'Pari Iwadii',
+    startLabel: 'Bere Iwadii Ilera',
+    thinkingLabel: 'Mo n se ayewo awon ami aisan re...',
+    microphoneError: 'A ko le lo microphone bayii. Jowo fun browser ni aase ki o tun gbiyanju.',
+  },
+  ig: {
+    name: 'Igbo',
+    nativeName: 'Igbo',
+    greeting: 'Nnoo! Ano m ebe a iji nyere gi aka nyochaa ahuike gi. I nwere ike ide ma obu jiri microphone. Kowa ihe na-eme gi.',
+    placeholder: 'Dee ihe na-eme gi ma obu jiri microphone...',
+    sendLabel: 'Zipu',
+    completeLabel: 'Mechaa Nyocha',
+    startLabel: 'Malite Nyocha Ahụike',
+    thinkingLabel: 'Ana m enyocha ihe mgbaàmà gi...',
+    microphoneError: 'Anyi enweghi ike iji microphone ugbu a. Biko nye browser ikike ma nwalee ozo.',
+  },
+  pcm: {
+    name: 'Naija Pidgin',
+    nativeName: 'Naija Pidgin',
+    greeting: 'How you dey! I dey here to help you check your body. You fit type or use microphone. Tell me wetin dey do you.',
+    placeholder: 'Type wetin dey do you or use microphone...',
+    sendLabel: 'Send am',
+    completeLabel: 'Complete Check',
+    startLabel: 'Start Body Check',
+    thinkingLabel: 'I dey check wetin you talk...',
+    microphoneError: 'I no fit use your microphone now. Abeg check browser permission come try again.',
+  },
+};
+
+const getRiskLevel = (urgencyLevel: string): 'high' | 'moderate' | 'low' => {
+  const urgencyLower = urgencyLevel.toLowerCase();
+
+  if (
+    urgencyLower.includes('emergency') ||
+    urgencyLower.includes('immediate') ||
+    urgencyLower.includes('gaggawa') ||
+    urgencyLower.includes('pajawiri') ||
+    urgencyLower.includes('nnyefe ngwa ngwa')
+  ) {
+    return 'high';
+  }
+
+  if (
+    urgencyLower.includes('urgent') ||
+    urgencyLower.includes('refer') ||
+    urgencyLower.includes('mika') ||
+    urgencyLower.includes('hospital')
+  ) {
+    return 'moderate';
+  }
+
+  return 'low';
+};
 
 export default function Home() {
   // Onboarding state
   const [hasAgreedToDisclaimer, setHasAgreedToDisclaimer] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>('en');
+  const [microphoneState, setMicrophoneState] = useState<MicrophoneState>('prompt');
 
   // Conversation state
   const [conversationStarted, setConversationStarted] = useState(false);
@@ -44,14 +144,68 @@ export default function Home() {
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const languageCopy = LANGUAGE_COPY[selectedLanguage];
+  const useNaijaEndpoints = selectedLanguage !== 'en';
+  const microphoneHint =
+    microphoneState === 'unsupported'
+      ? 'Voice recording is not supported in this browser. You can still complete the assessment by typing.'
+      : microphoneState === 'denied'
+      ? 'Microphone access is blocked. You can enable it in browser settings or continue by typing.'
+      : null;
 
   // Check if user has seen disclaimer before
   useEffect(() => {
     const agreed = localStorage.getItem('aidcare_disclaimer_agreed');
+    const savedLanguage = localStorage.getItem('aidcare_triage_language') as LanguageCode | null;
     if (agreed === 'true') {
       setHasAgreedToDisclaimer(true);
       setShowOnboarding(false);
     }
+    if (savedLanguage && savedLanguage in LANGUAGE_COPY) {
+      setSelectedLanguage(savedLanguage);
+    }
+  }, []);
+
+  useEffect(() => {
+    let permissionStatus: PermissionStatus | null = null;
+
+    const checkMicrophoneSupport = async () => {
+      if (
+        typeof navigator === 'undefined' ||
+        !navigator.mediaDevices?.getUserMedia ||
+        typeof MediaRecorder === 'undefined'
+      ) {
+        setMicrophoneState('unsupported');
+        return;
+      }
+
+      if (!navigator.permissions?.query) {
+        return;
+      }
+
+      try {
+        permissionStatus = await navigator.permissions.query({
+          name: 'microphone' as PermissionName,
+        });
+
+        const syncPermissionState = () => {
+          setMicrophoneState(permissionStatus?.state ?? 'prompt');
+        };
+
+        syncPermissionState();
+        permissionStatus.onchange = syncPermissionState;
+      } catch {
+        // Older browsers may not support microphone permission queries.
+      }
+    };
+
+    checkMicrophoneSupport();
+
+    return () => {
+      if (permissionStatus) {
+        permissionStatus.onchange = null;
+      }
+    };
   }, []);
 
   // Auto-scroll to bottom of messages
@@ -61,8 +215,14 @@ export default function Home() {
 
   const handleAgreeToDisclaimer = () => {
     localStorage.setItem('aidcare_disclaimer_agreed', 'true');
+    localStorage.setItem('aidcare_triage_language', selectedLanguage);
     setHasAgreedToDisclaimer(true);
     setShowOnboarding(false);
+  };
+
+  const handleLanguageChange = (language: LanguageCode) => {
+    setSelectedLanguage(language);
+    localStorage.setItem('aidcare_triage_language', language);
   };
 
   const startConversation = () => {
@@ -70,14 +230,26 @@ export default function Home() {
     setMessages([
       {
         role: 'assistant',
-        content: 'Hello! I\'m here to help assess your symptoms. You can type your message or use the microphone button to record your voice. Please tell me what symptoms you\'re experiencing.'
+        content: languageCopy.greeting,
       }
     ]);
   };
 
   const startRecording = async () => {
+    if (microphoneState === 'unsupported' || microphoneState === 'denied') {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'system',
+          content: languageCopy.microphoneError,
+        },
+      ]);
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setMicrophoneState('granted');
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
@@ -106,9 +278,10 @@ export default function Home() {
 
     } catch (err) {
       console.error('Microphone access error:', err);
+      setMicrophoneState('denied');
       setMessages(prev => [...prev, {
         role: 'system',
-        content: 'Unable to access microphone. Please check your browser permissions and try again.'
+        content: languageCopy.microphoneError,
       }]);
     }
   };
@@ -147,12 +320,18 @@ export default function Home() {
       // Create FormData for audio upload
       const formData = new FormData();
       formData.append('audio_file', audioBlob, 'recording.webm');
+      if (useNaijaEndpoints) {
+        formData.append('language', selectedLanguage);
+      }
 
       // Send to backend for transcription
-      const response = await fetch(`${API_BASE_URL}/triage/process_audio/`, {
+      const response = await fetch(
+        `${API_BASE_URL}${useNaijaEndpoints ? '/naija/process_audio/' : '/triage/process_audio/'}`,
+        {
         method: 'POST',
         body: formData,
-      });
+        }
+      );
 
       if (!response.ok) {
         throw new Error('Audio transcription failed');
@@ -160,7 +339,12 @@ export default function Home() {
 
       const data = await response.json();
       // Backend returns "transcript" field in the response
-      const transcribedText = data.transcript || data.transcribed_text || 'Audio transcribed successfully';
+      const transcribedText =
+        data.input_transcript ||
+        data.transcript ||
+        data.transcribed_text ||
+        data.transcript_text ||
+        'Audio transcribed successfully';
 
       // Add transcribed message to conversation
       const newMessages = [
@@ -169,6 +353,18 @@ export default function Home() {
       ];
       setMessages(newMessages);
       setConversationContext(prev => [...prev, transcribedText]);
+
+      if (data.triage_recommendation) {
+        setTriageResult({
+          urgency_level: data.triage_recommendation.urgency_level,
+          summary_of_findings: data.triage_recommendation.summary_of_findings,
+          recommended_actions_for_chw: data.triage_recommendation.recommended_actions_for_chw || [],
+          extracted_symptoms: data.extracted_symptoms || [],
+          evidence_based_notes: data.triage_recommendation.evidence_based_notes,
+          risk_level: getRiskLevel(data.triage_recommendation.urgency_level),
+        });
+        return;
+      }
 
       // Generate AI follow-up response
       await continueConversation(transcribedText, newMessages);
@@ -183,7 +379,7 @@ export default function Home() {
       console.error('Audio processing error:', err);
       setMessages(prev => [...prev, {
         role: 'system',
-        content: 'I\'m having trouble processing your audio. Please try again or type your message instead.'
+        content: "I'm having trouble processing your audio. Please try again or type your message instead.",
       }]);
       setRecordingState('recorded');
     } finally {
@@ -204,7 +400,9 @@ export default function Home() {
 
     try {
       // Use Gemini to continue the conversation
-      const response = await fetch(`${API_BASE_URL}/triage/continue_conversation/`, {
+      const response = await fetch(
+        `${API_BASE_URL}${useNaijaEndpoints ? '/naija/continue_conversation/' : '/triage/continue_conversation/'}`,
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -212,8 +410,10 @@ export default function Home() {
         body: JSON.stringify({
           conversation_history: conversationHistory,
           latest_message: userMessage,
+          ...(useNaijaEndpoints ? { language: selectedLanguage } : {}),
         }),
-      });
+        }
+      );
 
       if (!response.ok) {
         throw new Error('Conversation continuation failed');
@@ -229,7 +429,7 @@ export default function Home() {
       // Add AI response to conversation
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: data.response || data.followup_question || 'Please tell me more about your symptoms.'
+        content: data.response || data.followup_question || 'Please tell me more about your symptoms.',
       }]);
 
       // Check if AI wants to auto-complete the assessment
@@ -284,15 +484,19 @@ export default function Home() {
       // Combine all conversation context for final assessment
       const fullSymptomDescription = conversationContext.join(' ');
 
-      const response = await fetch(`${API_BASE_URL}/triage/process_text/`, {
+      const response = await fetch(
+        `${API_BASE_URL}${useNaijaEndpoints ? '/naija/process_text/' : '/triage/process_text/'}`,
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           transcript_text: fullSymptomDescription,
+          ...(useNaijaEndpoints ? { language: selectedLanguage } : {}),
         }),
-      });
+        }
+      );
 
       if (!response.ok) {
         throw new Error('Triage request failed');
@@ -300,25 +504,13 @@ export default function Home() {
 
       const data = await response.json();
 
-      // Determine risk level from urgency
-      const urgencyLower = data.triage_recommendation.urgency_level.toLowerCase();
-      let risk_level: 'high' | 'moderate' | 'low' = 'moderate';
-
-      if (urgencyLower.includes('emergency') || urgencyLower.includes('immediate')) {
-        risk_level = 'high';
-      } else if (urgencyLower.includes('urgent') || urgencyLower.includes('refer')) {
-        risk_level = 'moderate';
-      } else if (urgencyLower.includes('routine') || urgencyLower.includes('monitor')) {
-        risk_level = 'low';
-      }
-
       setTriageResult({
         urgency_level: data.triage_recommendation.urgency_level,
         summary_of_findings: data.triage_recommendation.summary_of_findings,
         recommended_actions_for_chw: data.triage_recommendation.recommended_actions_for_chw,
         extracted_symptoms: data.extracted_symptoms || [],
         evidence_based_notes: data.triage_recommendation.evidence_based_notes,
-        risk_level
+        risk_level: getRiskLevel(data.triage_recommendation.urgency_level),
       });
 
     } catch (err) {
@@ -400,6 +592,23 @@ export default function Home() {
             <p className="text-lg text-gray-600">AI-Powered Health Assessment</p>
           </div>
 
+          <div className="mb-6">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Choose your language
+            </label>
+            <select
+              value={selectedLanguage}
+              onChange={(event) => handleLanguageChange(event.target.value as LanguageCode)}
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            >
+              {Object.entries(LANGUAGE_COPY).map(([code, language]) => (
+                <option key={code} value={code}>
+                  {language.nativeName} ({language.name})
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="space-y-6 mb-8">
             <div className="flex gap-4 items-start">
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -407,7 +616,7 @@ export default function Home() {
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900 mb-1">Describe Your Symptoms</h3>
-                <p className="text-sm text-gray-600">Tell us what you're experiencing in your own words</p>
+                <p className="text-sm text-gray-600">Tell us what you&apos;re experiencing in your own words</p>
               </div>
             </div>
 
@@ -455,6 +664,12 @@ export default function Home() {
             </span>
           </label>
 
+          {microphoneHint && (
+            <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {microphoneHint}
+            </div>
+          )}
+
           <button
             onClick={handleAgreeToDisclaimer}
             disabled={!hasAgreedToDisclaimer}
@@ -491,16 +706,33 @@ export default function Home() {
               How are you feeling today?
             </h2>
             <p className="text-lg text-gray-600">
-              Describe your symptoms and get an instant health assessment
+              Describe your symptoms and get an instant health assessment in {languageCopy.name}
             </p>
           </div>
 
           <div className="max-w-md mx-auto">
+            <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Assessment language
+              </label>
+              <select
+                value={selectedLanguage}
+                onChange={(event) => handleLanguageChange(event.target.value as LanguageCode)}
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              >
+                {Object.entries(LANGUAGE_COPY).map(([code, language]) => (
+                  <option key={code} value={code}>
+                    {language.nativeName} ({language.name})
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               onClick={startConversation}
               className="btn-primary w-full text-lg py-4"
             >
-              Start Health Assessment
+              {languageCopy.startLabel}
             </button>
 
             <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -508,6 +740,12 @@ export default function Home() {
                 <strong className="font-semibold">Remember:</strong> This is not a medical diagnosis. Always consult a healthcare professional for medical advice.
               </p>
             </div>
+
+            {microphoneHint && (
+              <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                {microphoneHint}
+              </div>
+            )}
           </div>
         </main>
 
@@ -570,7 +808,7 @@ export default function Home() {
                   <div className="bg-white border border-gray-200 rounded-lg px-4 py-3">
                     <div className="flex items-center gap-2">
                       <div className="spinner" />
-                      <span className="text-sm text-gray-600">Analyzing your symptoms...</span>
+                      <span className="text-sm text-gray-600">{languageCopy.thinkingLabel}</span>
                     </div>
                   </div>
                 </div>
@@ -599,7 +837,7 @@ export default function Home() {
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && !loading && handleSendMessage()}
-                    placeholder="Type your message or use the microphone..."
+                    placeholder={languageCopy.placeholder}
                     className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     disabled={loading}
                   />
@@ -608,11 +846,11 @@ export default function Home() {
                     disabled={loading || !inputText.trim()}
                     className="btn-primary px-6"
                   >
-                    Send
+                    {languageCopy.sendLabel}
                   </button>
                   <button
                     onClick={startRecording}
-                    disabled={loading}
+                    disabled={loading || microphoneState === 'unsupported'}
                     className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold border border-gray-300"
                     title="Record audio message"
                   >
@@ -620,6 +858,12 @@ export default function Home() {
                       <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
                     </svg>
                   </button>
+                </div>
+              )}
+
+              {microphoneHint && recordingState === 'idle' && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  {microphoneHint}
                 </div>
               )}
 
@@ -691,7 +935,7 @@ export default function Home() {
                   onClick={completeAssessment}
                   className="w-full py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
                 >
-                  Complete Assessment
+                  {languageCopy.completeLabel}
                 </button>
               )}
             </div>

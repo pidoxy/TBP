@@ -10,7 +10,10 @@ const nextConfig = {
     const engine = process.env.ENGINE_ORIGIN;
     if (!engine) return [];
     const base = engine.replace(/\/$/, '');
-    return [{ source: '/api/v1/:path*', destination: `${base}/:path*` }];
+    // Preserve the `/api/v1` prefix when proxying to the local/API gateway.
+    // The gateway on :4000 serves routes under `/api/v1/*`, so stripping the
+    // prefix makes browser requests land on non-existent endpoints.
+    return [{ source: '/api/v1/:path*', destination: `${base}/api/v1/:path*` }];
   },
 };
 

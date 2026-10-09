@@ -56,7 +56,11 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN
       ? process.env.CORS_ORIGIN.split(",").map((url) => url.trim())
-      : ["https://theaidcare.com", "http://localhost:3000"],
+      : [
+          "https://theaidcare.com",
+          "http://localhost:3000",
+          "http://127.0.0.1:3000",
+        ],
     credentials: true,
   })
 );

@@ -161,7 +161,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
   },
 };
 
-export const LANGUAGE_ORDER: LanguageCode[] = ['ha', 'yo', 'ig', 'pcm', 'en'];
+export const LANGUAGE_ORDER: LanguageCode[] = ['en', 'pcm', 'ha', 'yo', 'ig'];
 
 export function getLanguage(code: LanguageCode): Language {
   return LANGUAGES[code] || LANGUAGES['en'];

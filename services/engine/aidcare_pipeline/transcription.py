@@ -5,6 +5,8 @@
 
 import os
 
+from aidcare_pipeline.asr.base import ASRResult
+
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 
 # Language code map: BCP-47 hints accepted by OpenAI Whisper API
@@ -26,10 +28,12 @@ def load_whisper_model():
     print("Transcription: Using OpenAI Whisper API (no local model to load).")
 
 
-def transcribe_audio_local(audio_file_path: str, language: str = None,
-                           provider: str = None) -> str:
+def transcribe_audio_with_result(audio_file_path: str, language: str = None,
+                                 provider: str = None) -> ASRResult:
     """
-    Transcribe audio via the pluggable ASR provider abstraction.
+    Transcribe audio via the pluggable ASR provider abstraction and return the
+    normalized provider result, including the model/provider that actually served
+    the request after any fallback.
 
     The same providers power the benchmark (aidcare_pipeline/asr/), so the model
     serving users is exactly the model we benchmark. Backward compatible: with no
@@ -43,7 +47,7 @@ def transcribe_audio_local(audio_file_path: str, language: str = None,
                   Defaults to env ASR_DEFAULT_PROVIDER.
 
     Returns:
-        Transcribed text string
+        ASRResult containing transcript, provider, model, latency, and any error
 
     Raises:
         FileNotFoundError: If the audio file does not exist
@@ -68,7 +72,15 @@ def transcribe_audio_local(audio_file_path: str, language: str = None,
                 print(f"ASR fallback: '{preferred}' unusable, served via '{name}'.")
             print(f"Transcription OK via '{name}' ({len(result.text)} chars, "
                   f"{result.latency_ms:.0f}ms).")
-            return result.text
+            return result
         last_error = result.error or "empty transcript"
         print(f"ASR '{name}' unusable: {last_error}")
     raise RuntimeError(f"All ASR providers failed. Last error: {last_error}")
+
+
+def transcribe_audio_local(audio_file_path: str, language: str = None,
+                           provider: str = None) -> str:
+    """
+    Backward-compatible wrapper that returns transcript text only.
+    """
+    return transcribe_audio_with_result(audio_file_path, language, provider).text

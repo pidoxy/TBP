@@ -422,7 +422,7 @@ export default function CodeSwitchPage() {
               <div style={S.compareStatusCard}>
                 <div style={S.compareStatusTitle}>Benchmark in progress</div>
                 <div style={S.compareStatusText}>
-                  We&apos;re running the same clip through each model so you can compare the transcripts, latency, and error rates fairly.
+                  We&apos;re running the same clip through each model so you can compare the transcripts, latency, and error rates fairly. OpenAI usually returns first; Sahara can take up to about 40 seconds on the same clip.
                 </div>
               </div>
             )}
@@ -476,7 +476,7 @@ export default function CodeSwitchPage() {
               <div style={S.compareStatusCard}>
                 <div style={S.compareStatusTitle}>Benchmark in progress</div>
                 <div style={S.compareStatusText}>
-                  We&apos;re running the same clip through each model so the comparison table can fill in below.
+                  We&apos;re running the same clip through each model so the comparison table can fill in below. OpenAI usually returns first; Sahara can take up to about 40 seconds on the same clip.
                 </div>
               </div>
             )}
