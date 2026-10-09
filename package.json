@@ -16,7 +16,8 @@
     "db:studio": "turbo db:studio --filter=@aidcare/database",
     "dev:stack": "scripts/dev-stack.sh",
     "test:api": "npm test -w services/api",
-    "test:contracts": "npm test -w packages/contracts"
+    "test:contracts": "npm test -w packages/contracts",
+    "e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {
     "turbo": "^2.3.0"
