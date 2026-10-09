@@ -24,7 +24,7 @@ class Settings:
     openai_model_extract: str = "gpt-4o-mini"
     gemini_model: str = "gemini-2.5-flash"
     retrieval_max_distance: float = 1.2         # dense (FAISS) retriever only; L2 on MiniLM embeddings
-    retrieval_min_relevance: float = 0.6        # lexical retriever: below this ⇒ "no matching standing order" (calibrated by eval/retrieval, 2026-10-09)
+    retrieval_min_relevance: float = 0.65        # lexical retriever: below this ⇒ "no matching standing order" (calibrated by eval/retrieval, 2026-10-09)
     kb_lexical_dir: Path | None = None          # directory with kb_chunks.jsonl + kb_manifest.json (python -m aidcare_pipeline.kb.build)
     require_reviewed_phrases: bool = False      # production: only phrase-bank languages marked reviewed
     max_audio_bytes: int = 10 * 1024 * 1024
@@ -48,7 +48,7 @@ class Settings:
             openai_model_extract=e.get("OPENAI_MODEL_EXTRACTION", "gpt-4o-mini"),
             gemini_model=e.get("GEMINI_MODEL_CLINICAL_SUPPORT", "gemini-2.5-flash"),
             retrieval_max_distance=float(e.get("RETRIEVAL_MAX_DISTANCE", "1.2")),
-            retrieval_min_relevance=float(e.get("RETRIEVAL_MIN_RELEVANCE", "0.6")),
+            retrieval_min_relevance=float(e.get("RETRIEVAL_MIN_RELEVANCE", "0.65")),
             require_reviewed_phrases=e.get("REQUIRE_REVIEWED_PHRASES", "false").lower() == "true",
             kb_expected_version=e.get("KB_EXPECTED_VERSION") or None,
         )

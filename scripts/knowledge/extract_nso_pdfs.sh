@@ -21,3 +21,8 @@ for k in chew cho jchew; do
   echo "$k: $(pdfinfo "$tmp/$k.pdf" | awk '/Pages/{print $2}') pages -> $(wc -c < "$OUT/$k.txt") chars"
 done
 echo "Wrote $OUT (git-ignored)."
+
+# Public reference PDFs (downloaded manually into data/knowledge/raw/dl/, see docs/14 §8) → text for the KB build.
+DL="$OUT/dl"
+if [ -f "$DL/who-imci-chart-booklet-2014.pdf" ]; then pdftotext "$DL/who-imci-chart-booklet-2014.pdf" "$OUT/who-imci-2014.txt"; echo "who-imci-2014 extracted"; fi
+if [ -f "$DL/ncdc-idsr-3rd-ed-2019.pdf" ]; then pdftotext "$DL/ncdc-idsr-3rd-ed-2019.pdf" "$OUT/ncdc-idsr-2019.txt"; echo "ncdc-idsr-2019 extracted"; fi

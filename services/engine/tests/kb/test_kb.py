@@ -40,7 +40,7 @@ def test_build_is_deterministic(summary_kb, tmp_path):
 
 def test_manifest_and_chunks_shape(summary_kb):
     m, _, out = summary_kb
-    assert m["kbVersion"].startswith("nso-2024-") and m["totalChunks"] > 100
+    assert m["kbVersion"].startswith("kb-") and m["totalChunks"] > 100
     assert json.loads((out / "kb_manifest.json").read_text())["kbVersion"] == m["kbVersion"]
     for c in read_chunks(out / "kb_chunks.jsonl")[:20]:
         assert c.text.strip() and c.title and c.citation

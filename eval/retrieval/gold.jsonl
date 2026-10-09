@@ -75,3 +75,6 @@
 {"q": "how much tax on my income", "expect": [], "negative": true}
 {"q": "best phone to buy this year", "expect": [], "negative": true}
 {"q": "football match results yesterday", "expect": [], "negative": true}
+{"q": "cholera suspected case definition and what to do", "expect": ["CHOLERA", "SUMMARY GUIDELINES", "DETECT", "SPECIFIC"]}
+{"q": "lassa fever case definition notify immediately", "expect": ["LASSA"]}
+{"q": "sick young infant with fast breathing and chest indrawing", "expect": ["YOUNG INFANT", "SICK"]}

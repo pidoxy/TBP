@@ -148,7 +148,7 @@
       "licence": "Government publication; reuse terms not recorded",
       "permission": "UNVERIFIED",
       "action": "Obtain current edition and permission; required before FR-CLN-08 (medication reference) can ship. Needs clinical sign-off (OQ-13).",
-      "notes": "Named in the 2025-08 vision document."
+      "notes": "Named in the 2025-08 vision document. 2026-10-09: 7th edition (2020) found on policyvault.africa, but that host does not resolve from the dev machine; retry or obtain from FMoH directly."
     },
     {
       "id": "KB-FEEDBACK",
@@ -334,6 +334,50 @@
       "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
       "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
       "sha256": "b94674c97efb4455a3c55cbf10023946b833ab3a77af9cdff948f7871c9ac679"
+    },
+    {
+      "id": "KB-WHO-IMCI-2014",
+      "title": "WHO Integrated Management of Childhood Illness — chart booklet",
+      "kind": "guideline",
+      "publisher": "World Health Organization",
+      "edition": "March 2014 (ISBN 978 92 4 150682 3)",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "data/knowledge/raw/who-imci-2014.txt"
+      ],
+      "licence": "WHO publications: CC BY-NC-SA 3.0 IGO (non-commercial, share-alike; verify on the publication page)",
+      "permission": "UNVERIFIED",
+      "action": "Confirm the non-commercial licence fits AidCare's deployment model (commercial use needs WHO permission); record the decision.",
+      "notes": "Downloaded 2026-10-09 from cdn.who.int (5.3 MB, 80 pp) to data/knowledge/raw/dl/who-imci-chart-booklet-2014.pdf; text via pdftotext to raw/who-imci-2014.txt. Clinical mode only. The 2019 sick-young-infant update (iris.who.int) refuses scripted download: fetch manually.",
+      "sha256": "ceffc8012459575b34c29cb1d0ab09659ed5d68c3c06471fa9357c9d76732b6a"
+    },
+    {
+      "id": "KB-NCDC-IDSR-2019",
+      "title": "NCDC Technical Guidelines for Integrated Disease Surveillance and Response in Nigeria, 3rd edition",
+      "kind": "guideline",
+      "publisher": "Nigeria Centre for Disease Control / Federal Ministry of Health",
+      "edition": "2019 (launched 2020)",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "data/knowledge/raw/ncdc-idsr-2019.txt"
+      ],
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Obtain written confirmation from NCDC that derivative use is permitted.",
+      "notes": "Downloaded 2026-10-09 from ncdc.gov.ng (5.1 MB, 616 pp) to data/knowledge/raw/dl/ncdc-idsr-3rd-ed-2019.pdf; text via pdftotext. Clinical mode only. Complements the 5 digitised IDSR sheets (KB-IDSR-NG).",
+      "sha256": "d37f2d6b079b876e2a96b70fa4d9436b64e57892f34a3ab15adbb43434abaf79"
     }
   ]
 }

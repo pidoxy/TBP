@@ -17,6 +17,7 @@ RRF_K = 60
 HEAD_IDF_MIN = 1.2
 GENERIC_HEAD = frozenset(tokens("child children adult adults health care disorder disorders condition conditions visit first early middle management general section elderly newborn baby patient"))
 # Audience prior: the CHW product follows the CHEW orders first, then CHO, then JCHEW.
+REFERENCE_FAMILIES = frozenset({"who-imci", "idsr-tg"})
 FAMILY_WEIGHT = {"chew": 1.0, "cho": 0.95, "jchew": 0.9}
 
 # NSO section families → age window in days (None = no age semantics). Section number = first code segment.
@@ -69,9 +70,13 @@ class LexicalRetriever:
     def _relevance(self, i: int, groups: list[set[str]]) -> float:
         """Relevance 0..1 = max( idf-weighted coverage of the query's terms in the chunk,
         0.85 when a *discriminative* query word names the chunk's heading — "vomits" ↔ VOMITING).
-        Generic heading words ("child", "adult", "care") never count, so off-topic queries stay low."""
+        Generic heading words ("child", "adult", "care") never count, so off-topic queries stay low.
+        Guards against a single stray word carrying an off-topic question: when most of the question is unknown to the corpus,
+        or only one word matches at all, the heading bonus is withheld and coverage is capped."""
         cov = self._coverage(i, groups)
-        if self._unknown_share(groups) > 0.4 and sum(any(t in self._idf for t in g) for g in groups) <= 1:   # most of the question is about things the corpus has never seen ("change a car tyre")
+        if self.chunks[i].family in REFERENCE_FAMILIES:   # large generic reference text: coverage only, discounted — no heading shortcut
+            return cov * 0.8
+        if self._unknown_share(groups) > 0.4 and sum(any(t in self._idf for t in g) for g in groups) <= 1:
             return cov
         for g in groups:
             for t in g:
