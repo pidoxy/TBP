@@ -107,7 +107,7 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | OQ-04 | Pilot site(s) and authoritative guideline editions | WP-29 | CHEW/CHO as in repo |
 | OQ-05 | Sahara commercial terms/keys after the challenge | WP-40 | OpenAI default; Sahara optional |
 | OQ-06 | Postgres + object storage host | WP-06/10 | Neon + S3-compatible |
-| OQ-07 | Domains | WP-06 | `theaidcare.com`, `api.theaidcare.com` |
+| OQ-07 | **Decided 2026-10-09:** `aidcare.pidoxy.com` (web) and `api.aidcare.pidoxy.com` (API); host-only cookies, never `.pidoxy.com` | WP-06 | — |
 | OQ-08 | JCHEW source (early PDFs present) in KB? | WP-29 | exclude until reviewed |
 | OQ-09 | Native reviewers for ha/yo/ig/pcm | WP-38 | ship `en` first; others beta |
 | OQ-10 | Retention periods | WP-52 | values in [05 §4](05-data-model-and-migration.md) |
@@ -120,5 +120,6 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | Date | Change |
 |---|---|
 | 2026-10-09 | Initial set: ADR-01…07 accepted in conversation; ADR-08…20 proposed |
+| 2026-10-09 | OQ-07 resolved: deploy as `aidcare.pidoxy.com` subdomain |
 | 2026-10-09 | OQ-01 resolved by owner: continue without Mongo data; WP-30 deferred |
 | 2026-10-09 | Phase 0 started locally: `.gitignore` hardened (WP-03), branch `core/2.0`, CI skeleton (WP-04) |

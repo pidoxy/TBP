@@ -12,7 +12,7 @@
 | Item | Value |
 |---|---|
 | Base path | `/api/v1` |
-| Auth | Cookie session (`__Host-` prefixed access cookie, `HttpOnly; Secure; SameSite=Lax`) + CSRF double-submit header `X-CSRF-Token` on unsafe methods. `Authorization: Bearer` supported for non-browser clients |
+| Auth | Cookie session (`__Host-` prefixed access cookie, host-only on `api.aidcare.pidoxy.com`, `HttpOnly; Secure; SameSite=Lax`) + CSRF double-submit header `X-CSRF-Token` on unsafe methods. `Authorization: Bearer` supported for non-browser clients |
 | Request id | Client may send `X-Request-Id`; server always returns one |
 | Idempotency | `Idempotency-Key` header on `POST` that create resources; socket turns use `clientMsgId` |
 | Pagination | `?limit=1..100&cursor=…` → `{ items: [], nextCursor: string|null }` |

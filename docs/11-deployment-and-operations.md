@@ -1,8 +1,8 @@
 # 11 — Deployment and Operations
 
 **Scope:** how Core runs in the cloud and locally: topology, environments, configuration, secrets, CI/CD, observability, backup/DR, runbooks.
-**Starting point (from the repo today):** web on Vercel (`vercel.json`, region `fra1`, API at `https://api.theaidcare.com`), API on Railway (`services/api/railway.json`: Dockerfile build, `preDeployCommand` = `prisma migrate deploy`, health check `/health`), Engine Docker image (Railway/DO/HF Spaces variants exist), Postgres unspecified, `docker-compose.yml` for local.
-**Decisions still open:** OQ-06 (database/object-storage host), OQ-07 (domains).
+**Starting point (from the repo today):** web on Vercel (`vercel.json`, region `fra1`, API at `https://api.theaidcare.com` — to be replaced by `api.aidcare.pidoxy.com`), API on Railway (`services/api/railway.json`: Dockerfile build, `preDeployCommand` = `prisma migrate deploy`, health check `/health`), Engine Docker image (Railway/DO/HF Spaces variants exist), Postgres unspecified, `docker-compose.yml` for local.
+**Decisions still open:** OQ-06 (database/object-storage host). Domain decided: `aidcare.pidoxy.com` (§11).
 
 ---
 
@@ -75,7 +75,7 @@ All config is environment-driven, **validated at startup** (zod for Node, pydant
 | `SESSION_SECRET`, `CSRF_SECRET` | ✓ | cookie signing |
 | `ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS` | — | defaults 15 / 30 |
 | `CORS_ORIGIN` | ✓ | comma list; no `*` |
-| `COOKIE_DOMAIN` | ✓ in prod | e.g., `.theaidcare.com` |
+| ~~`COOKIE_DOMAIN`~~ | removed | cookies are host-only (see §11) |
 | `ENGINE_URL`, `ENGINE_INTERNAL_KEY` | ✓ | private engine origin + HMAC key |
 | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_KEY_ID`, `STORAGE_SECRET` | ✓ | object storage |
 | `EMAIL_*` (or provider API key), `EMAIL_FROM` | ✓ | transactional email |
@@ -235,13 +235,22 @@ Simple status page / banner; the web shows degraded-mode banners driven by `/rea
 
 ---
 
-## 11. Domain and routing plan (pending OQ-07)
+## 11. Domain and routing plan (decided 2026-10-09: subdomain of `pidoxy.com`)
+
+Core deploys under **`aidcare.pidoxy.com`**. `pidoxy.com` also hosts other sites, so nothing may be scoped to the parent domain.
 
 | Host | Purpose |
 |---|---|
-| `theaidcare.com` | web (site, `/triage`, `/app`) |
-| `api.theaidcare.com` | API + WebSocket |
-| `staging.theaidcare.com`, `api-staging.theaidcare.com` | staging |
+| `aidcare.pidoxy.com` | web (site, `/triage`, `/app`, `/admin`) |
+| `api.aidcare.pidoxy.com` | API + WebSocket |
+| `staging.aidcare.pidoxy.com`, `api-staging.aidcare.pidoxy.com` | staging |
 | (none) | Engine — private only |
 
-Cookie domain `.theaidcare.com`; CORS allows exactly `https://theaidcare.com` (+ staging/preview patterns on staging). Engine has no DNS name.
+Rules that follow from this:
+1. **Cookies are host-only** on the API host (`__Host-` prefix, no `Domain` attribute). **Never** set `Domain=.pidoxy.com`; that would share sessions with every other pidoxy.com site. Web and API share the registrable domain, so they are *same-site* and `SameSite=Lax` works with credentialed `fetch`/socket requests.
+2. CORS allows exactly `https://aidcare.pidoxy.com` (+ the staging origin on staging; preview origins by pattern on preview only). No `*`.
+3. `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_WEBSOCKET_URL` = `https://api.aidcare.pidoxy.com`.
+4. DNS: `CNAME aidcare -> cname.vercel-dns.com` (web) and `CNAME api.aidcare -> <railway target>`; TLS issued by the hosts.
+5. Email (verification/reset/invites) sends from a subdomain-scoped sender, e.g. `no-reply@aidcare.pidoxy.com`, with SPF/DKIM/DMARC set on that subdomain.
+6. Analytics/consent banner and privacy notice name the `aidcare.pidoxy.com` service explicitly.
+7. Any `theaidcare.com` references (old Vercel config, CORS defaults, Azure/CORS lists) are removed in WP-06.
