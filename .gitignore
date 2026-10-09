@@ -39,3 +39,12 @@ services/engine/patient_documents_storage/
 
 # Claude Code internal
 .claude/
+
+# --- Secrets hygiene (WP-03): never commit env variants or backups ---
+.env.*
+!.env.example
+!*.env.example
+*.env.bak
+*.bak
+*.pem
+*.key

@@ -1,0 +1,69 @@
+# WP-04 — CI skeleton for Core 2.0 (see docs/10-delivery-plan.md, docs/09-test-and-acceptance-plan.md §7).
+# Phase-0 scope: install, typecheck, build, engine import check, secret scan.
+# Later work packages add: lint, unit/contract/integration/realtime tests, Playwright smoke, red-flag + retrieval evals.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, core/2.0]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: web + api (typecheck, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Prisma client
+        run: npx prisma generate --schema=packages/database/prisma/schema.prisma
+      - name: Typecheck API
+        working-directory: services/api
+        run: ../../node_modules/.bin/tsc --noEmit
+      - name: Build web
+        working-directory: apps/web
+        run: npx next build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+          NEXT_PUBLIC_WEBSOCKET_URL: http://localhost:4000
+
+  engine:
+    name: engine (import + compile check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/engine/requirements.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
+      - name: Byte-compile
+        run: python -m compileall -q aidcare_pipeline main.py
+      # Replaced by pytest + contract tests in WP-11/WP-13.
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

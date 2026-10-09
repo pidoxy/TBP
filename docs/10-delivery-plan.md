@@ -1,0 +1,185 @@
+# 10 — Delivery Plan and Backlog
+
+**Goal:** rebuild the June 2025 baseline as one monorepo, better, with Lang and mixed-language voice triage, ready for a controlled pilot. Copilot (Tier 2) is planned separately ([12](12-copilot-tier.md)).
+**Sizing:** S = 0.5–1 person-day, M = 2–3, L = 4–7, XL = 8–15. Estimates are planning guesses (±40 %) for one experienced developer working with AI assistance; they assume no unknown production-data migration (OQ-01) and no more than one external dependency slip.
+
+---
+
+## 1. Milestones
+
+| ID | Milestone | Exit evidence | Phases |
+|---|---|---|---|
+| **M0** | **Secured & decided** | All work pushed and tagged; secrets clean; open questions that block design answered | P0 |
+| **M1** | **Walking skeleton** (unified stack, thin slice) | Clean checkout → `docker compose up` → signup → invite → patient → TRIAGE text turn with safety floor → result; CI green | P1 + slices of P2 |
+| **M2** | **Baseline parity+** | Baseline acceptance script passes; parity matrix 100 %; BD fixes verified; deploy to staging | P2 |
+| **M3** | **Lang** | 5 languages in workspace + public triage; TTS once-only; phrase bank | P3 |
+| **M4** | **Mixed voice** | Mixed (auto) end-to-end with fallback and fail-safe; eval gates pass | P4 |
+| **M5** | **Pilot-ready** | Offline basics; governance, privacy, security, UAT done | P5–P6 |
+
+Indicative duration: ~175 person-days ⇒ roughly 8–9 months solo, 4–5 months with two developers, if work packages parallelise as shown. A **cut-line plan** is in §6.
+
+---
+
+## 2. Phases and work packages
+
+### Phase 0 — Secure and prepare (≈ 11 days)
+| WP | Work | Size | Depends | Output |
+|---|---|---|---|---|
+| WP-01 | **Push and tag.** Push `feat/codeswitch-challenge`; tag `baseline/2025-10-engine-deployed` (= deployed Engine `aabee2f`, currently on no branch — preserve first), `baseline/2025-06-platform` (frontend `development`/`staging`, Backend `main`, Engine `3ac7ffb`), `baseline/2026-01-triage-pwa`, `baseline/2026-06-consolidated` (`e4e7e0f`), `codeswitch/2026-08-06`. Commit or stash the uncommitted edits first (review diff) | S | — | Everything recoverable |
+| WP-02 | **Branch reconciliation + repo hygiene plan** (see [03 §5.1](03-history-and-stability.md): Engine `temp`, PR #2 commit `461bb07`, PR #5, frontend `letam_fe`/`landing_page`).  List stray root dirs (`assets/ styles/ public/ scripts/ output/ tmp*/ data/`, `redundant/`, `.cursor/`), old docs, `.DS_Store`; decide keep/move/delete with owner | S | WP-01 | Cleanup PR list |
+| WP-03 | **Secrets hygiene.** Rotate the flagged Google key and any key ever pasted into docs; remove `services/engine/.env.bak`; add gitleaks; confirm `.env*` ignored | S | — | Clean scan |
+| WP-04 | **Branch + CI skeleton.** Branch `core/2.0` from `feat/unified-consolidation`; GitHub Actions: install, lint, typecheck, unit; protected main | M | WP-01 | CI on PRs |
+| WP-05 | **Baseline spike (optional).** Run June 2025 versions; confirm acceptance script; confirm BD-01, BD-11, BD-20 | S | WP-01 | Evidence appended to 02 |
+| WP-06 | **Stabilise current deployment.** Resolve remaining Jun 10 issues: Railway health/migrations, Vercel env names; write the env matrix; smoke test | M | WP-04 | Reproducible deploy |
+| WP-07 | **Resolve decisions** OQ-01 (prod data), OQ-02 (provider basis), OQ-03 (clinical governor), OQ-06 (hosting), OQ-11 (repo name) | S | — | ADR updates |
+| WP-08 | **Dev environment.** `docker compose` (pg, api, engine, web), seed, `PROVIDER_MODE=fake`, README quick-start | M | WP-04 | One-command local stack |
+
+### Phase 1 — Foundations: one schema, one contract, one boundary (≈ 40 days)
+| WP | Work | Size | Depends |
+|---|---|---|---|
+| WP-09 | **TypeScript strict migration plan + tooling** for `apps/web` (allowJs, strict on new files, convert shared libs first) | L | WP-04 |
+| WP-10 | **Prisma re-baseline** (`0001_core_baseline`), seed, archive old migrations ([05](05-data-model-and-migration.md)) | M | WP-07 |
+| WP-11 | **`packages/contracts`**: Zod schemas for all payloads in [06](06-api-and-realtime-contract.md); generate JSON Schema, TS types, pydantic; CI drift check; golden baseline fixtures | M | WP-04 |
+| WP-12 | **Engine stateless**: delete SQLAlchemy domain models/CRUD from Engine; patient context & doc snippets come in the request; keep Copilot code parked | L | WP-11 |
+| WP-13 | **Engine API v1**: routers per [06 §5](06-api-and-realtime-contract.md), internal key + timestamp, OpenAPI export, `/ready` with KB integrity | M | WP-11, WP-12 |
+| WP-14 | **API `EngineClient` + turn orchestrator**: timeouts, retries (idempotent), circuit breaker, idempotency by `clientMsgId`, persistence of meta | L | WP-10, WP-13 |
+| WP-15 | **Auth rebuild**: sessions + refresh rotation, email verification, invites, lockout, CSRF, password flows (replaces Mongo-era code paths) | L | WP-10 |
+| WP-16 | **RBAC matrix + tenant helper + cross-tenant generated test suite** | M | WP-15 |
+| WP-17 | **Audit log + structured logging with redaction + request ids** | M | WP-10 |
+| WP-18 | **Realtime v2**: `/ws` namespace, cookie auth, events (EV-*), error semantics, rooms/presence/escalate | M | WP-14, WP-15 |
+| WP-19 | **Provider interfaces** (LLM, TTS, ASR) + fakes + config validation; pin model ids | M | WP-13 |
+
+**M1 slice (parallel):** WP-21 (minimal patient create), WP-23 (chat shell), WP-24 (text triage v0) are pulled forward to exercise the stack by week ~6–8.
+
+### Phase 2 — Baseline parity and improvements (≈ 54 days)
+| WP | Work | Size | Depends | Closes |
+|---|---|---|---|---|
+| WP-20 | Org/user admin UI: invite, accept-invite, roles, deactivate | M | WP-15, WP-16 | BL-04/05, BD-20 |
+| WP-21 | Patients UI+API: create/edit/search, background fields, consent flags, duplicate warning | M | WP-10, WP-16 | BL-07/09, BD-02 |
+| WP-22 | Documents: object storage, signed URLs, Postgres job queue, async OCR (Engine `/v1/docs/ocr`), status events, UI | L | WP-13, WP-14 | BL-10/11, BD-13 |
+| WP-23 | Consultation workspace UI: chat, inference panels (`<TriageResult>`, `<ClinicalResult>`), history, error/retry, manual context | L | WP-18 | BL-12…20, BD-01/07 |
+| WP-24 | **Triage pipeline v1**: extraction (English-normalised), retrieval (top-k), recommendation JSON v1, citation filter, KB version, multi-turn sufficiency, localisation hooks | L | WP-13, WP-29 | BL-16/21/22/24 |
+| WP-25 | **Clinical pipeline v1**: text+audio, schema v1, source refs, alerts-first, review actions; allergy cross-check (P1) | M | WP-13 | BL-17/23 |
+| WP-26 | **Safety layer**: lexicon loader + matcher, urgency floor, API second check, EN phrase bank, property tests ([07 §7](07-language-and-voice-spec.md)) | L | WP-13 | HZ-01, FR-TRI-03 |
+| WP-27 | Review states, flag button, review queue API | M | WP-23 | FR-CON-06, FR-ADM-04 |
+| WP-28 | Reports: PDF consultation report, referral note (text+PDF) | M | WP-23 | BL-18 |
+| WP-29 | **KB pipeline**: move sources to `data/knowledge`, deterministic build, manifest/`kbVersion`, integrity, retrieval eval set seed | L | WP-04 | BL-22, BD-15 (start) |
+| WP-30 | **Legacy data migration** — **deferred** (OQ-01 decided: proceed without migrating; revisit only if real data is found) | L | WP-10 | TC-DATA-01 |
+| WP-31 | **Parity E2E**: baseline script + parity matrix tests; golden messages | M | WP-23…28 | Parity |
+| WP-32 | Marketing site merge (landing, SEO, consent-gated analytics) | S | WP-09 | BL-28 |
+| WP-33 | Observability: metrics, dashboards, alerts on provider/health | M | WP-17 | NFR-09 |
+| WP-34 | Performance pass: bundle size, indexes, k6 baseline | M | WP-31 | NFR-01/05 |
+
+### Phase 3 — Lang (≈ 19 days)
+| WP | Work | Size | Depends |
+|---|---|---|---|
+| WP-35 | `packages/i18n`: catalogue structure, `useT`, language selector, `languageSetting` on consultations & public sessions, per-message language | M | WP-23 |
+| WP-36 | Declared-mode prompts + localised structured output + `care_note_en` + English phrase bank → 5 languages draft | L | WP-24, WP-26 |
+| WP-37 | TTS: Engine `/v1/tts` (Azure→OpenAI), cache, `useSpeech()` play-once, stop controls, tests for the Feb 2026 bug class | M | WP-19 |
+| WP-38 | Native-speaker review of UI, phrase bank, red-flag patterns (external) | M | WP-35, WP-36 |
+| WP-39 | **Unify public triage**: merge `apps/triage`, `apps/web/pages/codeswitch.tsx`, `/triage` into one route using shared components; delete `apps/triage` | L | WP-35…37 |
+
+### Phase 4 — Mixed-language voice (≈ 21 days)
+| WP | Work | Size | Depends |
+|---|---|---|---|
+| WP-40 | ASR in Engine API: registry, ordered fallback, circuit breaker, metrics; Sahara/OpenAI/Gemini/MMS providers cleaned up | M | WP-19 |
+| WP-41 | `<VoiceInput>`: record/confirm/upload/progress/editable transcript; audio retention rules; Safari support | M | WP-23, WP-40 |
+| WP-42 | Mixed mode: prompts, dominant-language detection, mirror replies, fail-safe rules, English care note, ASR meta in UI | L | WP-36, WP-40 |
+| WP-43 | Mixed lexicon + red-flag sets + `mixed-triage` set (clinician-authored) + gates | L | WP-26 |
+| WP-44 | Move benchmark to `eval/`; nightly smoke; reports; import `aidcare-codeswitch` harness | M | WP-40 |
+| WP-45 | Consent-based evaluation-audio collection flow | M | WP-41 |
+
+### Phase 5 — Offline basics (≈ 9 days)
+| WP | Work | Size | Depends |
+|---|---|---|---|
+| WP-46 | PWA shell: manifest, service worker, install prompt | M | WP-39 |
+| WP-47 | IndexedDB queue + replay with idempotency + conflict policy + sync UI | L | WP-14, WP-46 |
+| WP-48 | Static emergency guidance bundle (5 languages) from phrase bank | S | WP-36 |
+
+### Phase 6 — Pilot readiness (≈ 24 days)
+| WP | Work | Size | Depends |
+|---|---|---|---|
+| WP-49 | Cross-language consultation (`/v1/translate`, `Chat.translations`, per-viewer language) | L | WP-18, WP-36 |
+| WP-50 | Admin: audit viewer, stats, review-queue UI | M | WP-17, WP-27 |
+| WP-51 | Runbooks (`docs/runbooks/`): deploy, rollback, provider outage, incident S1/S2, restore | M | WP-33 |
+| WP-52 | Privacy: consent texts, retention jobs, export/delete workflow, DPIA draft, processor register | M | WP-21 |
+| WP-53 | External security test + fixes | M | WP-31 |
+| WP-54 | Clinician review + UAT + device matrix + field rehearsal | L | WP-42 |
+| WP-55 | Pilot launch checklist ([08 §10](08-safety-privacy-governance.md)) and go/no-go | M | all |
+| WP-56 | Archive `TheAidCare/frontend` & `TheAidCare/Backend` with pointers; archive superseded root docs | S | WP-55 |
+
+---
+
+## 3. Dependency picture (critical path)
+
+```
+WP-04 ─▶ WP-11 ─▶ WP-12 ─▶ WP-13 ─▶ WP-14 ─▶ WP-18 ─▶ WP-23 ─▶ WP-31 ─▶ M2
+   │         │                 ▲                          ▲
+   │         └─▶ WP-26 safety ─┘            WP-24 ◀─ WP-29 KB
+   ├─▶ WP-10 ─▶ WP-15 ─▶ WP-16 ─▶ WP-20/21
+M2 ─▶ P3 (WP-35→36→39) ─▶ P4 (WP-40→42→43) ─▶ M4 ─▶ P5/P6 ─▶ M5
+```
+Critical path ≈ WP-04 → 11 → 12 → 13 → 14 → 18 → 23 → 24 → 31 → 36 → 42 → 43 → 54 → 55.
+Parallelisable with a second developer: WP-15/16/17 (identity) alongside WP-12/13 (engine); WP-29 (KB) alongside WP-24; WP-22 alongside WP-23; P3/P4 UI vs. engine halves; WP-32.
+
+---
+
+## 4. First two weeks (concrete)
+
+| Day | Actions |
+|---|---|
+| 1 | WP-01 push/tag; WP-03 rotate key + scan; WP-07 answer OQ-01/02/03/06 |
+| 2 | WP-04 branch `core/2.0`, CI skeleton |
+| 3–4 | WP-08 compose + seed + fake providers; WP-06 start (deploy checklist) |
+| 5 | WP-05 spike: run baseline acceptance script, record defects confirmed |
+| 6–8 | WP-10 Prisma baseline; WP-11 contracts package with TriageV1/ClinicalV1/Chat; golden fixtures |
+| 9–10 | WP-12 begin: remove Engine DB ownership; first `/v1/triage/turn` returning fake data |
+| 11–14 | WP-14 orchestrator skeleton + WP-26 safety floor unit/property tests (can ship before the rest) |
+
+By day 14: the safety floor and contracts exist with tests, and the stack boots from one command — the highest-leverage early wins.
+
+---
+
+## 5. Definition of Done (per work package)
+
+1. Requirement IDs listed in the PR; acceptance tests from [09](09-test-and-acceptance-plan.md) added and green.
+2. Types: no `any` in new TS; contracts regenerated and committed.
+3. Security: authz tests for new endpoints; no PHI in logs; secrets not committed.
+4. i18n: no hard-coded user strings; `en` present; other languages added or flagged.
+5. Docs: relevant section in `docs/` updated; ADR added if a decision changed.
+6. Observability: logs/metrics for new failure paths.
+7. Accessibility: axe clean for new UI.
+8. Reviewed (self-review checklist if solo) and merged via PR with CI green.
+
+### Branching and releases
+Trunk-based: short-lived branches → PR → main; `core/2.0` is the long-lived integration branch until M2, then merged to `main`. Tags `core-v2.0.0-rc.N`. Deploy previews per PR; staging from main; production from tags.
+
+---
+
+## 6. Cut lines if time is short
+
+| Cut | Keep | Defer |
+|---|---|---|
+| Level 1 (minimum credible pilot) | P0, P1, P2, Lang declared mode, mixed voice with fallback + fail-safe, safety layer, privacy/governance | Offline (P5), cross-language (WP-49), admin stats UI, TS migration beyond new files |
+| Level 2 | + Offline static guidance only (WP-48) | queue/replay (WP-47) |
+| Never cut | Safety floor (WP-26), tenancy tests (WP-16), contracts (WP-11), consent/retention (WP-52), phrase bank review (WP-38), eval gates (WP-43) | — |
+
+---
+
+## 7. Risks to the plan
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| Unknown production data (OQ-01) | +10–15 days (WP-30) | Decide at WP-07 |
+| Provider terms/keys (Sahara) | ASR default unavailable | Fallback chain; OpenAI/Gemini as default until resolved |
+| Native reviewers unavailable | Languages stay "beta" | Start sourcing in week 1; ship `en` + 1–2 languages first |
+| Clinical governor not named | Safety sign-off blocked | WP-07; no pilot without |
+| Scope creep from Tier 2 | Delays | ADR-07 enforced; Tier 2 parked |
+| Deploy/hosting churn | Time lost on ops | WP-06 early; keep stack minimal |
+| Solo dependency | Schedule risk | Docs, CI, runbooks; consider a second developer from P2 |
+| AI-assisted code drift (inconsistent patterns) | Quality | Contracts, lint rules, tests, small PRs |
+
+---
+
+## 8. Backlog beyond Core 1.0
+Multilingual embeddings (FR-KB-05) · streaming ASR · on-device ASR · more languages · patient merge · custom roles · MFA · field encryption · SBOM · SMS/WhatsApp delivery of referral notes · facility directory · analytics for ministries (aggregate) · Tier 2 Copilot ([12](12-copilot-tier.md)).

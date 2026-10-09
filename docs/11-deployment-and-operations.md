@@ -1,0 +1,247 @@
+# 11 — Deployment and Operations
+
+**Scope:** how Core runs in the cloud and locally: topology, environments, configuration, secrets, CI/CD, observability, backup/DR, runbooks.
+**Starting point (from the repo today):** web on Vercel (`vercel.json`, region `fra1`, API at `https://api.theaidcare.com`), API on Railway (`services/api/railway.json`: Dockerfile build, `preDeployCommand` = `prisma migrate deploy`, health check `/health`), Engine Docker image (Railway/DO/HF Spaces variants exist), Postgres unspecified, `docker-compose.yml` for local.
+**Decisions still open:** OQ-06 (database/object-storage host), OQ-07 (domains).
+
+---
+
+## 1. Topology
+
+```
+                    ┌──────────────┐        ┌───────────────────────────┐
+   Users ──HTTPS──▶ │ Vercel       │        │ Railway project "aidcare" │
+                    │ apps/web     │──API──▶│  api  (public, TLS)       │
+                    │ (CDN, SSR)   │──WSS──▶│  engine (private network) │
+                    └──────────────┘        └──────────┬────────────────┘
+                                                      │
+                          ┌───────────────────────────┴───────────────┐
+                          │ PostgreSQL (managed; branchable preferred)│
+                          │ Object storage (S3-compatible, private)   │
+                          └───────────────────────────────────────────┘
+                External: ASR / LLM / TTS providers (called by engine only), email (SMTP/API) (called by api only)
+```
+
+| Component | Host (recommended) | Why / alternative |
+|---|---|---|
+| Web | Vercel | already configured; edge CDN; preview deploys |
+| API | Railway (Docker) | already configured; supports WebSockets; private networking to engine |
+| Engine | Railway (Docker), **no public domain** | internal-only (ADR-03); alt: same container as API (Option B) |
+| Postgres | Neon (branch-per-PR, point-in-time restore) or Railway Postgres | Neon branching suits previews and migrations tests; decide in OQ-06 |
+| Object storage | S3-compatible (R2/S3) | audio (transient) and documents; signed URLs |
+| Email | Transactional provider (e.g., Postmark/SES/Resend) | verification, reset, invites |
+| Error tracking | Sentry (scrubbed) or equivalent | no request bodies |
+| Metrics/logs | Platform logs + OpenTelemetry → Grafana Cloud/Better Stack | alerts |
+| Uptime | external probe on `/ready` and a synthetic triage | |
+
+**Region.** Prefer an EU/Africa-adjacent region for latency (`fra1` today) subject to data-residency advice (OQ-02).
+
+### 1.1 Option B (single container for API + Engine)
+Run both processes under a supervisor (e.g., `s6-overlay`/`supervisord`) in one image; Engine binds to `127.0.0.1`. Pros: one deployable, no network exposure, simpler secrets. Cons: ~1–2 GB image (torch/faiss), scales as one unit, restart couples. Adopt if operations simplicity outweighs independent scaling after the pilot sizing is known.
+
+---
+
+## 2. Environments
+
+| Env | URL pattern | DB | Providers | Deploy trigger |
+|---|---|---|---|---|
+| Local | `localhost` | compose Postgres | `PROVIDER_MODE=fake` by default | `docker compose up` |
+| Preview | `pr-<n>.<domain>` (web) + shared preview API | DB branch per PR | fake + selected real | PR open/update |
+| Staging | `staging.<domain>`, `api-staging.<domain>` | staging DB | real (capped) | merge to `main` |
+| Production | `<domain>`, `api.<domain>` | prod DB | real | git tag `core-v*` + manual approval |
+
+Promotion is by **immutable image tags** (same image from staging to prod); only env differs.
+
+---
+
+## 3. Configuration reference
+
+All config is environment-driven, **validated at startup** (zod for Node, pydantic-settings for Python). Missing required values stop the process. No defaults for secrets.
+
+### 3.1 Web (`apps/web`) — build-time `NEXT_PUBLIC_*` only
+| Var | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | ✓ | API origin (REST) |
+| `NEXT_PUBLIC_WEBSOCKET_URL` | ✓ | socket origin (same origin as API unless split) |
+| `NEXT_PUBLIC_GA_ID` | — | analytics id (loaded after consent) |
+| `NEXT_PUBLIC_APP_ENV` | ✓ | `development|preview|staging|production` |
+| ~~`NEXT_PUBLIC_API_ENGINE_URL`~~ | removed | the browser never talks to the engine |
+
+### 3.2 API (`services/api`)
+| Var | Req | Purpose |
+|---|---|---|
+| `DATABASE_URL` | ✓ | Postgres (pooled) |
+| `DIRECT_URL` | ✓ (migrate) | non-pooled URL for migrations |
+| `SESSION_SECRET`, `CSRF_SECRET` | ✓ | cookie signing |
+| `ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS` | — | defaults 15 / 30 |
+| `CORS_ORIGIN` | ✓ | comma list; no `*` |
+| `COOKIE_DOMAIN` | ✓ in prod | e.g., `.theaidcare.com` |
+| `ENGINE_URL`, `ENGINE_INTERNAL_KEY` | ✓ | private engine origin + HMAC key |
+| `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_KEY_ID`, `STORAGE_SECRET` | ✓ | object storage |
+| `EMAIL_*` (or provider API key), `EMAIL_FROM` | ✓ | transactional email |
+| `PUBLIC_DAILY_SPEND_CAP`, rate-limit overrides | — | public endpoint guards |
+| `FEATURE_*` | — | see [04 §9](04-architecture.md) |
+| `LOG_LEVEL`, `SENTRY_DSN` | — | observability |
+| `PORT`, `NODE_ENV` | ✓ | runtime |
+| ~~`JWT_SECRET`, `JWT_EXPIRES_IN`~~ | replaced | (baseline 90-day JWT removed) |
+
+### 3.3 Engine (`services/engine`)
+| Var | Req | Purpose |
+|---|---|---|
+| `ENGINE_INTERNAL_KEY` | ✓ | verifies calls from API |
+| `PROVIDER_MODE` | — | `real` (default prod) or `fake` |
+| `OPENAI_API_KEY`, `OPENAI_MODEL_EXTRACTION`, `OPENAI_MODEL_RECOMMEND`, `OPENAI_MODEL_MULTILINGUAL`, `OPENAI_ASR_MODEL` | per provider | LLM/ASR (names from current code) |
+| `GOOGLE_API_KEY`, `GEMINI_MODEL_*`, `GEMINI_ASR_MODEL` | per provider | Gemini |
+| `SAHARA_API_KEY` (or `INTRON_API_KEY`), `SAHARA_MODEL` | per provider | Intron Sahara |
+| `AZURE_TTS_KEY`, `AZURE_TTS_REGION` | per provider | Azure TTS |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_*` | optional | legacy TTS |
+| `ASR_DEFAULT_PROVIDER`, `ASR_FALLBACK_ORDER` | — | defaults `sahara`, `openai,gemini` |
+| `TTS_PROVIDER_ORDER` | — | default `azure,openai` |
+| `EMBEDDING_MODEL_RAG` | — | default `all-MiniLM-L6-v2` |
+| `KB_INDEX_DIR`, `KB_EXPECTED_VERSION` | ✓ | built artifacts + version pin |
+| `LLM_TIMEOUT_S`, `ASR_TIMEOUT_S`, `TTS_TIMEOUT_S`, `MAX_CONCURRENCY` | — | guards |
+| `ALLOWED_PROVIDERS` | ✓ prod | allow-list enforcing processor register (TC-PRIV-03) |
+| ~~`DATABASE_URL`~~ | removed | engine has no DB |
+| ~~Valyu / Gemini cache flags~~ | removed unless re-introduced by ADR | |
+
+### 3.4 Secrets handling
+- Stored only in Vercel/Railway/secret manager; never in git, docs, tickets or chat.
+- `.env.example` lists names with empty values.
+- Rotation: quarterly and on any exposure; provider keys scoped per environment; staging keys have spend limits.
+- CI uses short-lived OIDC credentials where supported; otherwise repository secrets with environment protection.
+- Secret scanning (gitleaks) on every PR and weekly on full history.
+
+---
+
+## 4. Containers and build
+
+| Image | Base | Notes |
+|---|---|---|
+| `api` | `node:22-slim` multi-stage | `npm ci --ignore-scripts` for deps layer (lesson from Jun 10 2026: postinstall broke Docker deps), then `prisma generate` + build; non-root user; healthcheck `/health` |
+| `engine` | `python:3.11-slim` multi-stage | wheels cached; **KB build step** (`python -m aidcare_pipeline.rag.build_index`) runs in build; image fails if integrity check fails; Tesseract + poppler for OCR; non-root |
+| `web` | Vercel build | `installCommand: npm ci` pinned to repo lockfile (lesson: duplicate React from mismatched installs) |
+
+Local: `docker compose up` brings `postgres`, `api`, `engine`, `web`, `mailpit` (email capture), `minio` (S3-compatible). Compose profile `fake` (default) runs the engine with fake providers; profile `real` reads provider keys from a git-ignored `.env.local`.
+
+### 4.1 Working in cloud sessions (no local Docker)
+Because development often happens in cloud sessions where Docker may be unavailable:
+1. `pnpm/npm run dev:cloud` starts web + api + engine as plain processes with `PROVIDER_MODE=fake`.
+2. Postgres via a managed dev branch (e.g., Neon branch) referenced by `DATABASE_URL` in the session's secret store.
+3. Object storage uses a dev bucket or a local filesystem adapter (`STORAGE_DRIVER=fs`).
+4. CI is the source of truth for the full compose-based integration run.
+
+---
+
+## 5. CI/CD
+
+| Workflow | Trigger | Steps |
+|---|---|---|
+| `ci.yml` | PR | see [09 §7](09-test-and-acceptance-plan.md) |
+| `preview.yml` | PR | build images; deploy web preview; create DB branch; seed; comment URLs |
+| `deploy-staging.yml` | push `main` | build & push images (tag = sha), `prisma migrate deploy` (pre-deploy), deploy api+engine+web, smoke journey |
+| `deploy-prod.yml` | tag `core-v*` + approval | promote same image tags; run migrations; smoke; auto-rollback on failure |
+| `eval-nightly.yml` | cron | cost-capped eval; post summary; fail on gate regression |
+| `security-weekly.yml` | cron | dependency + full-history secret scan; image scan |
+
+**Migrations:** forward-only; run as Railway `preDeployCommand` (as today) against the **direct** DB URL; backwards-compatible (expand → migrate → contract) so a rolled-back image still works with the migrated schema.
+
+**Release checklist (tag):** CI green · staging smoke green · eval gates green · changelog · DB backup snapshot taken · feature flags reviewed · rollback plan noted.
+
+---
+
+## 6. Health, readiness and startup behaviour
+
+Lessons from the Jun 10 2026 churn are encoded as rules:
+
+| Rule | Reason |
+|---|---|
+| `/health` (liveness) must not depend on DB/engine and must come up before dependencies | Railway killed instances whose health check waited on DB |
+| `/ready` checks DB, engine reachability, KB integrity | used by uptime probe and rollout gating |
+| Migrations run in `preDeployCommand`, not in the start command | failing migration must block the release, not crash-loop the app |
+| Start commands use absolute paths and need no CWD assumptions | path errors in `startCommand` |
+| `restartPolicy: ON_FAILURE` with max retries and alerts | avoid silent flapping |
+| Startup config validation fails fast with a clear message | missing env names (Vercel env mismatch) |
+
+---
+
+## 7. Observability
+
+### 7.1 Logs
+JSON logs (pino / structlog) with `requestId`, `userId` (uuid), `orgId`, `route`, `status`, `durationMs`, `provider`, `model`. Redaction list: `password`, `token`, `authorization`, `cookie`, `text`, `transcript`, `message`, `firstName`, `lastName`, `phone`, `address`.
+
+### 7.2 Metrics (names)
+| Metric | Labels | Alert |
+|---|---|---|
+| `http_request_duration_ms` | route, status | p95 > 2× baseline 10 min |
+| `turn_duration_ms` | mode, language | p95 > 15 s |
+| `engine_stage_duration_ms` | stage, provider | spikes |
+| `asr_requests_total`, `asr_failures_total`, `asr_fallback_total` | provider, language | failure rate > 10 % / 5 min; **`asr_all_failed` > 0** pages |
+| `llm_failures_total` | provider | > 5 % |
+| `red_flag_hits_total` | language, severity | trend monitoring |
+| `urgency_upgrade_total` | source (RULE) | review spikes (LLM under-triage signal) |
+| `retrieval_empty_total` | mode | KB gap backlog |
+| `tts_failures_total` | provider | > 10 % |
+| `public_triage_requests_total`, `public_spend_usd` | — | cap proximity 80 % |
+| `socket_connections` | — | capacity |
+| `job_queue_depth`, `ocr_failures_total` | — | stuck jobs |
+| `auth_failures_total`, `lockouts_total` | — | credential stuffing |
+
+### 7.3 Tracing
+OpenTelemetry spans around API → Engine → provider calls with `requestId` propagation (no payload attributes).
+
+### 7.4 Dashboards
+Health overview · AI pipeline (stage latency, fallbacks) · Language quality (per-language failures, mirror mismatches flagged) · Public endpoint cost · Auth/security.
+
+### 7.5 Status communication
+Simple status page / banner; the web shows degraded-mode banners driven by `/ready`.
+
+---
+
+## 8. Backup, DR and retention jobs
+
+| Item | Policy |
+|---|---|
+| Postgres | Daily snapshot + PITR (≥ 7 days; 30 days prod); quarterly restore drill (TC-OPS-04) |
+| Object storage | Versioning on documents; audio bucket lifecycle = auto-delete after 24 h/30 d |
+| KB artifacts | Rebuilt from git; image-embedded |
+| Config | Infra as code for Railway/Vercel where possible; env matrix in this doc |
+| RPO / RTO targets *(proposed)* | RPO ≤ 15 min, RTO ≤ 4 h |
+| Retention jobs | Nightly: expire public sessions, audio, sessions, invites; weekly: purge soft-deleted orgs; each writes audit counts |
+
+---
+
+## 9. Capacity and cost management
+
+- Pilot sizing: one API instance (512 MB–1 GB), one Engine instance (1–2 GB RAM for FAISS + MiniLM), pooled DB connections ≤ 20.
+- Engine concurrency limit and queue protect against LLM/ASR rate limits.
+- Cost levers: provider selection per language (eval-driven), response caching for TTS, daily caps for public endpoints, per-org soft quotas, metered `usage` in responses.
+- Budget dashboard: per-day provider spend from usage meta (no provider consoles required to see trend).
+
+---
+
+## 10. Runbooks (to write in WP-51)
+| Runbook | Trigger |
+|---|---|
+| Deploy / rollback | any release |
+| ASR provider outage | `asr_all_failed` or failure rate alert |
+| LLM provider outage | `llm_failures_total` alert |
+| Engine not ready / KB integrity failure | `/ready` fails |
+| Database restore | data loss / bad migration |
+| Secret exposure | scanner hit or report |
+| S1 safety incident | any safety report ([08 §6](08-safety-privacy-governance.md)) |
+| Public endpoint abuse | spend/rate alert |
+| Add a language / update lexicon / update KB | planned change ([08 §5](08-safety-privacy-governance.md)) |
+| Onboard a new organisation | support |
+
+---
+
+## 11. Domain and routing plan (pending OQ-07)
+
+| Host | Purpose |
+|---|---|
+| `theaidcare.com` | web (site, `/triage`, `/app`) |
+| `api.theaidcare.com` | API + WebSocket |
+| `staging.theaidcare.com`, `api-staging.theaidcare.com` | staging |
+| (none) | Engine — private only |
+
+Cookie domain `.theaidcare.com`; CORS allows exactly `https://theaidcare.com` (+ staging/preview patterns on staging). Engine has no DNS name.
