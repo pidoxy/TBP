@@ -1,0 +1,99 @@
+area,key,english,draft,verdict,corrected,notes
+ui,nav.patients,Patients,Ndị ọrịa,,,
+ui,nav.consultations,Consultations,Ndụmọdụ,,,
+ui,nav.signout,Sign out,Pụọ,,,
+ui,common.send,Send,Zipu,,,
+ui,common.cancel,Cancel,Kagbuo,,,
+ui,common.retry,Try again,Nwaa ọzọ,,,
+ui,common.loading,Loading…,Na-ebufe…,,,
+ui,common.close,Close,Mechie,,,
+ui,patient.startTriage,Start triage,Malite nlele ahụike,,,
+ui,consult.mode.TRIAGE,Triage,Nlele ahụike,,,
+ui,consult.mode.CLINICAL,Clinical support,Enyemaka dọkịta,,,
+ui,consult.status.ACTIVE,Active,Na-aga n'ihu,,,
+ui,consult.status.ESCALATED,Escalated,E zigara dọkịta,,,
+ui,consult.status.COMPLETED,Completed,Emechiri,,,
+ui,consult.language,Language,Asụsụ,,,
+ui,consult.placeholder,Describe the symptoms…,Kọwaa ihe mgbaàmà…,,,
+ui,consult.notes,Notes for the assistant,Ndetu maka onye enyemaka,,,
+ui,consult.escalate,Escalate to clinician,Zipụ dọkịta,,,
+ui,consult.complete,End consultation,Mechie ndụmọdụ,,,
+ui,consult.escalated,Escalated — clinicians have been notified.,E zigara dọkịta — a mara ndị dọkịta ọkwa.,,,
+ui,consult.completed,This consultation has ended.,Ndụmọdụ a agwụla.,,,
+ui,consult.sendFailed,This message could not be processed.,Enweghị ike ịrụ ozi a.,,,
+ui,consult.live,Live,N'ịntanetị,,,
+ui,consult.offline,Reconnecting…,Na-ejikọgharị…,,,
+ui,light.GREEN,Lower urgency,Ọ naghị ewe ọsọ nke ukwuu,,,
+ui,light.AMBER,See a health worker soon,Gaa hụ onye ọrụ ahụike n'oge na-adịghị anya,,,
+ui,light.RED,Act now,Mee ihe ugbu a,,,
+ui,urgency.ROUTINE,Routine,Nkịtị,,,
+ui,urgency.MONITOR,Monitor,Na-ele anya,,,
+ui,urgency.REFER,Refer,Zipụ n'ụlọ ọgwụ,,,
+ui,urgency.URGENT,Urgent,Ọ dị ngwa,,,
+ui,urgency.EMERGENCY,Emergency,Ihe mberede,,,
+ui,result.draft,AI draft — not yet reviewed,Ihe AI dere — a elebeghị ya anya,,,
+ui,result.reviewed,Reviewed by a clinician,Dọkịta elebala ya anya,,,
+ui,result.actions,What to do now,Ihe a ga-eme ugbu a,,,
+ui,result.redFlags,Warning signs found,Ihe mgbaàmà ize ndụ achọtara,,,
+ui,result.refs,Based on,Dabere na,,,
+ui,result.noMatch,No matching standing order was found.,Achọtaghị ntuziaka kwesịrị ekwesị.,,,
+ui,result.byRules,Urgency raised by safety rules,Iwu nchekwa mere ka ọ dị ngwa karị,,,
+ui,result.report,Report a problem,Kọọ nsogbu,,,
+ui,result.reportSent,Thank you — reported.,Daalụ — ezigala akụkọ ahụ.,,,
+ui,guided.next,Next question,Ajụjụ ọzọ,,,
+ui,guided.typeOrSpeak,Type or speak your answer below.,Dee ma ọ bụ kwuo azịza gị n'okpuru.,,,
+ui,guided.orType,Or type or speak a different answer below.,Ma ọ bụ dee ma ọ bụ kwuo azịza ọzọ n'okpuru.,,,
+ui,speech.listen,Listen,Gee ntị,,,
+ui,speech.stop,Stop,Kwụsị,,,
+ui,speech.loading,Preparing audio…,Na-akwado olu…,,,
+ui,speech.failed,Could not play the audio.,Enweghị ike ịkpọ olu ahụ.,,,
+ui,voice.via,"Spoken, transcribed by","Okwu ọnụ, e mere ya ederede site na",,,
+ui,voice.fallback,backup service used,e jiri ọrụ ndabere,,,
+ui,voice.start,Speak,Kwuo okwu,,,
+ui,voice.stop,Stop,Kwụsị,,,
+ui,voice.recording,Recording,Na-edekọ,,,
+ui,voice.transcribing,Turning your voice into text…,Na-agbanwe olu gị ka ọ bụrụ ederede…,,,
+ui,voice.review,Check the text below and fix any mistakes before sending.,Lelee ederede dị n'okpuru ma dozie njehie tupu ịzipụ.,,,
+ui,voice.err.UNSUPPORTED,Voice recording is not available in this browser. Please type instead.,Ndekọ olu adịghị na ihe nchọgharị a. Biko dee ya.,,,
+ui,voice.err.DENIED,"Microphone access was blocked. Allow the microphone in your browser settings, or type instead.","A gbochiri iji igwe okwu. Kwe ka ọ rụọ n'ntọala ihe nchọgharị, ma ọ bụ dee ya.",,,
+ui,voice.err.NO_MIC,No microphone was found.,Achọtaghị igwe okwu.,,,
+ui,voice.err.TOO_LARGE,That recording is too long. Please keep it under two minutes.,Ndekọ ahụ toro ogologo. Biko ejikwala karịa nkeji abụọ.,,,
+ui,voice.err.EMPTY,"No speech was heard. Please try again, closer to the microphone.","Anụghị okwu ọ bụla. Biko nwaa ọzọ, nso igwe okwu.",,,
+ui,report.pdf,Download report (PDF),Budata akụkọ (PDF),,,
+ui,report.copy,Copy referral note,Detuo akwụkwọ nrụpụta,,,
+ui,report.whatsapp,Share on WhatsApp,Zipụ na WhatsApp,,,
+ui,report.copied,Referral note copied.,Edeturu akwụkwọ nrụpụta.,,,
+ui,report.goTo,Go to,Gaa na,,,
+ui,report.failed,Could not prepare the report.,Enweghị ike ịkwadebe akụkọ ahụ.,,,
+ui,disclaimer.footer,"Decision support only — not a diagnosis. In an emergency, go to the nearest health facility.","Enyemaka nke mkpebi naanị — ọ bụghị nchọpụta ọrịa. Ọ bụrụ na ọ bụ ihe mberede, gaa n'ụlọ ọgwụ kacha nso.",,,
+safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Nke a nwere ike ịbụ ihe mberede. Gaa ụlọ ọgwụ kacha nso ugbu a. Ekwela ka ọ chere.,,,STATIC safety text — highest priority
+safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Biko gaa hụ onye ọrụ ahụike ma ọ bụ gaa ụlọ ọgwụ n'oge na-adịghị anya.,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,Kemgbe ole ka ị na-enwe ihe ndị a?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,Ọ siri ike ole? Ọ na-aka njọ?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Ị nwere ihe ndị ọzọ, dị ka ahụ ọkụ, ọgbụgbọ ma ọ bụ nsogbu iku ume?",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Nke a dị ka ihe nkịtị.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Na-ele anya, lelee ọzọ ma ọ bụrụ na ọ ka njọ.",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Biko kpọga onye ọrịa n'ụlọ ọgwụ n'oge na-adịghị anya.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_URGENT,This is urgent. Take the patient to a hospital today.,Nke a dị ngwa. Kpọga onye ọrịa n'ụlọ ọgwụ taa.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,Enwere ike lekọta ya n'ụlọ. Laghachi ma ọ bụrụ na ọ ka njọ.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Gaa ụlọ ọgwụ mbụ ma ọ bụ ụlọ ọgwụ kacha nso.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Gaa ụlọ ọgwụ nnukwu ma ọ bụ nke mpaghara.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Gaa ụlọ ọgwụ ndị ọkachamara ma ọ bụ ụlọ ọgwụ ọzụzụ.,,,STATIC safety text — highest priority
+red-flag-phrase,RF-BREATHING,breathing difficulty,m enweghi ike iku ume,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,obi na awa m,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,obi na-awa m,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,o na-ama jijiji,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,ahu ya na-ama jijiji,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,o dara n ala,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,o dara n ihu,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,obara na ari obara,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,onu ya gbagọrọ agbagọ,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,otu akụkụ adịghị arụ ọrụ,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,o richara ogwu nsi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,o ṅụrụ ọgwụ nsi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,o riri nsi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,o choro igbu onwe ya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,m choro igbu onwe m,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,achoro m inwu,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,nwanyi di ime na-ari obara,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,nwanyi di ime na-agba obara,,,Would a patient/CHW really say this? Is it an emergency?

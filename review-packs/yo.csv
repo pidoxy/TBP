@@ -1,0 +1,102 @@
+area,key,english,draft,verdict,corrected,notes
+ui,nav.patients,Patients,Àwọn aláìsàn,,,
+ui,nav.consultations,Consultations,Àwọn ìgbìmọ̀ràn,,,
+ui,nav.signout,Sign out,Jáde,,,
+ui,common.send,Send,Fi ránṣẹ́,,,
+ui,common.cancel,Cancel,Fagilé,,,
+ui,common.retry,Try again,Tún gbìyànjú,,,
+ui,common.loading,Loading…,Ń gbé jáde…,,,
+ui,common.close,Close,Ti,,,
+ui,patient.startTriage,Start triage,Bẹ̀rẹ̀ ìdánimọ̀ ìlera,,,
+ui,consult.mode.TRIAGE,Triage,Ìdánimọ̀ ìlera,,,
+ui,consult.mode.CLINICAL,Clinical support,Ìrànlọ́wọ́ dókítà,,,
+ui,consult.status.ACTIVE,Active,Ń lọ lọ́wọ́,,,
+ui,consult.status.ESCALATED,Escalated,A ti gbé e lọ sọ́dọ̀ dókítà,,,
+ui,consult.status.COMPLETED,Completed,Ti parí,,,
+ui,consult.language,Language,Èdè,,,
+ui,consult.placeholder,Describe the symptoms…,Ṣàpèjúwe àwọn àmì àìsàn…,,,
+ui,consult.notes,Notes for the assistant,Àkọsílẹ̀ fún olùrànlọ́wọ́,,,
+ui,consult.escalate,Escalate to clinician,Gbé lọ sọ́dọ̀ dókítà,,,
+ui,consult.complete,End consultation,Parí ìgbìmọ̀ràn,,,
+ui,consult.escalated,Escalated — clinicians have been notified.,A ti gbé e lọ sọ́dọ̀ dókítà — a ti fi àwọn dókítà létí.,,,
+ui,consult.completed,This consultation has ended.,Ìgbìmọ̀ràn yìí ti parí.,,,
+ui,consult.sendFailed,This message could not be processed.,A kò lè ṣe iṣẹ́ ìfiranṣẹ́ yìí.,,,
+ui,consult.live,Live,Lórí ayélujára,,,
+ui,consult.offline,Reconnecting…,Ń tún so pọ̀…,,,
+ui,light.GREEN,Lower urgency,Kò yára tó bẹ́ẹ̀,,,
+ui,light.AMBER,See a health worker soon,Lọ rí òṣìṣẹ́ ìlera láìpẹ́,,,
+ui,light.RED,Act now,Ṣe nǹkan báyìí,,,
+ui,urgency.ROUTINE,Routine,Déédé,,,
+ui,urgency.MONITOR,Monitor,Máa ṣọ́ ọ,,,
+ui,urgency.REFER,Refer,Fi ranṣẹ sí ilé-ìwòsàn,,,
+ui,urgency.URGENT,Urgent,Kánjúkánjú,,,
+ui,urgency.EMERGENCY,Emergency,Pàjáwìrì,,,
+ui,result.draft,AI draft — not yet reviewed,Àkọsílẹ̀ AI — a kò tíì yẹ̀ ẹ́ wò,,,
+ui,result.reviewed,Reviewed by a clinician,Dókítà ti yẹ̀ ẹ́ wò,,,
+ui,result.actions,What to do now,Ohun tí a ó ṣe báyìí,,,
+ui,result.redFlags,Warning signs found,Àwọn àmì ewu tí a rí,,,
+ui,result.refs,Based on,Ó dá lórí,,,
+ui,result.noMatch,No matching standing order was found.,A kò rí ìlànà tó bá a mu.,,,
+ui,result.byRules,Urgency raised by safety rules,Àwọn òfin ààbò mú kí ó yára sí i,,,
+ui,result.report,Report a problem,Ròyìn ìṣòro,,,
+ui,result.reportSent,Thank you — reported.,O ṣé — a ti ròyìn rẹ̀.,,,
+ui,guided.next,Next question,Ìbéèrè tó kàn,,,
+ui,guided.typeOrSpeak,Type or speak your answer below.,Kọ tàbí sọ ìdáhùn rẹ nísàlẹ̀.,,,
+ui,guided.orType,Or type or speak a different answer below.,Tàbí kọ tàbí sọ ìdáhùn mìíràn nísàlẹ̀.,,,
+ui,speech.listen,Listen,Gbọ́,,,
+ui,speech.stop,Stop,Dúró,,,
+ui,speech.loading,Preparing audio…,Ń ṣètò ohùn…,,,
+ui,speech.failed,Could not play the audio.,A kò lè gbé ohùn náà jáde.,,,
+ui,voice.via,"Spoken, transcribed by","A sọ ọ́ ní ẹnu, a sọ ọ́ di ọ̀rọ̀ kíkọ nípasẹ̀",,,
+ui,voice.fallback,backup service used,a lo iṣẹ́ àfidípò,,,
+ui,voice.start,Speak,Sọ̀rọ̀,,,
+ui,voice.stop,Stop,Dúró,,,
+ui,voice.recording,Recording,Ń gbà á sílẹ̀,,,
+ui,voice.transcribing,Turning your voice into text…,Ń sọ ohùn rẹ di ọ̀rọ̀ àkọsílẹ̀…,,,
+ui,voice.review,Check the text below and fix any mistakes before sending.,"Wo ọ̀rọ̀ tó wà nísàlẹ̀, kí o sì tún àwọn àṣìṣe ṣe kí o tó fi ránṣẹ́.",,,
+ui,voice.err.UNSUPPORTED,Voice recording is not available in this browser. Please type instead.,Ìgbàsílẹ̀ ohùn kò sí lórí ẹ̀rọ aṣàwákiri yìí. Jọ̀wọ́ kọ̀wé.,,,
+ui,voice.err.DENIED,"Microphone access was blocked. Allow the microphone in your browser settings, or type instead.","A ti dínà ìwọlé sí gbohùngbohùn. Gbà á láàyè nínú ètò aṣàwákiri, tàbí kọ̀wé.",,,
+ui,voice.err.NO_MIC,No microphone was found.,A kò rí gbohùngbohùn.,,,
+ui,voice.err.TOO_LARGE,That recording is too long. Please keep it under two minutes.,Ìgbàsílẹ̀ yẹn gùn jù. Jọ̀wọ́ má jẹ́ kó ju ìṣẹ́jú méjì lọ.,,,
+ui,voice.err.EMPTY,"No speech was heard. Please try again, closer to the microphone.","A kò gbọ́ ọ̀rọ̀ kankan. Jọ̀wọ́ tún gbìyànjú, sún mọ́ gbohùngbohùn.",,,
+ui,report.pdf,Download report (PDF),Ṣe ìgbàsílẹ̀ ìròyìn (PDF),,,
+ui,report.copy,Copy referral note,Ṣe ẹ̀dà ìwé ìfiranṣẹ́,,,
+ui,report.whatsapp,Share on WhatsApp,Fi ránṣẹ́ lórí WhatsApp,,,
+ui,report.copied,Referral note copied.,A ti ṣe ẹ̀dà ìwé ìfiranṣẹ́.,,,
+ui,report.goTo,Go to,Lọ sí,,,
+ui,report.failed,Could not prepare the report.,A kò lè ṣètò ìròyìn náà.,,,
+ui,disclaimer.footer,"Decision support only — not a diagnosis. In an emergency, go to the nearest health facility.","Ìrànlọ́wọ́ ìpinnu nìkan ni — kì í ṣe ìdámọ̀ àìsàn. Tí ó bá jẹ́ pàjáwìrì, lọ sí ilé-ìwòsàn tó sún mọ́ ọ jù.",,,
+safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Eyi le jẹ pajawiri. Lọ si ile-iwosan to sunmọ ọ lẹsẹkẹsẹ. Má duro.,,,STATIC safety text — highest priority
+safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Jọwọ lọ rii oṣiṣẹ ilera tabi ile-iwosan laipẹ.,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,Igba wo ni o ti n ni awọn ami wọnyi?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,Bawo ni o ṣe le to? Ṣe o n buru si i?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Ṣe awọn ami miiran wa, bii iba, eebi tabi iṣoro mimi?",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Eyi dabi ọrọ déédé.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Máa ṣọ́ ọ, kí o tún yẹ̀ ẹ́ wò tí ó bá burú sí i.",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Jọwọ gbé aláìsàn lọ sí ilé-ìwòsàn láìpẹ́.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_URGENT,This is urgent. Take the patient to a hospital today.,Eyi jẹ kánjúkánjú. Gbé aláìsàn lọ sí ilé-ìwòsàn lónìí.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,A lè tọ́jú rẹ̀ nílé. Padà wá tí ó bá burú sí i.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Lọ sí ilé-ìwòsàn alákọ̀ọ́bẹ̀rẹ̀ tàbí ilé-ìwòsàn tó sún mọ́ ọ jù.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Lọ sí ilé-ìwòsàn gbogbogbò tàbí ti ìjọba ìbílẹ̀.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Lọ sí ilé-ìwòsàn àwọn amọ̀ṣẹ́mọṣẹ́ tàbí ilé-ìwòsàn ẹ̀kọ́.,,,STATIC safety text — highest priority
+red-flag-phrase,RF-BREATHING,breathing difficulty,mi ko le jade,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,ko le mi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,aya n fo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,aya n dun,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,ijapoo okan,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,o n gbon,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,ara re n mi gidigidi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,won ko mo ara won,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,o daku,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,o subu lule o si daku,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,eje n jade pupo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,enu re ko ni apa kan,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,apa kan ko ṣiṣẹ,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,o mu majele,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,o je majele,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,o fe pa ara re,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,mo fe pa ara mi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,o fe ku,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,aboyun n eje,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,aboyun n ni convulsion,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,aboyun n gbon,,,Would a patient/CHW really say this? Is it an emergency?

@@ -1,0 +1,110 @@
+area,key,english,draft,verdict,corrected,notes
+ui,nav.patients,Patients,Marasa lafiya,,,
+ui,nav.consultations,Consultations,Shawarwari,,,
+ui,nav.signout,Sign out,Fita,,,
+ui,common.send,Send,Aika,,,
+ui,common.cancel,Cancel,Soke,,,
+ui,common.retry,Try again,Sake gwadawa,,,
+ui,common.loading,Loading…,Ana lodawa…,,,
+ui,common.close,Close,Rufe,,,
+ui,patient.startTriage,Start triage,Fara tantance lafiya,,,
+ui,consult.mode.TRIAGE,Triage,Tantance lafiya,,,
+ui,consult.mode.CLINICAL,Clinical support,Taimakon likita,,,
+ui,consult.status.ACTIVE,Active,Ana yi,,,
+ui,consult.status.ESCALATED,Escalated,An mika wa likita,,,
+ui,consult.status.COMPLETED,Completed,An gama,,,
+ui,consult.language,Language,Harshe,,,
+ui,consult.placeholder,Describe the symptoms…,Bayyana alamomin rashin lafiya…,,,
+ui,consult.notes,Notes for the assistant,Bayanai ga mataimaki,,,
+ui,consult.escalate,Escalate to clinician,Mika wa likita,,,
+ui,consult.complete,End consultation,Kammala shawara,,,
+ui,consult.escalated,Escalated — clinicians have been notified.,An mika wa likita — an sanar da likitoci.,,,
+ui,consult.completed,This consultation has ended.,Wannan shawara ta kare.,,,
+ui,consult.sendFailed,This message could not be processed.,Ba a iya sarrafa wannan saƙo ba.,,,
+ui,consult.live,Live,Kai tsaye,,,
+ui,consult.offline,Reconnecting…,Ana sake haɗawa…,,,
+ui,light.GREEN,Lower urgency,Ba gaggawa sosai ba,,,
+ui,light.AMBER,See a health worker soon,Ka ga ma'aikacin lafiya nan ba da jimawa ba,,,
+ui,light.RED,Act now,Yi aiki yanzu,,,
+ui,urgency.ROUTINE,Routine,Na yau da kullum,,,
+ui,urgency.MONITOR,Monitor,Ci gaba da dubawa,,,
+ui,urgency.REFER,Refer,Aika asibiti,,,
+ui,urgency.URGENT,Urgent,Gaggawa,,,
+ui,urgency.EMERGENCY,Emergency,Matsananciyar gaggawa,,,
+ui,result.draft,AI draft — not yet reviewed,Rubutun AI — ba a duba shi ba tukuna,,,
+ui,result.reviewed,Reviewed by a clinician,Likita ya duba shi,,,
+ui,result.actions,What to do now,Abin da za a yi yanzu,,,
+ui,result.redFlags,Warning signs found,Alamomin haɗari da aka samu,,,
+ui,result.refs,Based on,An dogara da,,,
+ui,result.noMatch,No matching standing order was found.,Ba a sami umarnin da ya dace ba.,,,
+ui,result.byRules,Urgency raised by safety rules,Dokokin tsaro sun ƙara gaggawa,,,
+ui,result.report,Report a problem,Bayar da rahoton matsala,,,
+ui,result.reportSent,Thank you — reported.,Mun gode — an aika rahoton.,,,
+ui,guided.next,Next question,Tambaya ta gaba,,,
+ui,guided.typeOrSpeak,Type or speak your answer below.,Rubuta ko ka faɗi amsarka a ƙasa.,,,
+ui,guided.orType,Or type or speak a different answer below.,Ko ka rubuta ko ka faɗi wata amsa a ƙasa.,,,
+ui,speech.listen,Listen,Saurara,,,
+ui,speech.stop,Stop,Tsaya,,,
+ui,speech.loading,Preparing audio…,Ana shirya sauti…,,,
+ui,speech.failed,Could not play the audio.,Ba a iya kunna sautin ba.,,,
+ui,voice.via,"Spoken, transcribed by","An faɗa da baki, an mayar da shi rubutu ta",,,
+ui,voice.fallback,backup service used,an yi amfani da na ajiya,,,
+ui,voice.start,Speak,Yi magana,,,
+ui,voice.stop,Stop,Tsaya,,,
+ui,voice.recording,Recording,Ana naɗi,,,
+ui,voice.transcribing,Turning your voice into text…,Ana mayar da muryarka rubutu…,,,
+ui,voice.review,Check the text below and fix any mistakes before sending.,Duba rubutun da ke ƙasa ka gyara kurakurai kafin ka aika.,,,
+ui,voice.err.UNSUPPORTED,Voice recording is not available in this browser. Please type instead.,Naɗin murya ba ya aiki a wannan burauza. Don Allah ka rubuta.,,,
+ui,voice.err.DENIED,"Microphone access was blocked. Allow the microphone in your browser settings, or type instead.","An hana amfani da makirufo. Ka ba da izini a saitunan burauza, ko ka rubuta.",,,
+ui,voice.err.NO_MIC,No microphone was found.,Ba a sami makirufo ba.,,,
+ui,voice.err.TOO_LARGE,That recording is too long. Please keep it under two minutes.,Wannan naɗi ya yi tsawo. Kada ya wuce mintuna biyu.,,,
+ui,voice.err.EMPTY,"No speech was heard. Please try again, closer to the microphone.",Ba a ji magana ba. Ka sake gwadawa kusa da makirufo.,,,
+ui,report.pdf,Download report (PDF),Sauke rahoto (PDF),,,
+ui,report.copy,Copy referral note,Kwafi takardar turawa,,,
+ui,report.whatsapp,Share on WhatsApp,Aika ta WhatsApp,,,
+ui,report.copied,Referral note copied.,An kwafi takardar turawa.,,,
+ui,report.goTo,Go to,Je zuwa,,,
+ui,report.failed,Could not prepare the report.,Ba a iya shirya rahoton ba.,,,
+ui,disclaimer.footer,"Decision support only — not a diagnosis. In an emergency, go to the nearest health facility.","Taimakon yanke shawara ne kawai — ba ganewar cuta ba. Idan gaggawa ce, je asibitin da ya fi kusa.",,,
+safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Wannan na iya zama gaggawa. Ka je asibiti ko cibiyar lafiya mafi kusa yanzu. Kada ka jira.,,,STATIC safety text — highest priority
+safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Don Allah ka ga ma'aikacin lafiya ko ka je asibiti nan ba da jimawa ba.,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,Tun yaushe kuke jin wannan alamar?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,Yaya tsananin yake? Yana ƙara muni?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Akwai wasu alamomi, kamar zazzabi, amai ko wahalar numfashi?",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Wannan yana kama da lamari na yau da kullum.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Ci gaba da kula, ka sake dubawa idan ya ta'azzara.",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Don Allah a kai mara lafiya asibiti nan ba da jimawa ba.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_URGENT,This is urgent. Take the patient to a hospital today.,Wannan gaggawa ne. A kai mara lafiya asibiti yau.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,A iya kula da shi a gida. Ku dawo idan ya ta'azzara.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Ku je cibiyar lafiya ta kusa ko asibitin da ya fi kusa.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Ku je babban asibiti ko asibitin gunduma.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Ku je asibitin kwararru ko asibitin koyarwa.,,,STATIC safety text — highest priority
+red-flag-phrase,RF-BREATHING,breathing difficulty,ba zan iya numfashi ba,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,matsalar numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,wahalar numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,ciwon zuciya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,zuciya tana ciwo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,ciwon kirji,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,yana girgiza jiki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,yana farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,yana kamuwa da farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,ta kamu da farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ya suma,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ta suma,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ya fadi ya suma,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,zubar jini mai yawa,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,bakinsa ya karkace,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,bakinta ya karkace,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,gefe daya ba ya aiki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,rauni a gefe daya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,ya sha guba,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,ta sha guba,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,ya hadiye guba,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,yana so ya kashe kansa,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,tana so ta kashe kanta,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,ina so in kashe kaina,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,yana so ya mutu,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,mai juna biyu tana zubar da jini,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,tana da juna biyu tana zubar da jini,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,mai ciki tana zubar da jini,,,Would a patient/CHW really say this? Is it an emergency?

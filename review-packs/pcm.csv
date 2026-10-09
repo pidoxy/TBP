@@ -1,0 +1,165 @@
+area,key,english,draft,verdict,corrected,notes
+ui,nav.patients,Patients,Patients,,,
+ui,nav.consultations,Consultations,Consultations,,,
+ui,nav.signout,Sign out,Sign out,,,
+ui,common.send,Send,Send,,,
+ui,common.cancel,Cancel,Cancel,,,
+ui,common.retry,Try again,Try again,,,
+ui,common.loading,Loading…,E dey load…,,,
+ui,common.close,Close,Close,,,
+ui,patient.startTriage,Start triage,Start di check-up,,,
+ui,consult.mode.TRIAGE,Triage,Check-up,,,
+ui,consult.mode.CLINICAL,Clinical support,Doctor support,,,
+ui,consult.status.ACTIVE,Active,E dey go on,,,
+ui,consult.status.ESCALATED,Escalated,Dem don send am go doctor,,,
+ui,consult.status.COMPLETED,Completed,E don finish,,,
+ui,consult.language,Language,Language,,,
+ui,consult.placeholder,Describe the symptoms…,Tell us wetin dey do di person…,,,
+ui,consult.notes,Notes for the assistant,Note for di assistant,,,
+ui,consult.escalate,Escalate to clinician,Send go doctor,,,
+ui,consult.complete,End consultation,Finish consultation,,,
+ui,consult.escalated,Escalated — clinicians have been notified.,Dem don send am go doctor — dem don tell di doctors.,,,
+ui,consult.completed,This consultation has ended.,Dis consultation don finish.,,,
+ui,consult.sendFailed,This message could not be processed.,We no fit process dis message.,,,
+ui,consult.live,Live,Live,,,
+ui,consult.offline,Reconnecting…,E dey connect again…,,,
+ui,light.GREEN,Lower urgency,E no too urgent,,,
+ui,light.AMBER,See a health worker soon,Go see health worker soon,,,
+ui,light.RED,Act now,Act now now,,,
+ui,urgency.ROUTINE,Routine,Normal,,,
+ui,urgency.MONITOR,Monitor,Dey watch am,,,
+ui,urgency.REFER,Refer,Send go clinic,,,
+ui,urgency.URGENT,Urgent,E urgent,,,
+ui,urgency.EMERGENCY,Emergency,Emergency,,,
+ui,result.draft,AI draft — not yet reviewed,AI draft — nobody don check am yet,,,
+ui,result.reviewed,Reviewed by a clinician,Doctor don check am,,,
+ui,result.actions,What to do now,Wetin to do now,,,
+ui,result.redFlags,Warning signs found,Danger signs wey we see,,,
+ui,result.refs,Based on,E come from,,,
+ui,result.noMatch,No matching standing order was found.,We no see correct guideline for dis one.,,,
+ui,result.byRules,Urgency raised by safety rules,Safety rules make am more urgent,,,
+ui,result.report,Report a problem,Report wahala,,,
+ui,result.reportSent,Thank you — reported.,Thank you — we don get di report.,,,
+ui,guided.next,Next question,Next question,,,
+ui,guided.typeOrSpeak,Type or speak your answer below.,Type or talk your answer for under.,,,
+ui,guided.orType,Or type or speak a different answer below.,Or type or talk another answer for under.,,,
+ui,speech.listen,Listen,Listen,,,
+ui,speech.stop,Stop,Stop,,,
+ui,speech.loading,Preparing audio…,E dey prepare di audio…,,,
+ui,speech.failed,Could not play the audio.,We no fit play di audio.,,,
+ui,voice.via,"Spoken, transcribed by","Na mouth talk am, dem turn am to writing with",,,
+ui,voice.fallback,backup service used,dem use backup service,,,
+ui,voice.start,Speak,Talk,,,
+ui,voice.stop,Stop,Stop,,,
+ui,voice.recording,Recording,E dey record,,,
+ui,voice.transcribing,Turning your voice into text…,E dey turn your voice to writing…,,,
+ui,voice.review,Check the text below and fix any mistakes before sending.,Check di writing for under and correct any mistake before you send.,,,
+ui,voice.err.UNSUPPORTED,Voice recording is not available in this browser. Please type instead.,Voice record no dey work for dis browser. Abeg type am.,,,
+ui,voice.err.DENIED,"Microphone access was blocked. Allow the microphone in your browser settings, or type instead.","Dem block microphone. Allow am for your browser settings, or type am.",,,
+ui,voice.err.NO_MIC,No microphone was found.,We no see microphone.,,,
+ui,voice.err.TOO_LARGE,That recording is too long. Please keep it under two minutes.,Dat recording too long. Abeg make e no pass two minutes.,,,
+ui,voice.err.EMPTY,"No speech was heard. Please try again, closer to the microphone.","We no hear anything. Abeg try again, go near di microphone.",,,
+ui,report.pdf,Download report (PDF),Download report (PDF),,,
+ui,report.copy,Copy referral note,Copy referral note,,,
+ui,report.whatsapp,Share on WhatsApp,Share for WhatsApp,,,
+ui,report.copied,Referral note copied.,Referral note don copy.,,,
+ui,report.goTo,Go to,Go,,,
+ui,report.failed,Could not prepare the report.,We no fit prepare di report.,,,
+ui,disclaimer.footer,"Decision support only — not a diagnosis. In an emergency, go to the nearest health facility.","Na only support for decision — e no be diagnosis. If e be emergency, go di nearest hospital.",,,
+safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Dis one fit be emergency. Go di nearest hospital or clinic now now. No wait.,,,STATIC safety text — highest priority
+safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Abeg go see health worker or go clinic soon.,,,STATIC safety text — highest priority
+safety-phrase,CRISIS_SELF_HARM,You are not alone. Please talk to someone you trust right now and go to the nearest health facility.,You no dey alone. Abeg talk to person wey you trust now and go di nearest clinic.,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,How long you don dey feel dis thing?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,E don bad pass before? E dey worse?,,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Any other thing dey worry you, like fever, vomit or hard breathing?",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Dis one look like normal case.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Dey watch am, and check again if e worse.",,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Abeg send di patient go clinic soon.,,,STATIC safety text — highest priority
+safety-phrase,URGENCY_SPOKEN_URGENT,This is urgent. Take the patient to a hospital today.,Dis one urgent. Carry di patient go hospital today.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,Di patient fit stay for house. Come back if e worse.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Go di nearest primary health centre or clinic.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Go general hospital or district hospital.,,,STATIC safety text — highest priority
+safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Go specialist hospital or teaching hospital.,,,STATIC safety text — highest priority
+red-flag-phrase,RF-BREATHING,breathing difficulty,i no fit breathe,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,no fit breathe,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,breath no dey come,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,breath dey hard me,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,dey struggle for air,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,struggle for air,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,e dey pant,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,breathing dey hard am,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,breath dey short,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,chest dey pain,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,chest dey pain me,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,heart dey do me,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,chest dey hurt,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,e dey shake,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,fit dey catch am,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,e fall down and shake,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,e dey froth,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,froth dey comot,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,e dey convulse,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,body dey shake,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,e dey jerk,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,eyes don turn,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e no dey conscious,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e no wake,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e faint,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e fall down,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,no dey respond,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e don slump,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e don collapse,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e no dey answer,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e pass out,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,no dey wake,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,no dey wake up,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,e no wake up,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,no dey open eye,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,em no dey wake,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,i dey bleed sotey,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,blood plenty dey commot,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,blood no dey stop,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,e don bleed for hours,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,e no dey stop to bleed,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,bandage no fit stop am,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,blood dey commot non stop,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,mouth cut one side,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,one side no dey work,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,one side weakness,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,speech dey slur,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,mouth dey twist,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,face dey one side,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,one side dey weak,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,mouth twist,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,speech no clear,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,e no fit talk well,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,e no fit lift hand,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e drink poison,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e swallow poison,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,chop poison,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e don chop poison,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e drink kerosene,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e swallow kerosene,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e don drink poison,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e take too many tablet,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,drink dettol,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e drink dettol,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e don drink sniper,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,e chop rat poison,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,i wan die,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,i wan kill myself,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,wan kill himself,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,wan kill herself,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,talk say he wan die,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,talk say e wan die,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,e wan die,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,wan end my life,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,wan end im life,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,belle woman dey bleed,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,pregnant woman dey bleed,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,belle dey bleed,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,pregnant woman dey convulse,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,baby no dey move,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,belle no dey move,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,bleeding after she born,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,she dey bleed after delivery,,,Would a patient/CHW really say this? Is it an emergency?
