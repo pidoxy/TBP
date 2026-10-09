@@ -146,6 +146,7 @@ Notation: **Given/When/Then** abbreviated. Priority P0 blocks release.
 | TC-CLN-04 | Historical docs listed in `historical_context_summary` | P0 |
 | TC-CLN-05 | Allergy conflict produces `rule_alerts` (P1) | P1 |
 | TC-CLN-06 | Clinician must accept/dismiss to mark REVIEWED; dismissal recorded | P0 |
+| TC-CLN-07 | Medication reference: visible to CLINICIAN only; each entry shows source + edition; CHW/public never receive it; AI-generated dosing strings are rejected by a regex guard (FR-CLN-08, HZ-24) | P1 |
 
 ### 4.6 Voice (TC-VOI)
 | ID | Case | Pri |
@@ -213,6 +214,7 @@ Notation: **Given/When/Then** abbreviated. Priority P0 blocks release.
 | TC-KB-02 | Integrity: vector count = metadata count; empty index ⇒ `/ready` fails and container exits | P0 |
 | TC-KB-03 | Manifest checksums match sources; `kbVersion` surfaces in responses | P0 |
 | TC-KB-04 | Retrieval eval hit@3 ≥ 85 % (warning gate) | P1 |
+| TC-KB-05 | Every source in the KB build has a source-register entry with licence status; build fails otherwise (FR-KB-06, HZ-23) | P0 |
 
 ### 4.12 Safety (TC-SAF)
 | ID | Case | Pri |
@@ -250,6 +252,7 @@ Notation: **Given/When/Then** abbreviated. Priority P0 blocks release.
 | TC-PRIV-03 | Provider allow-list: disabled provider cannot be selected via env drift | P0 |
 | TC-PRIV-04 | Outbound payload minimisation: snapshot test of provider requests excludes name/phone/address | P0 |
 | TC-PRIV-05 | Retention jobs delete expired audio/sessions; audit shows counts | P0 |
+| TC-PRIV-06 | Ambient capture is off by default, requires both consents, shows an indicator, and stores nothing unless retention consent is set (FR-VOI-07, HZ-25) | P1 |
 
 ### 4.15 Ops, data, eval, performance, accessibility
 | ID | Case | Pri |

@@ -49,6 +49,9 @@ Severity: **C**ritical (death/serious harm), **M**ajor, **m**inor. Residual risk
 | HZ-19 | Silent behaviour change from vendor model updates | Provider-side updates | M | Pin model versions; nightly eval; change log; fallback | TC-EVAL-02 |
 | HZ-20 | Unreviewed language quality presented as supported | Rushed rollout | M | "Beta" badge; native review required before release; per-language gate | TC-LANG-02 |
 | HZ-21 | Duplicated/forged AI turns on reconnect | Retries | m | Idempotency keys | TC-CON-02 |
+| **HZ-23** | **Unlicensed copyrighted content in the KB** (e.g., Oxford Handbook extracts in `medical_textbook_data.json`) shipped in a commercial/public product | Textbook text copied into the repo and indexed | M (legal) | Source register with licence status (FR-KB-06); remove or replace unlicensed sources before any pilot; prefer open/government sources (NSO, WHO, NEML, IDSR) and licensed content with written permission | TC-KB-05 |
+| HZ-24 | **Medication reference misused as a prescription** (FR-CLN-08) | Dose shown to the wrong role or without source/edition | C | Clinician-only visibility, quoted from approved formulary with citation + edition, "reference, not a prescription", allergy cross-check, no AI-generated doses | TC-CLN-07 |
+| HZ-25 | **Ambient recording captures third parties or is stored without consent** (FR-VOI-07) | Passive listening in shared rooms | M | Explicit consent (patient + clinician), visible recording indicator, no retention by default, off by default | TC-PRIV-06 |
 | HZ-22 | Wrong urgency mapping from legacy strings | Import of baseline data | m | Deterministic mapping table + fallback to raw label | TC-DATA-02 |
 
 **Risk acceptance rule:** no Critical hazard may ship without its listed controls verified by the stated tests, and sign-off recorded by the clinical governor.

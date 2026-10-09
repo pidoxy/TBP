@@ -149,3 +149,42 @@ Not yet inspected in depth: the *content* of `letam_fe`/`landing_page` diffs, PR
 3. It was **stable in operation** for months.
 4. Later features are **options on this workflow** (language, voice mode, public entry), not alternatives to it.
 5. It exposes concrete, fixable defects (BD list) — a clear "better than before" agenda.
+
+---
+
+## 7. Original-intent evidence: the owner's ChatGPT "AidCare" project (read 2026-10-09)
+
+Six project chats pre-date or run alongside the code. They are the clearest statement of the *original intent*, and several things in them are **not in the code or in earlier drafts of these docs**.
+
+| Date | Chat | What it establishes |
+|---|---|---|
+| 2025-05-12 → 05-31 | *Digitising Medical Documents* | Original build plan, written one week after the first commit. **"Audio listens in on the conversation between the patient and the health worker → transcribed (Whisper) as part of the report → symptoms and details deduced from the audio."** Pipeline: transcribe → extract → RAG over CHO/CHEW → recommendation; "no formal diagnosis"; offline/semi-offline; report with full transcript + action log; offline sync (QR/USB); CHW feedback loop. Also 10 sample doctor–patient conversations for clinical-support testing |
+| 2025-06-13 | *Architecture Diagram* | Target architecture: CHW/Doctor/Admin/Auth UIs · FastAPI · AI pipeline phases 2–5 · Postgres + file storage + KB files · Gemini · **future: Celery/Redis async, offline PWA with service worker, WASM models, IndexedDB, QR/USB sync** |
+| 2025-08-01 | *Product vision* (UniPod challenge) | The owner's own vision document (below) |
+| 2025-09-16 | *Medical documents and transcript* | (not read in detail) |
+| 2025-11-20 | *Target customer problem summary* | Startup-application material (not product scope) |
+| 2026-01-27 | *Live Triage Mode PRD* | Spec for the public triage release (V3), below |
+
+### 7.1 The 2025-08 vision document, in the owner's words (summarised)
+- **Two integrated modes.** *Triage (CHW):* walks health workers through **simple step-by-step checkups**, **works offline on basic Android phones**, **simple language with visual aids**, tells the worker whether the patient needs a **local clinic, district hospital, or specialised facility**, captures basic patient data for continuity. *Clinical Support (doctor):* **listens passively during consultations**, displays potential conditions, suggests lab tests, gives a **quick reference for medication dosing, contraindications and local alternatives**, highlights overlooked critical symptoms, and **operates via a visual interface (no audio) so it does not disrupt patient–provider rapport**.
+- **Differentiators:** Nigeria-specific (disease patterns, **medication availability, local facilities to refer to**); works with intermittent connectivity via caching; dual-purpose; **privacy-conscious (local processing when possible)**; **learning system that improves from provider feedback**; integration-ready.
+- **Knowledge sources:** National Standing Orders (CHO/CHEW), **Oxford Handbook of Clinical Medicine**, WHO guidelines, **National Essential Medicines List (NEML)** / local formularies, and provider feedback.
+- **Stakeholders:** CHWs, doctors/nurses/clinical officers, **government parastatals and NGOs** (programme-level visibility), hospitals.
+- **Barriers it names:** clinician trust (be transparent about sources), power/connectivity, digital literacy, set-up cost (tiered rollout), privacy, integration, regulation, sustainability.
+
+### 7.2 The 2026-01 live-triage PRD (public release)
+Golden path ≤ 60 s; **one decision per screen**; yes/no or visual choices; Grade-6 plain language; **three displayed levels (Emergency/Urgent/Monitor)**; result screen = badge + one-sentence instruction + ≤ 3 steps + emergency call button; no login; **disclaimer shown subtly at the bottom, "never mid-flow"**; offline fallback shows emergency instructions; **pre-approved response templates, deterministic outputs preferred, no hallucinated claims**; WCAG AA, ≥ 48 px targets. v1.1+: voice triage, body map, local emergency-number detection, offline PWA.
+
+### 7.3 Gap analysis — original intent vs baseline vs Core PRD v2.0
+| Original intent | Baseline (Jun 2025) | PRD v2.0 as first written | Resolution (PRD v2.1, 2026-10-09) |
+|---|---|---|---|
+| **Ambient listening** to the whole consultation (both speakers) | CHW records a voice note → transcript → text turn; no conversation capture | Not covered (only "record, confirm, edit") | **FR-VOI-07** (P1) ambient capture with consent; diarisation P2 |
+| **Referral destination** (clinic / district hospital / specialised) and **where to send patients** | Free-text urgency only | Urgency level only; facility directory in backlog | **FR-TRI-10** (P1) referral level; **FR-TRI-12** (P2) facility directory |
+| **Step-by-step guided checkup, visual aids**, low-literacy UX | Chat box | One question at a time (text) | **FR-TRI-11** (P1) guided mode with icons; public UX rules **FR-PUB-06** |
+| **Medication dosing / contraindications / local alternatives** quick reference | Clinical mode listed "medication considerations" (info only) | **Forbids dosing language** (FR-CLN-04) — *conflicts with the vision* | **FR-CLN-08** (P1) formulary-sourced reference, clinician-only; FR-CLN-04 reworded. **Needs owner + clinical decision (OQ-13)** |
+| **Learning from provider feedback** | None | Review/flag only | **FR-ADM-06** (P1): corrections become eval cases + KB backlog (no auto-retraining) |
+| **Offline on basic Android**, caching, QR/USB sync | Separate PWA | P1 offline queue + static guidance | FR-OFF-01…03 kept; **FR-OFF-05** (P2) deterministic offline triage + sync options |
+| **Government / NGO programme visibility** | None | Aggregate stats (P1) | FR-ADM-03 retained; **FR-ADM-07** (P2) programme dashboard |
+| **Knowledge sources** incl. OHCM, WHO, NEML | CHEW/CHO, textbook JSON, IDSR | Same | **FR-KB-06**: source register; **textbook licensing risk HZ-23** |
+| **Public disclaimer "never mid-flow"** | — | Mandatory acknowledgement gate (FR-PUB-01) | **Conflict → OQ-14**; recommendation: one-time first-use notice + persistent footer, never between questions |
+| **Deterministic outputs / pre-approved templates** | LLM-generated | Safety layer + phrase bank | Consistent; extended by FR-PUB-06 (public results use approved templates for steps) |

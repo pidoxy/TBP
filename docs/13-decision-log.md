@@ -113,6 +113,11 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | OQ-10 | Retention periods | WP-52 | values in [05 §4](05-data-model-and-migration.md) |
 | OQ-11 | Rename `pidoxy/Engine` → `aidcare` (and move under an org)? | WP-04 | keep name; add README pointer |
 | OQ-12 | Do we keep Google Chirp as a benchmarked provider? | WP-44 | no |
+| OQ-13 | Medication dosing reference (original intent): in Core 1.0? which formulary/edition, who signs off? | P2 backlog item | **not in 1.0** until formulary + sign-off exist |
+| OQ-14 | Public disclaimer: first-use gate vs footer only (Jan 2026 PRD said "never mid-flow") | WP-39 | first-use notice + persistent footer |
+| OQ-15 | Ambient consultation capture: Core 1.0 or later? | WP-41/42 | later (P1, after mixed voice) |
+| OQ-16 | Facility-directory source | FR-TRI-12 | org-maintained |
+| OQ-17 | Textbook (Oxford Handbook) licences | WP-29 | exclude unlicensed text from the production KB |
 
 ---
 
@@ -120,6 +125,7 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | Date | Change |
 |---|---|
 | 2026-10-09 | Initial set: ADR-01…07 accepted in conversation; ADR-08…20 proposed |
+| 2026-10-09 | PRD v2.1: original-intent requirements added from the owner's ChatGPT project (OQ-13…17) |
 | 2026-10-09 | OQ-07 resolved: deploy as `aidcare.pidoxy.com` subdomain |
 | 2026-10-09 | OQ-01 resolved by owner: continue without Mongo data; WP-30 deferred |
 | 2026-10-09 | Phase 0 started locally: `.gitignore` hardened (WP-03), branch `core/2.0`, CI skeleton (WP-04) |

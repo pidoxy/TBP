@@ -1,6 +1,6 @@
-# AidCare Core — Product Requirements Document (v2.0)
+# AidCare Core — Product Requirements Document (v2.1)
 
-**Date:** 2026-10-09 · **Status:** Draft for owner review · **Owner:** Emmanuel Idoko
+**Date:** 2026-10-09 · **Status:** Draft for owner review · v2.1 adds original-intent requirements found in the owner's ChatGPT project ([03 §7](03-history-and-stability.md)) · **Owner:** Emmanuel Idoko
 **Scope:** AidCare **Core (Tier 1)**. Copilot is **Tier 2** and specified separately in [12](12-copilot-tier.md).
 **Companion docs:** baseline in [02](02-baseline-specification.md) · history in [03](03-history-and-stability.md) · architecture in [04](04-architecture.md).
 
@@ -95,6 +95,7 @@ Core must not depend on Tier 2 code, tables, or env vars. Tier 2 may depend on C
 | **Org admin / facility owner** | `ORG_ADMIN` | Onboard staff, control access, see usage | Not clinical, accountable for data |
 | **Public user** | none | Know whether to seek care now | No account, may be low-literacy, may speak mixed language |
 | **Clinical governor** (internal) | `PLATFORM_REVIEWER` | Review flagged outputs, approve KB changes | Needs queue + audit |
+| **Programme stakeholder** (government parastatal / NGO) | none (P2) | See de-identified usage and referral patterns; support CHWs remotely | Not a clinical user; no patient-level access |
 
 ### 4.2 Journeys
 **J1 — Org setup.** Admin signs up → verifies email → invites staff by email with a role → staff complete registration via single-use link. *(BL-01, BL-04)*
@@ -171,6 +172,9 @@ Columns: **ID · Requirement · Pri · Status · Baseline link.** Detailed contr
 | FR-TRI-07 | Each recommendation records KB version, model ids, prompt version. | P1 | New | — |
 | FR-TRI-08 | Age-aware retrieval: patient DOB selects/boosts the matching standing-order section (newborn, child, adolescent, adult, maternal, geriatric). | P1 | New | — |
 | FR-TRI-09 | Result presented as traffic light + plain-language headline + actions; emergency disclaimer never suppressed. | P0 | Improve | Jan 2026 |
+| FR-TRI-10 | **Referral destination** (original intent): every `REFER`/`URGENT`/`EMERGENCY` result states the level of care to go to — `HOME`, `LOCAL_CLINIC (PHC)`, `DISTRICT_HOSPITAL`, `SPECIALISED_FACILITY` — taken from the cited standing-order entry where it specifies one, otherwise a conservative default by urgency. Added to the result schema as `referral_level`. | P1 | New | vision |
+| FR-TRI-11 | **Guided step-by-step checkup** for low-literacy CHWs: one decision per screen, icon + text, yes/no or ≤ 4 choices, plain language; the engine's follow-up questions (FR-TRI-06) render as guided steps. | P1 | New | vision |
+| FR-TRI-12 | **Facility directory** ("where to send patients"): org-maintained list of facilities by level and area; referral notes name a facility when known. | P2 | New | vision |
 
 ### 5.5 Clinical support (CLN)
 | ID | Requirement | Pri | Status | BL |
@@ -178,10 +182,11 @@ Columns: **ID · Requirement · Pri · Status · Baseline link.** Detailed contr
 | FR-CLN-01 | Pipeline: transcript/notes → structured clinical extraction (symptoms+details, history, family/social history, meds, exam findings, allergies) → retrieval (guidelines + textbook + IDSR, top-5) → support generation. | P0 | Baseline | BL-17, BL-23 |
 | FR-CLN-02 | Output schema **v1**: `potential_conditions[{name,reasoning,source_ref[]}]`, `suggested_investigations[{test,rationale,source_ref[]}]`, `medication_considerations_info[{drug_class_or_info,details,source_ref[]}]`, `alerts_and_flags[]`, `differential_summary_for_doctor`, `historical_context_summary[]`. | P0 | Baseline | BL-17 |
 | FR-CLN-03 | Text **and** audio input both supported through the same path. | P0 | Improve | BL-17 |
-| FR-CLN-04 | Alerts shown first. Items labelled informational; no dosing/prescription language. | P0 | Improve | BL-17 |
+| FR-CLN-04 | Alerts shown first. AI-generated items are labelled informational and **never contain AI-generated dosing or prescriptions**. Any dosing shown comes only through FR-CLN-08 (quoted from an approved formulary entry). | P0 | Improve | BL-17 |
 | FR-CLN-05 | Clinician can accept, dismiss, or annotate each item and mark the output `REVIEWED`. | P0 | New | — |
 | FR-CLN-06 | Allergy/medication cross-check against the patient record (deterministic rule list) raising alerts. | P1 | New | — |
 | FR-CLN-07 | Knowledge-base expansion plan with provenance and clinical sign-off (see FR-KB-03). | P1 | New | BD-15 |
+| FR-CLN-08 | **Medication reference** (original intent): dosing, contraindications and local alternatives **quoted from an approved formulary source (e.g., NEML) with citation and edition date**; visible to `CLINICIAN` only (never to CHW or public); labelled "reference, not a prescription"; allergy cross-check applies (FR-CLN-06). Out of scope until the formulary source and clinical sign-off exist (OQ-13). | P1 | New | vision |
 
 ### 5.6 Voice capture and transcription (VOI)
 | ID | Requirement | Pri | Status | BL |
@@ -192,6 +197,7 @@ Columns: **ID · Requirement · Pri · Status · Baseline link.** Detailed contr
 | FR-VOI-04 | Limits: ≤ 120 s per clip (proposed), ≤ 10 MB; accepted formats webm, mp4/m4a, wav, ogg, mp3. Clear errors. | P0 | New | — |
 | FR-VOI-05 | Raw audio is deleted after transcription by default; retained only with recorded consent ([08](08-safety-privacy-governance.md)). | P0 | New | — |
 | FR-VOI-06 | Streaming/partial transcription. | P2 | New | — |
+| FR-VOI-07 | **Ambient consultation capture** (original intent, clinical mode): with patient and clinician consent, record the whole consultation; produce a transcript and extract clinical information from it; present suggestions on a **visual-only panel** (no audio output) so rapport is not disrupted. Speaker separation (diarisation) is P2. Consent, retention and provider basis per [08](08-safety-privacy-governance.md). | P1 | New | vision, May 2025 |
 
 ### 5.7 Lang — multilingual consultation (LANG)
 Full spec: [07](07-language-and-voice-spec.md).
@@ -234,6 +240,7 @@ Full spec: [07](07-language-and-voice-spec.md).
 | FR-PUB-03 | Optional persistence of the anonymous session with retention limit; no PII required. | P1 | Improve |
 | FR-PUB-04 | Abuse controls: per-IP rate limits, bot protection, request size limits, cost caps. | P0 | New |
 | FR-PUB-05 | Print/share result (text). | P1 | New |
+| FR-PUB-06 | **Public UX rules** (Jan 2026 PRD): golden path ≤ 60 s; one decision per screen; Grade-6 language; three displayed levels (Emergency / Urgent / Monitor ← the five internal levels); result = badge + one-sentence instruction + ≤ 3 steps + emergency call button; steps come from approved templates (deterministic); 48 px targets; works one-handed on low-end phones. | P0 | Improve |
 
 ### 5.10 Reports and referral (RPT)
 | ID | Requirement | Pri | Status | BL |
@@ -250,6 +257,7 @@ Full spec: [07](07-language-and-voice-spec.md).
 | FR-OFF-02 | Offline capture of patients, notes and audio into IndexedDB; sync on reconnect with deterministic conflict policy; visible sync state. | P1 | Improve | BL-27 |
 | FR-OFF-03 | **Static offline guidance:** emergency/red-flag instructions in all five languages with no AI dependency. | P0 | New | — |
 | FR-OFF-04 | On-device ASR. | P2 | New | — |
+| FR-OFF-05 | **Offline-first triage on basic Android** (original intent): deterministic standing-order decision trees run with no network; results sync later; QR/USB transfer between devices. | P2 | New | vision |
 
 ### 5.12 Administration and audit (ADM)
 | ID | Requirement | Pri | Status |
@@ -259,6 +267,8 @@ Full spec: [07](07-language-and-voice-spec.md).
 | FR-ADM-03 | Aggregate usage dashboard (consultations, urgency mix, language mix, ASR fallback rate). No patient-level data. | P1 | New |
 | FR-ADM-04 | Safety review queue: outputs flagged by users or by rules (e.g., clinician disagreement). | P1 | New |
 | FR-ADM-05 | `Organization.plan` entitlement (`CORE` / `COPILOT`). | P1 | New |
+| FR-ADM-06 | **Feedback loop** (original intent): clinician corrections and user flags are stored, triaged, and converted into evaluation cases and a knowledge-base backlog. No automatic model retraining in Core 1.x. | P1 | New |
+| FR-ADM-07 | **Programme dashboard** for government/NGO stakeholders: aggregate, de-identified usage and referral patterns across organisations that opt in. | P2 | New |
 
 ### 5.13 Knowledge base (KB)
 | ID | Requirement | Pri | Status | BL |
@@ -268,6 +278,7 @@ Full spec: [07](07-language-and-voice-spec.md).
 | FR-KB-03 | Add-source pipeline with provenance, license note and clinical sign-off recorded. | P1 | New | — |
 | FR-KB-04 | Retrieval eval set (symptom phrase → expected standing-order code), target hit@3 tracked per release. | P1 | New | — |
 | FR-KB-05 | Evaluate multilingual embeddings versus English-normalisation. | P2 | New | — |
+| FR-KB-06 | **Source register** listing every knowledge source with owner, edition/date, licence and permission status. The vision names: National Standing Orders (CHEW/CHO), Oxford Handbook of Clinical Medicine, WHO guidelines, National Essential Medicines List, IDSR. **No source ships to production without a recorded licence/permission (HZ-23).** | P0 | New | vision |
 
 ### 5.14 Marketing site (SITE)
 | ID | Requirement | Pri | Status | BL |
@@ -387,6 +398,11 @@ Copilot, additional languages, on-device ASR, streaming, patient merge.
 | OQ-08 | Is the JCHEW document in scope for the KB (present in early repo as PDFs)? | KB |
 | OQ-09 | Native-speaker reviewers for ha/yo/ig/pcm UI strings and phrase bank? | FR-LANG-02/09 |
 | OQ-10 | Retention periods for audio, transcripts, anonymous sessions? | 08 |
+| OQ-13 | **Medication dosing reference (original intent) — in or out of Core 1.0?** Which formulary (NEML edition) and who signs off? | FR-CLN-08; patient-safety |
+| OQ-14 | **Public disclaimer:** mandatory first-use acknowledgement (V3 as built) or subtle footer only, "never mid-flow" (Jan 2026 PRD)? Recommendation: one-time first-use notice + persistent footer, never between questions | FR-PUB-01/06 |
+| OQ-15 | **Ambient consultation capture in Core 1.0 or later?** It is the original clinical-mode idea but raises consent, noise and diarisation issues | FR-VOI-07 |
+| OQ-16 | Source for the **facility directory** (national registry? org-maintained?) | FR-TRI-12 |
+| OQ-17 | **Licences for Oxford Handbook / other textbook extracts** already in the clinical KB | FR-KB-06, HZ-23 |
 
 ---
 
