@@ -188,6 +188,10 @@
         },
         "referral_basis": {
           "type": "string"
+        },
+        "spoken_text": {
+          "type": "string",
+          "maxLength": 900
         }
       },
       "required": [

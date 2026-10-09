@@ -10,6 +10,7 @@ from ..safety.floor import URGENCY_ORDER
 from . import prompts
 from .langdetect import detect
 from .referral import referral_for
+from .spoken import spoken_text
 from .dose_guard import guard, guard_text
 from .llm import LLM
 from .phrasebank import PhraseBank
@@ -153,6 +154,7 @@ class TriageEngine:
         elif final == "REFER":
             recommendation["important_notes_for_chw"].append(self.s.phrases.get("REFER_SOON", lang))
 
+        recommendation["spoken_text"] = spoken_text(self.s.phrases, lang, final, recommendation.get("referral_level"), actions, recommendation.get("emergency_instruction"))
         care_note = str(rec.get("care_note_en", "")).strip() or f"Patient reports: {', '.join(symptoms) or 'unspecified symptoms'}. Urgency {final}."
         care_note += f"\nOriginal statement: {all_user}" if setting == "mixed" or lang != "en" else ""
         result = {

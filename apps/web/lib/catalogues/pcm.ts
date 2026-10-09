@@ -13,6 +13,7 @@ export const pcm: Record<string, string> = {
   'result.draft': 'AI draft — nobody don check am yet', 'result.reviewed': 'Doctor don check am', 'result.actions': 'Wetin to do now', 'result.redFlags': 'Danger signs wey we see', 'result.refs': 'E come from',
   'result.noMatch': 'We no see correct guideline for dis one.', 'result.byRules': 'Safety rules make am more urgent', 'result.report': 'Report wahala', 'result.reportSent': 'Thank you — we don get di report.',
   'guided.next': 'Next question', 'guided.typeOrSpeak': 'Type or talk your answer for under.', 'guided.orType': 'Or type or talk another answer for under.',
+  'speech.listen': 'Listen', 'speech.stop': 'Stop', 'speech.loading': 'E dey prepare di audio…', 'speech.failed': 'We no fit play di audio.',
   'voice.start': 'Talk', 'voice.stop': 'Stop', 'voice.recording': 'E dey record', 'voice.transcribing': 'E dey turn your voice to writing…', 'voice.review': 'Check di writing for under and correct any mistake before you send.',
   'voice.err.UNSUPPORTED': 'Voice record no dey work for dis browser. Abeg type am.', 'voice.err.DENIED': 'Dem block microphone. Allow am for your browser settings, or type am.',
   'voice.err.NO_MIC': 'We no see microphone.', 'voice.err.TOO_LARGE': 'Dat recording too long. Abeg make e no pass two minutes.', 'voice.err.EMPTY': 'We no hear anything. Abeg try again, go near di microphone.',

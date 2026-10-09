@@ -23,6 +23,7 @@ export interface EngineClient {
   asr(audio: Buffer, filename: string, mime: string, language: string, requestId?: string): Promise<ASRResponse>;
   safetyCheck(text: string, languageSetting: LanguageSetting, requestId?: string): Promise<SafetyCheckResult>;
   ocr(data: Buffer, filename: string, mime: string, requestId?: string): Promise<OcrResult>;
+  tts(text: string, language: string, requestId?: string): Promise<{ audio: Buffer; mime: string; provider: string }>;
   ready(): Promise<{ ok: boolean; detail?: unknown }>;
 }
 
@@ -42,7 +43,7 @@ export class HttpEngineClient implements EngineClient {
     return { "x-internal-timestamp": ts, "x-internal-signature": sig };
   }
 
-  private async call(path: string, init: { method?: string; json?: unknown; form?: FormData }, requestId?: string, retry = true): Promise<unknown> {
+  private async call(path: string, init: { method?: string; json?: unknown; form?: FormData; binary?: boolean }, requestId?: string, retry = true): Promise<unknown> {
     if (Date.now() < this.openUntil) throw new AppError("ENGINE_UNAVAILABLE", "AI service temporarily unavailable");
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), this.o.timeoutMs);
@@ -59,10 +60,11 @@ export class HttpEngineClient implements EngineClient {
         this.trip();
         const body = await res.text().catch(() => "");
         if (res.status === 401 || res.status === 403) throw new AppError("ENGINE_UNAVAILABLE", "AI service rejected the internal credentials", undefined, false);
-        const code = res.status === 422 ? "ASR_EMPTY" : path.startsWith("/v1/asr") ? "ASR_FAILED" : res.status === 503 ? "KB_UNAVAILABLE" : "LLM_FAILED";
+        const code = res.status === 422 ? "ASR_EMPTY" : path.startsWith("/v1/asr") ? "ASR_FAILED" : path.startsWith("/v1/tts") ? "TTS_FAILED" : res.status === 503 ? "KB_UNAVAILABLE" : "LLM_FAILED";
         throw new AppError(code, `Engine error ${res.status}`, undefined, res.status >= 500);
       }
       this.failures = 0;
+      if (init.binary) return { audio: Buffer.from(await res.arrayBuffer()), mime: res.headers.get("content-type") ?? "application/octet-stream", provider: res.headers.get("x-tts-provider") ?? "unknown" };
       return await res.json();
     } catch (e) {
       if (e instanceof AppError) throw e;
@@ -88,6 +90,10 @@ export class HttpEngineClient implements EngineClient {
     form.set("audio", new Blob([new Uint8Array(audio)], { type: mime }), filename);
     form.set("language", language); form.set("fallback", "true");
     return this.parse<ASRResponse>(ASRResponse, await this.call("/v1/asr", { form }, id), "ASR response");
+  }
+
+  async tts(text: string, language: string, id?: string) {
+    return (await this.call("/v1/tts", { json: { text, language }, binary: true }, id)) as { audio: Buffer; mime: string; provider: string };
   }
 
   async safetyCheck(text: string, languageSetting: LanguageSetting, id?: string) {

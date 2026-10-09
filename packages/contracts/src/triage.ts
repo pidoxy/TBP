@@ -45,6 +45,8 @@ export const TriageRecommendationV1 = TriageRecommendationBase.extend({
   referral_level: ReferralLevel.optional(),
   referral_label: z.string().optional(),
   referral_basis: z.string().optional(),
+  /** WP-37: what is read aloud — static urgency/destination phrases in the reply language + the first actions. Never client-supplied. */
+  spoken_text: z.string().max(900).optional(),
 });
 
 /** Baseline recommendation: free-text urgency string. */

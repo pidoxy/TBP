@@ -3,6 +3,7 @@ import type { ClinicalSupportResponseV1, TriageRecommendationResponseV1 } from '
 import { api, ApiError } from '@/lib/api';
 import { useT } from '@/lib/lang';
 import type { Chat } from '@/lib/types';
+import { SpeakButton } from './SpeakButton';
 import { Alert, Badge, Button, Field, Select, Textarea } from './ui';
 
 const LIGHT = {
@@ -35,6 +36,7 @@ export function TriageResult({ r, chat }: { r: TriageRecommendationResponseV1; c
         {rec.urgency_source !== 'LLM' && <div className="mt-1 font-medium text-red-800">⚑ {t('result.byRules')}</div>}
       </div>
       <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-slate-700">{t('result.careNote')}</summary><p className="mt-2 whitespace-pre-line rounded bg-white/70 p-2 text-slate-800">{r.care_note_en}</p></details>
+      {rec.spoken_text && <SpeakButton messageId={chat.id} />}
       <ReviewBar chat={chat} />
     </div>
   );

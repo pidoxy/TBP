@@ -13,6 +13,7 @@ export const ha: Record<string, string> = {
   'result.draft': 'Rubutun AI — ba a duba shi ba tukuna', 'result.reviewed': 'Likita ya duba shi', 'result.actions': 'Abin da za a yi yanzu', 'result.redFlags': 'Alamomin haɗari da aka samu', 'result.refs': 'An dogara da',
   'result.noMatch': 'Ba a sami umarnin da ya dace ba.', 'result.byRules': 'Dokokin tsaro sun ƙara gaggawa', 'result.report': 'Bayar da rahoton matsala', 'result.reportSent': 'Mun gode — an aika rahoton.',
   'guided.next': 'Tambaya ta gaba', 'guided.typeOrSpeak': 'Rubuta ko ka faɗi amsarka a ƙasa.', 'guided.orType': 'Ko ka rubuta ko ka faɗi wata amsa a ƙasa.',
+  'speech.listen': 'Saurara', 'speech.stop': 'Tsaya', 'speech.loading': 'Ana shirya sauti…', 'speech.failed': 'Ba a iya kunna sautin ba.',
   'voice.start': 'Yi magana', 'voice.stop': 'Tsaya', 'voice.recording': 'Ana naɗi', 'voice.transcribing': 'Ana mayar da muryarka rubutu…', 'voice.review': 'Duba rubutun da ke ƙasa ka gyara kurakurai kafin ka aika.',
   'voice.err.UNSUPPORTED': 'Naɗin murya ba ya aiki a wannan burauza. Don Allah ka rubuta.', 'voice.err.DENIED': 'An hana amfani da makirufo. Ka ba da izini a saitunan burauza, ko ka rubuta.',
   'voice.err.NO_MIC': 'Ba a sami makirufo ba.', 'voice.err.TOO_LARGE': 'Wannan naɗi ya yi tsawo. Kada ya wuce mintuna biyu.', 'voice.err.EMPTY': 'Ba a ji magana ba. Ka sake gwadawa kusa da makirufo.',

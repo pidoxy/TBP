@@ -76,6 +76,19 @@ export async function fetchBody(path: string, as: 'blob' | 'text', fetchImpl: ty
   return as === 'blob' ? res.blob() : res.text();
 }
 
+/** POST that returns a binary body (speech audio). CSRF header + one silent refresh, same as request(). */
+export async function postBlob(path: string, fetchImpl: typeof fetch = fetch, retried = false): Promise<Blob> {
+  const csrf = readCookie('aid_csrf'); let res: Response;
+  try { res = await fetchImpl(`${API_URL}/api/v1${path}`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', ...(csrf ? { 'x-csrf-token': csrf } : {}) }, body: '{}' }); }
+  catch { throw new ApiError(0, { code: 'NETWORK', message: 'Cannot reach the server. Check your connection and try again.', retryable: true }); }
+  if (res.status === 401 && !retried && (await refreshSession(fetchImpl))) return postBlob(path, fetchImpl, true);
+  if (!res.ok) {
+    const json = safeJson(await res.text()) as { error?: ApiErrorBody } | undefined;
+    throw new ApiError(res.status, json?.error ?? { code: 'HTTP_' + res.status, message: `Request failed (${res.status})`, retryable: res.status >= 500 });
+  }
+  return res.blob();
+}
+
 export const api = {
   get: <T>(p: string, signal?: AbortSignal) => request<T>(p, { signal }),
   post: <T>(p: string, body: unknown = {}) => request<T>(p, { method: 'POST', body }),

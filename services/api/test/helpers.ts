@@ -33,6 +33,7 @@ export class FakeEngine implements EngineClient {
   async asr() { this.guard("asr", null); return this.asrImpl(); }
   async safetyCheck(text: string) { this.calls.push({ fn: "safety", req: text }); if (this.down) throw new AppError("ENGINE_UNAVAILABLE", "down"); return this.safety(text); }
   async ocr() { this.guard("ocr", null); return this.ocrImpl(); }
+  async tts(text: string, language: string) { this.guard("tts", { text, language }); return { audio: Buffer.from("RIFF-fake-wav"), mime: "audio/wav", provider: "fake" }; }
   async ready() { return { ok: !this.down }; }
   of(fn: string) { return this.calls.filter((c) => c.fn === fn); }
 }

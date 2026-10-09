@@ -13,6 +13,7 @@ export const yo: Record<string, string> = {
   'result.draft': 'Àkọsílẹ̀ AI — a kò tíì yẹ̀ ẹ́ wò', 'result.reviewed': 'Dókítà ti yẹ̀ ẹ́ wò', 'result.actions': 'Ohun tí a ó ṣe báyìí', 'result.redFlags': 'Àwọn àmì ewu tí a rí', 'result.refs': 'Ó dá lórí',
   'result.noMatch': 'A kò rí ìlànà tó bá a mu.', 'result.byRules': 'Àwọn òfin ààbò mú kí ó yára sí i', 'result.report': 'Ròyìn ìṣòro', 'result.reportSent': 'O ṣé — a ti ròyìn rẹ̀.',
   'guided.next': 'Ìbéèrè tó kàn', 'guided.typeOrSpeak': 'Kọ tàbí sọ ìdáhùn rẹ nísàlẹ̀.', 'guided.orType': 'Tàbí kọ tàbí sọ ìdáhùn mìíràn nísàlẹ̀.',
+  'speech.listen': 'Gbọ́', 'speech.stop': 'Dúró', 'speech.loading': 'Ń ṣètò ohùn…', 'speech.failed': 'A kò lè gbé ohùn náà jáde.',
   'voice.start': 'Sọ̀rọ̀', 'voice.stop': 'Dúró', 'voice.recording': 'Ń gbà á sílẹ̀', 'voice.transcribing': 'Ń sọ ohùn rẹ di ọ̀rọ̀ àkọsílẹ̀…', 'voice.review': 'Wo ọ̀rọ̀ tó wà nísàlẹ̀, kí o sì tún àwọn àṣìṣe ṣe kí o tó fi ránṣẹ́.',
   'voice.err.UNSUPPORTED': 'Ìgbàsílẹ̀ ohùn kò sí lórí ẹ̀rọ aṣàwákiri yìí. Jọ̀wọ́ kọ̀wé.', 'voice.err.DENIED': 'A ti dínà ìwọlé sí gbohùngbohùn. Gbà á láàyè nínú ètò aṣàwákiri, tàbí kọ̀wé.',
   'voice.err.NO_MIC': 'A kò rí gbohùngbohùn.', 'voice.err.TOO_LARGE': 'Ìgbàsílẹ̀ yẹn gùn jù. Jọ̀wọ́ má jẹ́ kó ju ìṣẹ́jú méjì lọ.', 'voice.err.EMPTY': 'A kò gbọ́ ọ̀rọ̀ kankan. Jọ̀wọ́ tún gbìyànjú, sún mọ́ gbohùngbohùn.',

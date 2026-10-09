@@ -1,7 +1,13 @@
 {
   "version": "0.1.0-draft",
   "notice": "STATIC safety text — never machine-generated or machine-translated at runtime. DRAFT: no entry is clinically or linguistically approved. `reviewed` flips to true only through the governance process (docs/08 §5). English is always usable as a fallback for emergency text.",
-  "reviewed": { "en": false, "pcm": false, "ha": false, "yo": false, "ig": false },
+  "reviewed": {
+    "en": false,
+    "pcm": false,
+    "ha": false,
+    "yo": false,
+    "ig": false
+  },
   "entries": {
     "EMERGENCY_GENERIC": {
       "en": "This may be an emergency. Go to the nearest health facility now. Do not wait.",
@@ -41,6 +47,62 @@
       "ha": "Akwai wasu alamomi, kamar zazzabi, amai ko wahalar numfashi?",
       "yo": "Ṣe awọn ami miiran wa, bii iba, eebi tabi iṣoro mimi?",
       "ig": "Ị nwere ihe ndị ọzọ, dị ka ahụ ọkụ, ọgbụgbọ ma ọ bụ nsogbu iku ume?"
+    },
+    "URGENCY_SPOKEN_ROUTINE": {
+      "en": "This looks like a routine case.",
+      "pcm": "Dis one look like normal case.",
+      "ha": "Wannan yana kama da lamari na yau da kullum.",
+      "yo": "Eyi dabi ọrọ déédé.",
+      "ig": "Nke a dị ka ihe nkịtị."
+    },
+    "URGENCY_SPOKEN_MONITOR": {
+      "en": "Keep watching, and check again if it gets worse.",
+      "pcm": "Dey watch am, and check again if e worse.",
+      "ha": "Ci gaba da kula, ka sake dubawa idan ya ta'azzara.",
+      "yo": "Máa ṣọ́ ọ, kí o tún yẹ̀ ẹ́ wò tí ó bá burú sí i.",
+      "ig": "Na-ele anya, lelee ọzọ ma ọ bụrụ na ọ ka njọ."
+    },
+    "URGENCY_SPOKEN_REFER": {
+      "en": "Please send the patient to a health facility soon.",
+      "pcm": "Abeg send di patient go clinic soon.",
+      "ha": "Don Allah a kai mara lafiya asibiti nan ba da jimawa ba.",
+      "yo": "Jọwọ gbé aláìsàn lọ sí ilé-ìwòsàn láìpẹ́.",
+      "ig": "Biko kpọga onye ọrịa n'ụlọ ọgwụ n'oge na-adịghị anya."
+    },
+    "URGENCY_SPOKEN_URGENT": {
+      "en": "This is urgent. Take the patient to a hospital today.",
+      "pcm": "Dis one urgent. Carry di patient go hospital today.",
+      "ha": "Wannan gaggawa ne. A kai mara lafiya asibiti yau.",
+      "yo": "Eyi jẹ kánjúkánjú. Gbé aláìsàn lọ sí ilé-ìwòsàn lónìí.",
+      "ig": "Nke a dị ngwa. Kpọga onye ọrịa n'ụlọ ọgwụ taa."
+    },
+    "GOTO_HOME": {
+      "en": "Care at home is fine. Come back if it gets worse.",
+      "pcm": "Di patient fit stay for house. Come back if e worse.",
+      "ha": "A iya kula da shi a gida. Ku dawo idan ya ta'azzara.",
+      "yo": "A lè tọ́jú rẹ̀ nílé. Padà wá tí ó bá burú sí i.",
+      "ig": "Enwere ike lekọta ya n'ụlọ. Laghachi ma ọ bụrụ na ọ ka njọ."
+    },
+    "GOTO_LOCAL_CLINIC": {
+      "en": "Go to the nearest primary health centre or clinic.",
+      "pcm": "Go di nearest primary health centre or clinic.",
+      "ha": "Ku je cibiyar lafiya ta kusa ko asibitin da ya fi kusa.",
+      "yo": "Lọ sí ilé-ìwòsàn alákọ̀ọ́bẹ̀rẹ̀ tàbí ilé-ìwòsàn tó sún mọ́ ọ jù.",
+      "ig": "Gaa ụlọ ọgwụ mbụ ma ọ bụ ụlọ ọgwụ kacha nso."
+    },
+    "GOTO_DISTRICT_HOSPITAL": {
+      "en": "Go to a general or district hospital.",
+      "pcm": "Go general hospital or district hospital.",
+      "ha": "Ku je babban asibiti ko asibitin gunduma.",
+      "yo": "Lọ sí ilé-ìwòsàn gbogbogbò tàbí ti ìjọba ìbílẹ̀.",
+      "ig": "Gaa ụlọ ọgwụ nnukwu ma ọ bụ nke mpaghara."
+    },
+    "GOTO_SPECIALISED_FACILITY": {
+      "en": "Go to a specialist or teaching hospital.",
+      "pcm": "Go specialist hospital or teaching hospital.",
+      "ha": "Ku je asibitin kwararru ko asibitin koyarwa.",
+      "yo": "Lọ sí ilé-ìwòsàn àwọn amọ̀ṣẹ́mọṣẹ́ tàbí ilé-ìwòsàn ẹ̀kọ́.",
+      "ig": "Gaa ụlọ ọgwụ ndị ọkachamara ma ọ bụ ụlọ ọgwụ ọzụzụ."
     }
   }
 }

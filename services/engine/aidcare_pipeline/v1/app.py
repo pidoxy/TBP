@@ -8,11 +8,12 @@ from dataclasses import dataclass
 from typing import Literal
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..safety import RedFlagMatcher, floor_for_flags
 from ..safety.redflags import RedFlagHit
+from .tts_service import TtsFailed, TtsService
 from .asr_service import AsrAllFailed, AsrEmpty, AsrService
 from .clinical import ClinicalEngine
 from .config import Settings
@@ -24,6 +25,12 @@ from .security import require_internal
 from .triage import Services, TriageEngine
 
 log = logging.getLogger("engine")
+class TtsBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=1000)
+    language: Literal["en", "ha", "yo", "ig", "pcm"] = "en"
+
+
 Lang = Literal["en", "ha", "yo", "ig", "pcm", "mixed"]
 
 
@@ -70,6 +77,7 @@ class Container:
     triage: TriageEngine
     clinical: ClinicalEngine
     asr: AsrService
+    tts: TtsService
     matcher: RedFlagMatcher
     phrases: PhraseBank
     retrievers: dict
@@ -84,7 +92,7 @@ def build_container(settings: Settings) -> Container:
     retrievers = build_retrievers(settings)
     kv = retrievers["chw"].version
     return Container(
-        settings=settings, matcher=matcher, phrases=phrases, llm=llm, retrievers=retrievers, kb_version=kv, asr=AsrService(settings),
+        settings=settings, matcher=matcher, phrases=phrases, llm=llm, retrievers=retrievers, kb_version=kv, asr=AsrService(settings), tts=TtsService(settings),
         triage=TriageEngine(Services(llm, retrievers["chw"], matcher, phrases, settings, kv)),
         clinical=ClinicalEngine(llm, retrievers["clinical"], matcher, settings, kv),
     )
@@ -163,6 +171,14 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         return {"text": r.text, "provider": r.provider, "model": r.model, "latency_ms": r.latency_ms, "fallback_used": r.fallback_used,
                 "attempts": r.attempts, "language_hint": r.language_hint or language}
 
+    @app.post("/v1/tts", dependencies=auth)
+    def tts(b: TtsBody):
+        try:
+            sp = c.tts.speak(b.text.strip(), b.language)
+        except TtsFailed as e:
+            raise HTTPException(status_code=502, detail={"code": "TTS_FAILED", "attempts": e.attempts})
+        return Response(content=sp.audio, media_type=sp.mime, headers={"X-TTS-Provider": sp.provider, "X-TTS-Cached": str(sp.cached).lower(), "Cache-Control": "no-store"})
+
     @app.post("/v1/docs/ocr", dependencies=auth)
     async def ocr(file: UploadFile = File(...)):
         data = await file.read()
@@ -170,7 +186,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
 
     @app.get("/v1/providers", dependencies=auth)
     def providers():
-        out = c.asr.providers()
+        out = c.asr.providers() + c.tts.providers()
         out.append({"kind": "llm", "name": getattr(c.llm, "name", "?"), "available": True, "reason": ""})
         return out
 

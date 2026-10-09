@@ -13,6 +13,7 @@ export const ig: Record<string, string> = {
   'result.draft': 'Ihe AI dere — a elebeghị ya anya', 'result.reviewed': 'Dọkịta elebala ya anya', 'result.actions': 'Ihe a ga-eme ugbu a', 'result.redFlags': 'Ihe mgbaàmà ize ndụ achọtara', 'result.refs': 'Dabere na',
   'result.noMatch': 'Achọtaghị ntuziaka kwesịrị ekwesị.', 'result.byRules': 'Iwu nchekwa mere ka ọ dị ngwa karị', 'result.report': 'Kọọ nsogbu', 'result.reportSent': 'Daalụ — ezigala akụkọ ahụ.',
   'guided.next': 'Ajụjụ ọzọ', 'guided.typeOrSpeak': 'Dee ma ọ bụ kwuo azịza gị n\'okpuru.', 'guided.orType': 'Ma ọ bụ dee ma ọ bụ kwuo azịza ọzọ n\'okpuru.',
+  'speech.listen': 'Gee ntị', 'speech.stop': 'Kwụsị', 'speech.loading': 'Na-akwado olu…', 'speech.failed': 'Enweghị ike ịkpọ olu ahụ.',
   'voice.start': 'Kwuo okwu', 'voice.stop': 'Kwụsị', 'voice.recording': 'Na-edekọ', 'voice.transcribing': 'Na-agbanwe olu gị ka ọ bụrụ ederede…', 'voice.review': 'Lelee ederede dị n\'okpuru ma dozie njehie tupu ịzipụ.',
   'voice.err.UNSUPPORTED': 'Ndekọ olu adịghị na ihe nchọgharị a. Biko dee ya.', 'voice.err.DENIED': 'A gbochiri iji igwe okwu. Kwe ka ọ rụọ n\'ntọala ihe nchọgharị, ma ọ bụ dee ya.',
   'voice.err.NO_MIC': 'Achọtaghị igwe okwu.', 'voice.err.TOO_LARGE': 'Ndekọ ahụ toro ogologo. Biko ejikwala karịa nkeji abụọ.', 'voice.err.EMPTY': 'Anụghị okwu ọ bụla. Biko nwaa ọzọ, nso igwe okwu.',

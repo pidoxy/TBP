@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 export const ErrorCode = z.enum([
   "AUTH_REQUIRED", "FORBIDDEN", "NOT_FOUND", "VALIDATION_FAILED", "CONFLICT", "RATE_LIMITED",
   "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA", "ENGINE_UNAVAILABLE", "ENGINE_TIMEOUT",
-  "ASR_FAILED", "ASR_EMPTY", "LLM_FAILED", "KB_UNAVAILABLE",
+  "ASR_FAILED", "ASR_EMPTY", "TTS_FAILED", "LLM_FAILED", "KB_UNAVAILABLE",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
