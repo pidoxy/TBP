@@ -1,0 +1,22 @@
+REFERRAL NOTE — Demo Clinic
+Date: 2026-10-09 21:44 UTC
+
+Patient: Amina Bello, 5 yr, female
+Referred by: Chiamaka Demo
+
+URGENCY: URGENT (RED)
+GO TO: Secondary facility / district or general hospital
+
+Complaint: abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning
+Warning signs: breathing
+Assessment: Reported: difficulty breathing, fever. Matches standing order guidance.
+Advice given / before transfer:
+  1. Check temperature and breathing.
+  2. Refer to the nearest clinic if symptoms persist or worsen.
+Based on: CHEW National Standing Orders (2024, digitised summary) §5.4 DIFFICULTY IN BREATHING
+
+Allergies: penicillin
+
+Review: AI draft, not yet reviewed
+AI-assisted draft based on the National Standing Orders. It supports, and never replaces, the judgement of a trained health worker.
+Ref: da2664e8

@@ -134,6 +134,10 @@ Dosing tables or prescribing UIs; anything that states a diagnosis; ambient-list
 - All text in every screen fits at 360 px with the longest language and 200 % zoom.
 - Designers and developers can build every screen from tokens and components without ad-hoc values.
 
-## 15. Prompt block for an AI design tool
+## 15. Using Claude Design
+
+The ready-to-run package (master prompt, six round prompts, captioned screenshots of the current app, sample PDF/referral note, known issues) is in [`design/README.md`](design/README.md). Attach this brief plus `design/screenshots/*` and follow the rounds.
+
+## 16. Prompt block for an AI design tool
 
 > Design the full UI for **AidCare**, a mobile-first clinical decision-support app for Nigerian community health workers. Primary device: low-end Android, 360 × 640, sunlight, patchy connectivity. Languages: English, Hausa, Yorùbá, Igbo, Nigerian Pidgin and mixed-language input — layouts must handle 40 % longer text and diacritics (ẹ ọ ṣ ị ụ ń ɓ ɗ ƙ). Style: calm clinical green (#065f46 family), warm neutrals, high contrast, large targets (≥ 44 px), icon + label everywhere, no colour-only meaning. Core screen: a chat-style consultation with a **guided one-question card** (big Yes/No/duration answers), a **Speak** button with an editable transcript, and a **result card** that shows urgency (icon + word + colour: green Lower urgency / amber See a health worker soon / red Act now), an official-guidance emergency block, "➜ Go to: <facility level>", warning-sign chips, up to three numbered actions, a source line, **Listen** (read aloud, never autoplay), and an "AI draft — not yet reviewed" badge with clinician Accept/Dismiss. Also design: patient list/record, consultation queue, team admin, audit log, landing page, public triage (3 levels, emergency call button), offline/sync states, consent sheet, PDF referral note, and system/error pages. Provide light and dark themes, all component states, and annotate accessibility (WCAG 2.1 AA). Do **not** design dosing, diagnosis statements, or any look that implies a human doctor.

@@ -69,7 +69,7 @@ export default function PatientPage() {
           <Card>
             <h2 className="mb-3 text-lg font-semibold">{t('patient.consultations')}</h2>
             <ErrorAlert error={consults.error} />
-            {consults.data?.items.length === 0 && <p className="text-slate-500">{t('patients.noVisits')}</p>}
+            {enabled && !consults.loading && consults.data?.items.length === 0 && <p className="text-slate-500">{t('patients.noVisits')}</p>}
             <ul className="divide-y divide-slate-100">
               {consults.data?.items.map((c) => (
                 <li key={c.id}><Link href={`/app/consultations/${c.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
@@ -87,7 +87,7 @@ export default function PatientPage() {
             <ErrorAlert error={docs.error} />
             <ul className="divide-y divide-slate-100">
               {docs.data?.items.map((d) => (<li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm"><span className="truncate">{d.originalFilename}</span><Badge tone={docTone(d.status)}>{t(`doc.status.${d.status}` as never)}</Badge></li>))}
-              {docs.data?.items.length === 0 && <li className="py-2 text-slate-500">{t('common.none')}</li>}
+              {enabled && !docs.loading && docs.data?.items.length === 0 && <li className="py-2 text-slate-500">{t('common.none')}</li>}
             </ul>
           </Card>
         </div>
