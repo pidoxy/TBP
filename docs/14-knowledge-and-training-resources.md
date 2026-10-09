@@ -81,3 +81,11 @@ Rules: sources are chunked by guideline entry (case/section/code preserved) so c
 
 ## 7. Done in this change
 `data/knowledge/sources.json` (13 entries) · `scripts/knowledge/verify_sources.py` (+10 tests) · CI step · production gate (currently **blocked by design**: 0/6 production sources verified).
+
+## 8. Knowledge strengthening pass (2026-10-09)
+
+- **JCHEW** is now in the retrieval index (chw scope, family weight 0.9). CHEW/CHO/JCHEW **full text** (449/549/437 chunks) is extracted from the official PDFs by `scripts/knowledge/extract_nso_pdfs.sh` into `data/knowledge/raw/` (git-ignored; register status `local-only`, checksum verified when present). Without the extracts the build falls back to the digitised summaries.
+- **OHCM** extract stays out of the lexical build (NOT_PERMITTED, HZ-23).
+- Measured quality (`python eval/retrieval/run.py`): full text hit@3 0.95, summary-only 0.68; every one of 14 off-topic queries is rejected at the default `RETRIEVAL_MIN_RELEVANCE=0.6`, so the engine answers "No matching standing order" instead of guessing. Known gap: adult sexual assault (the NSO files it under childhood only).
+- Safety: the **dose guard** (`v1/dose_guard.py`) replaces any generated dose/frequency not present verbatim in retrieved text.
+- **Still missing** (needs owner approval before any download; see §5): WHO IMCI/pocket book, Nigeria NEML, full NCDC IDSR technical guidelines, national malaria/TB/HIV guidelines. Each will get a register entry with licence before it enters the index.

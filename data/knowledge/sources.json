@@ -57,16 +57,19 @@
       "edition": "2024",
       "language": "en",
       "status": "in-repo",
-      "use": "none",
-      "role": [],
+      "use": "production",
+      "role": [
+        "retrieval:chw",
+        "eval:retrieval"
+      ],
       "paths": [
         "parsed/JCHEW_Standing_Orders.md",
         "parsed/JCHEW_Structured_original.json"
       ],
       "licence": "Government/professional-body publication; reuse terms not recorded",
       "permission": "UNVERIFIED",
-      "action": "Decide scope (OQ-08); if included, same confirmation as other NSOs and add to the retrieval build.",
-      "notes": "Parsed but not in the retrieval index. The original PDFs were committed to public git history (Engine 7e1053b).",
+      "action": "Same confirmation as the other NSOs (CHPRBN/NPHCDA).",
+      "notes": "Now in the retrieval index via the full-text extract (KB-NSO-JCHEW-FULL, lowest family weight 0.9). Original PDFs were committed to public git history (Engine 7e1053b).",
       "sha256": "82186ffab7d8af5d2215509af2c7118aa01bcb50c6995e839afa45309901671a"
     },
     {
@@ -263,6 +266,74 @@
       "permission": "UNVERIFIED",
       "action": "Import into eval/ as fixtures (no PHI). Extend with clinician-authored cases (FR-MIX-08).",
       "notes": "Source: owner's ChatGPT project, chat 'Digitising Medical Documents'."
+    },
+    {
+      "id": "KB-NSO-CHEW-FULL",
+      "title": "CHEW National Standing Orders — full text extract",
+      "kind": "guideline",
+      "publisher": "CHPRBN with NPHCDA",
+      "edition": "2024",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:chw",
+        "retrieval:clinical",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "data/knowledge/raw/chew.txt"
+      ],
+      "licence": "Government/professional-body publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
+      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
+      "sha256": "d798ddd1cbb448eb222e81764940b426c4e100355bf7c7cb6df6bb89a8786b77"
+    },
+    {
+      "id": "KB-NSO-CHO-FULL",
+      "title": "CHO National Standing Orders — full text extract",
+      "kind": "guideline",
+      "publisher": "CHPRBN with NPHCDA",
+      "edition": "2024",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:chw",
+        "retrieval:clinical",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "data/knowledge/raw/cho.txt"
+      ],
+      "licence": "Government/professional-body publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
+      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
+      "sha256": "22c304d130f14fee818a4d130b597af391bcc629d29eff71c35fc3736dbdb0ef"
+    },
+    {
+      "id": "KB-NSO-JCHEW-FULL",
+      "title": "JCHEW National Standing Orders — full text extract",
+      "kind": "guideline",
+      "publisher": "CHPRBN with NPHCDA",
+      "edition": "2024",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:chw",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "data/knowledge/raw/jchew.txt"
+      ],
+      "licence": "Government/professional-body publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
+      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
+      "sha256": "b94674c97efb4455a3c55cbf10023946b833ab3a77af9cdff948f7871c9ac679"
     }
   ]
 }

@@ -25,6 +25,10 @@ pids=()
 cleanup() { echo; echo "▶ stopping"; kill "${pids[@]}" 2>/dev/null || true; wait 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 
+KB_DIR="$ROOT/services/engine/.kb"
+echo "▶ knowledge index (deterministic build; uses data/knowledge/raw extracts when present)"
+(cd "$ROOT/services/engine" && "$PY" -m aidcare_pipeline.kb.build --repo-root "$ROOT" --out "$KB_DIR") || echo "  (KB build failed — engine falls back to canned/legacy retrieval)"
+export KB_LEXICAL_DIR="$KB_DIR"
 echo "▶ engine  http://localhost:${ENGINE_PORT}  (PROVIDER_MODE=${PROVIDER_MODE:-fake}; private — only the API calls it)"
 (cd "$ROOT/services/engine" && ENV=development PROVIDER_MODE="${PROVIDER_MODE:-fake}" "$PY" -m uvicorn aidcare_pipeline.v1.app:create_app --factory --host 127.0.0.1 --port "$ENGINE_PORT" --log-level warning) & pids+=($!)
 

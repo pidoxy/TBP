@@ -7,6 +7,7 @@ import time
 
 from ..safety import RedFlagMatcher, floor_for_flags
 from . import prompts
+from .dose_guard import guard_text
 from .llm import LLM
 from .rag import Retriever
 
@@ -43,9 +44,10 @@ class ClinicalEngine:
         info["symptom_details"] = {str(k): str(v) for k, v in (info.get("symptom_details") or {}).items()}
 
         queries = list(info["presenting_symptoms"]) + [w for w in (manual or "").lower().split() if len(w) > 2]
-        entries = self.retriever.retrieve(queries, top_k=5)
-        mx = self.settings.retrieval_max_distance
-        entries = [e for e in entries if e.distance is None or e.distance <= mx]
+        ctx0 = req.get("patient_context") or {}
+        entries = self.retriever.retrieve(queries, top_k=5, age_years=ctx0.get("age_years"), sex=ctx0.get("gender"))
+        mx, mr = self.settings.retrieval_max_distance, self.settings.retrieval_min_relevance
+        entries = [e for e in entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]
         by_id = {e.id: e for e in entries}
 
         docs = req.get("document_snippets", [])
@@ -64,6 +66,13 @@ class ClinicalEngine:
             return out
 
         conds = cite(sup.get("potential_conditions")); invs = cite(sup.get("suggested_investigations")); meds = cite(sup.get("medication_considerations_info"))
+        # Dose guard (HZ-24): generated text may not carry doses that are absent from the retrieved sources.
+        src_text = "\n".join(e.text for e in entries); ptr = "See the cited source for dosing."; replaced = 0
+        for lst, keys in ((conds, ("reasoning",)), (invs, ("rationale",)), (meds, ("details", "drug_class_or_info"))):
+            for it in lst:
+                for k in keys:
+                    if k in it:
+                        it[k], n = guard_text(it[k], src_text, ptr); replaced += n
         hits = self.matcher.check(full, manual or "")
         alerts = [f"Red flag: {h.id.replace('RF-', '').replace('-', ' ').lower()} ('{h.matched}')" for h in hits if not h.negated]
         alerts += [str(a) for a in (sup.get("alerts_and_flags") or [])]
@@ -80,7 +89,7 @@ class ClinicalEngine:
                 "alerts_and_flags": alerts, "differential_summary_for_doctor": summary,
             },
             "historical_context_summary": [f"Used text from '{d['filename']}'" for d in docs], "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
-            "meta": {"models": {"extract": self.llm.model, "support": self.llm.model}, "promptVersion": self.settings.prompt_version, "kbVersion": self.kb_version,
+            "meta": {"models": {"extract": self.llm.model, "support": self.llm.model}, "promptVersion": self.settings.prompt_version, "kbVersion": self.kb_version, "doseGuardReplaced": replaced,
                      "latencyMs": {"total": int((time.perf_counter() - t0) * 1000)}},
         }
         if rule_alerts: out["rule_alerts"] = rule_alerts

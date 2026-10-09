@@ -17,23 +17,26 @@ class Entry:
     case: str | None
     text: str                  # compact text for the prompt
     distance: float | None = None
+    relevance: float | None = None   # lexical retriever: 0..1; None for dense (distance is used instead)
     raw: dict = field(default_factory=dict)
 
     @property
     def ref(self) -> str:      # human-readable citation, generated from metadata (never by the LLM)
+        c = getattr(self, "_citation", None)
+        if c: return c
         base = f"{self.source_name}"
         if self.code: base += f" - Code: {self.code}"
         if self.case: base += f", Case: {self.case}"
         return base
 
     def summary(self) -> dict:
-        return {"source": self.source_name, "code": self.code, "case": self.case, "score": self.distance}
+        return {"source": self.source_name, "code": self.code, "case": self.case, "score": self.relevance if self.relevance is not None else self.distance}
 
 
 class Retriever(Protocol):
     kind: str
     version: str
-    def retrieve(self, queries: list[str], top_k: int) -> list[Entry]: ...
+    def retrieve(self, queries: list[str], top_k: int, age_years: float | None = None, sex: str | None = None) -> list[Entry]: ...
     def check(self) -> tuple[bool, str]: ...
 
 
@@ -69,7 +72,7 @@ class FaissRetriever:
             self._inner = GuidelineRetriever(str(self._ip), str(self._mp))
         return self._inner
 
-    def retrieve(self, queries: list[str], top_k: int) -> list[Entry]:
+    def retrieve(self, queries: list[str], top_k: int, age_years: float | None = None, sex: str | None = None) -> list[Entry]:
         if not queries:
             return []
         raw = self._load().retrieve_relevant_guidelines(queries, top_k=top_k)
@@ -101,7 +104,7 @@ class FakeRetriever:
     def __init__(self, kind: str, version: str = "kb-fake-1"):
         self.kind, self.version = kind, version
 
-    def retrieve(self, queries: list[str], top_k: int) -> list[Entry]:
+    def retrieve(self, queries: list[str], top_k: int, age_years: float | None = None, sex: str | None = None) -> list[Entry]:
         q = " ".join(queries).lower()
         hits = [dict(e, **{"retrieval_score (distance)": 0.5}) for e in _CANNED if any(k in q for k in e["keys"])]
         hits = [h for h in hits if (h.get("source_type") == "Textbook") == (self.kind == "clinical") or self.kind == "clinical"]
@@ -109,6 +112,34 @@ class FakeRetriever:
 
     def check(self) -> tuple[bool, str]:
         return True, "fake"
+
+
+class LexicalEngineRetriever:
+    """Adapter: kb.LexicalRetriever → Entry list. `kind` selects the corpus (CHW triage = standing orders only; clinical = + IDSR)."""
+
+    def __init__(self, kind: str, directory: Path):
+        from ..kb.chunks import read_chunks
+        from ..kb.retriever import LexicalRetriever
+        self.kind, self._dir = kind, Path(directory)
+        manifest = json.loads((self._dir / "kb_manifest.json").read_text(encoding="utf-8"))
+        self.version = manifest["kbVersion"]
+        chunks = read_chunks(self._dir / "kb_chunks.jsonl")
+        if kind == "chw":
+            chunks = [c for c in chunks if c.family in ("chew", "cho", "jchew")]
+        self._r = LexicalRetriever(chunks, self.version); self._n = len(chunks)
+
+    def retrieve(self, queries: list[str], top_k: int, age_years: float | None = None, sex: str | None = None) -> list[Entry]:
+        return [_lex_entry(i, h.chunk, h) for i, h in enumerate(self._r.retrieve(queries, top_k, age_years, sex))]
+
+    def check(self) -> tuple[bool, str]:
+        return (self._n > 0, f"{self._n} chunks, kbVersion {self.version}")
+
+
+def _lex_entry(i: int, c, h) -> Entry:
+    e = Entry(id=f"G{i + 1}", source_type=c.source_type, source_name=c.source_name, code=c.code, case=c.fields.get("case") or c.title, text=c.text, relevance=round(h.relevance, 3),
+              raw={"chunk_id": c.id, "page": c.page, "kind": c.kind})
+    e._citation = c.citation  # type: ignore[attr-defined]
+    return e
 
 
 def kb_version(kb_dir: Path) -> str:
@@ -122,6 +153,9 @@ def kb_version(kb_dir: Path) -> str:
 
 
 def build_retrievers(settings) -> dict[str, Retriever]:
+    lex = settings.kb_lexical_dir
+    if lex and (Path(lex) / "kb_chunks.jsonl").exists():
+        return {"chw": LexicalEngineRetriever("chw", lex), "clinical": LexicalEngineRetriever("clinical", lex)}
     if settings.provider_mode == "fake":
         return {"chw": FakeRetriever("chw"), "clinical": FakeRetriever("clinical")}
     v = kb_version(settings.kb_dir)

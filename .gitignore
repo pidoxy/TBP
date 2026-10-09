@@ -59,3 +59,9 @@ services/api/.storage/
 # runtime uploads / audio must never be committed
 patient_documents_storage/
 temp_audio/
+
+# raw knowledge extracts: permission unverified (docs/14 A1) — never commit
+data/knowledge/raw/
+
+# built knowledge index (reproducible via aidcare_pipeline.kb.build)
+services/engine/.kb/

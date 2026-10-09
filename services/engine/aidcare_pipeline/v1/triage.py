@@ -9,6 +9,7 @@ from ..safety import RedFlagMatcher, apply_urgency_floor, floor_for_flags, traff
 from ..safety.floor import URGENCY_ORDER
 from . import prompts
 from .langdetect import detect
+from .dose_guard import guard, guard_text
 from .llm import LLM
 from .phrasebank import PhraseBank
 from .rag import Entry, Retriever
@@ -102,9 +103,11 @@ class TriageEngine:
         # Retrieval: symptoms are English-normalised; the live red-flag categories also steer retrieval.
         t = time.perf_counter()
         queries = symptoms + [h.id.replace("RF-", "").replace("-", " ").lower() for h in live]
-        raw_entries = self.s.retriever.retrieve(queries, top_k=3)
-        mx = self.s.settings.retrieval_max_distance
-        entries = [e for e in raw_entries if e.distance is None or e.distance <= mx]
+        ctx0 = req.get("patient_context") or {}
+        raw_entries = self.s.retriever.retrieve(queries, top_k=3, age_years=ctx0.get("age_years"), sex=ctx0.get("gender"))
+        mx, mr = self.s.settings.retrieval_max_distance, self.s.settings.retrieval_min_relevance
+        # Dense hits are filtered by distance; lexical hits by relevance (weak matches become "no matching standing order").
+        entries = [e for e in raw_entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]
         stages["retrieve"] = int((time.perf_counter() - t) * 1000)
 
         t = time.perf_counter()
@@ -127,10 +130,17 @@ class TriageEngine:
             llm_urg, _ = apply_urgency_floor(llm_urg, "REFER")
             used = []
         final, source = apply_urgency_floor(llm_urg, floor)
+        # Dose guard (HZ-24): any dose/frequency in the generated text must appear verbatim in the cited source text.
+        src_text = "\n".join(e.text for e in entries)
+        pointer = "See the cited standing order for the correct treatment and dose." + (f" ({used[0].ref})" if used else "")
+        actions, n1 = guard(actions, src_text, pointer)
+        notes, n2 = guard([str(n) for n in rec.get("important_notes_for_chw", [])], src_text, pointer)
+        summary, n3 = guard_text(summary, src_text, pointer)
+        dose_replaced = n1 + n2 + n3
 
         recommendation: dict = {
             "summary_of_findings": summary, "recommended_actions_for_chw": actions,
-            "key_guideline_references": [e.ref for e in used], "important_notes_for_chw": [str(n) for n in rec.get("important_notes_for_chw", [])],
+            "key_guideline_references": [e.ref for e in used], "important_notes_for_chw": notes,
             "urgency_level": final, "urgency_label": URGENCY_LABEL[final], "traffic_light": traffic_light_for(final), "urgency_source": source,
         }
         if traffic_light_for(final) == "RED":
@@ -149,7 +159,7 @@ class TriageEngine:
             "retrieved_guidelines_summary": [e.summary() for e in entries], "triage_recommendation": recommendation, "care_note_en": care_note,
             "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
             "meta": {"models": {"extract": self.s.llm.model, "recommend": self.s.llm.model}, "promptVersion": self.s.settings.prompt_version,
-                     "kbVersion": self.s.kb_version, "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
+                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
         }
         if detected: result["languages_detected"] = detected
         ctx = req.get("patient_context")

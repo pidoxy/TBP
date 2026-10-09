@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 REQUIRED = ["id", "title", "kind", "publisher", "status", "use", "role", "paths", "licence", "permission"]
-STATUS = {"in-repo", "planned", "excluded"}
+STATUS = {"in-repo", "local-only", "planned", "excluded"}   # local-only: derived extract kept out of git (data/knowledge/raw); checksum verified when present
 USE = {"production", "evaluation", "reference", "none"}
 PERMISSION = {"VERIFIED", "UNVERIFIED", "NOT_PERMITTED", "N/A"}
 
@@ -55,9 +55,14 @@ def verify(register: dict, root: Path, profile: str = "dev", update: bool = Fals
             if update: s["sha256"] = d
             elif s.get("sha256") and s["sha256"] != d: errors.append(f"{sid}: checksum changed (re-verify provenance, then run --update)")
             elif not s.get("sha256"): warnings.append(f"{sid}: no checksum recorded (run --update)")
+        elif s["status"] == "local-only":
+            d = digest_paths(root, s["paths"]) if s["paths"] else None
+            if d is None: warnings.append(f"{sid}: local-only extract not present on this machine (KB falls back to the summary index)")
+            elif update: s["sha256"] = d
+            elif s.get("sha256") and s["sha256"] != d: errors.append(f"{sid}: checksum changed (re-extract and run --update)")
         elif s["paths"]:
             warnings.append(f"{sid}: status {s['status']} but paths listed")
-        prod_in_repo = s["use"] == "production" and s["status"] == "in-repo"
+        prod_in_repo = s["use"] == "production" and s["status"] in ("in-repo", "local-only")
         if prod_in_repo and s["permission"] != "VERIFIED":
             msg = f"{sid}: in-repo and use=production but permission={s['permission']} — {s.get('action', 'record permission')}"
             (errors if profile == "production" else warnings).append(msg)
@@ -67,6 +72,7 @@ def verify(register: dict, root: Path, profile: str = "dev", update: bool = Fals
     summary = {
         "total": len(seen),
         "in_repo": sum(1 for s in register["sources"] if s.get("status") == "in-repo"),
+        "local_only": sum(1 for s in register["sources"] if s.get("status") == "local-only"),
         "planned": sum(1 for s in register["sources"] if s.get("status") == "planned"),
         "production_verified": sum(1 for s in register["sources"] if s.get("use") == "production" and s.get("permission") == "VERIFIED"),
         "production_total": sum(1 for s in register["sources"] if s.get("use") == "production"),

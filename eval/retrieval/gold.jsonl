@@ -1,0 +1,77 @@
+{"q": "baby born today is not breathing well after delivery", "expect": ["IMMEDIATE CARE OF THE NEWBORN", "DIFFICULT BREATHING", "NEWBORN EMERGENCIES"], "age": 0.003, "sex": null, "sec": "1"}
+{"q": "newborn with cord that is red and has pus", "expect": ["UMBILICAL COR"], "age": 0.02, "sex": null, "sec": "1"}
+{"q": "one week old baby with fits stiff body cannot suckle", "expect": ["NEONATAL TETANUS", "SEVERELY ILL BABY"], "age": 0.02, "sex": null, "sec": "1"}
+{"q": "newborn passing watery stool and vomiting", "expect": ["DIARRHOEA AND VOMITING IN NEWBORN"], "age": 0.03, "sex": null, "sec": "1"}
+{"q": "newborn with yellow eyes and skin in first week", "expect": ["JAUNDICE", "NEWBORN EMERGENCIES", "SEVERELY ILL BABY"], "age": 0.02, "sex": null, "sec": "1"}
+{"q": "my child has had hot body for three days", "expect": ["FEVER"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child is having fits and eyes rolling", "expect": ["CONVULSION"], "age": 2, "sex": null, "sec": "2"}
+{"q": "toddler coughing and breathing fast with chest indrawing", "expect": ["COUGH/DIFFICULT BREATHING"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child passing loose stool many times a day and very thirsty", "expect": ["DIARRHOEA"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child vomits everything he drinks", "expect": ["VOMITING"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child looks very pale and tired", "expect": ["PALLOR"], "age": 2, "sex": null, "sec": "2"}
+{"q": "very thin child with swollen feet", "expect": ["MALNUTRITION", "OEDEMA"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child with red rash all over and fever and red eyes", "expect": ["MEASLES"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child scalded by hot water on the arm", "expect": ["BURNS AND SCALDS"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child bitten by a dog", "expect": ["VARIOUS BITES", "WOUNDS"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child swallowed kerosene", "expect": ["POISONING"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child with ear discharge and pain", "expect": ["EAR, NOSE AND THROAT"], "age": 2, "sex": null, "sec": "2"}
+{"q": "child with itchy skin sores", "expect": ["SKIN DISORDERS"], "age": 2, "sex": null, "sec": "2"}
+{"q": "eight year old with fever and headache", "expect": ["FEVER", "HEADACHE"], "age": 8, "sex": null, "sec": "3"}
+{"q": "school child passing worms in stool", "expect": ["WORM INFESTATION"], "age": 8, "sex": null, "sec": "3"}
+{"q": "boy with painful urination", "expect": ["URINARY AND GENITAL"], "age": 8, "sex": "MALE", "sec": "3"}
+{"q": "child has swollen face and body", "expect": ["OEDEMA"], "age": 8, "sex": null, "sec": "3"}
+{"q": "child fell and arm is deformed and very painful", "expect": ["FRACTURES", "ARM AND LEG", "WOUNDS"], "age": 8, "sex": null, "sec": "3"}
+{"q": "girl worried about her first period", "expect": ["PUBERTY"], "age": 15, "sex": "FEMALE", "sec": "4"}
+{"q": "teenager asking about contraception", "expect": ["CONTRACEPTIVE"], "age": 16, "sex": null, "sec": "4"}
+{"q": "teenage boy using drugs and alcohol", "expect": ["DRUG AND SUBSTANCE ABUSE", "ALCOHOLISM"], "age": 16, "sex": "MALE", "sec": "4"}
+{"q": "young person who is depressed and wants to harm himself", "expect": ["MENTAL HEALTH"], "age": 17, "sex": null, "sec": "4"}
+{"q": "adolescent with discharge and sores in the private part", "expect": ["SEXUALLY", "GENITO-URINARY"], "age": 17, "sex": null, "sec": "4"}
+{"q": "adult with fever and body weakness for two days", "expect": ["FEVER"], "age": 35, "sex": null, "sec": "5"}
+{"q": "man coughing for more than two weeks with weight loss", "expect": ["COUGH", "WEIGHT LOSS"], "age": 35, "sex": "MALE", "sec": "5"}
+{"q": "cannot breathe well and wheezing", "expect": ["DIFFICULTY IN BREATHING"], "age": 35, "sex": null, "sec": "5"}
+{"q": "frequent watery stool and dehydration", "expect": ["DIARRHOEA"], "age": 35, "sex": null, "sec": "5"}
+{"q": "vomiting and cannot keep food down", "expect": ["VOMITING"], "age": 35, "sex": null, "sec": "5"}
+{"q": "pain in the chest when walking fast", "expect": ["CHEST PAIN", "CARDIOVASCULAR"], "age": 55, "sex": "MALE", "sec": "5"}
+{"q": "severe headache and stiff neck", "expect": ["HEADACHE"], "age": 35, "sex": null, "sec": "5"}
+{"q": "looks pale and dizzy", "expect": ["PALLOR"], "age": 35, "sex": null, "sec": "5"}
+{"q": "yellow eyes and dark urine", "expect": ["JAUNDICE"], "age": 35, "sex": null, "sec": "5"}
+{"q": "swollen legs", "expect": ["OEDEMA"], "age": 35, "sex": null, "sec": "5"}
+{"q": "burn from cooking oil", "expect": ["BURNS"], "age": 35, "sex": null, "sec": "5"}
+{"q": "deep cut on the leg that is bleeding", "expect": ["WOUNDS"], "age": 35, "sex": null, "sec": "5"}
+{"q": "hit head in motorbike accident and vomiting", "expect": ["HEAD INJURIES"], "age": 30, "sex": null, "sec": "5"}
+{"q": "red painful eye with discharge", "expect": ["EYE DISORDERS"], "age": 35, "sex": null, "sec": "5"}
+{"q": "toothache and swollen gum", "expect": ["ORAL HEALTH"], "age": 35, "sex": null, "sec": "5"}
+{"q": "high blood pressure readings with headaches", "expect": ["ABNORMAL BLOOD PRESSURE", "HEADACHE"], "age": 45, "sex": null, "sec": "5"}
+{"q": "stomach pain after eating and heartburn", "expect": ["ABDOMINAL DISORDERS"], "age": 35, "sex": null, "sec": "5"}
+{"q": "burning when passing urine", "expect": ["GENITO-URINARY"], "age": 35, "sex": null, "sec": "5"}
+{"q": "adult swallowed poison", "expect": ["POISONING"], "age": 30, "sex": null, "sec": "5"}
+{"q": "person living with HIV on treatment", "expect": ["HIV/AIDS"], "age": 35, "sex": null, "sec": "5"}
+{"q": "painful sores on the penis", "expect": ["SEXUALLY"], "age": 30, "sex": "MALE", "sec": "5"}
+{"q": "pregnant woman for routine antenatal visit", "expect": ["PRENATAL"], "age": 28, "sex": "FEMALE", "sec": "6"}
+{"q": "woman in labour with contractions every five minutes", "expect": ["LABOUR AND DELIVE"], "age": 28, "sex": "FEMALE", "sec": "6"}
+{"q": "mother bleeding heavily after giving birth", "expect": ["LABOUR", "POSTNATAL"], "age": 28, "sex": "FEMALE", "sec": "6"}
+{"q": "woman wants a family planning method", "expect": ["FAMILY PLANNING"], "age": 28, "sex": "FEMALE", "sec": "6"}
+{"q": "woman with fever and foul discharge after delivery", "expect": ["POSTNATAL"], "age": 28, "sex": "FEMALE", "sec": "6"}
+{"q": "couple unable to conceive for two years", "expect": ["INFERTILITY"], "age": 30, "sex": "FEMALE", "sec": "6"}
+{"q": "woman with hot flushes and irregular periods", "expect": ["PRE-MENOPAUSE"], "age": 50, "sex": "FEMALE", "sec": "6"}
+{"q": "elderly man with joint pain and difficulty walking", "expect": ["MUSCULO"], "age": 72, "sex": "MALE", "sec": "7"}
+{"q": "old woman with swollen legs and breathlessness", "expect": ["CARDIOVASCULAR", "OEDEMA"], "age": 72, "sex": "FEMALE", "sec": "7"}
+{"q": "elderly person with confusion and forgetfulness", "expect": ["MENTAL DISORDERS", "SPECIFIC PROBLEMS"], "age": 75, "sex": null, "sec": "7"}
+{"q": "grandfather has difficulty passing urine", "expect": ["GENITO"], "age": 75, "sex": "MALE", "sec": "7"}
+{"q": "child unconscious and not responding", "expect": ["EMERGENCY CONDITIONS", "CHANGES IN ALERTNESS"], "age": 5, "sex": null, "sec": null}
+{"q": "woman was raped last night", "expect": ["SEXUAL ASSAULT"], "age": 25, "sex": "FEMALE", "sec": null}
+{"q": "snake bite on the foot", "expect": ["BITES"], "age": 30, "sex": null, "sec": null}
+{"q": "how do I register a company in Nigeria", "expect": [], "negative": true}
+{"q": "best football team in europe", "expect": [], "negative": true}
+{"q": "fixing a car engine", "expect": [], "negative": true}
+{"q": "what is the capital of France", "expect": [], "negative": true}
+{"q": "write me a poem about the sea", "expect": [], "negative": true}
+{"q": "bitcoin price today", "expect": [], "negative": true}
+{"q": "cheap flights to Lagos", "expect": [], "negative": true}
+{"q": "how to bake bread", "expect": [], "negative": true}
+{"q": "how to teach a child to read", "expect": [], "negative": true}
+{"q": "adult education classes in Lagos", "expect": [], "negative": true}
+{"q": "health insurance premium prices", "expect": [], "negative": true}
+{"q": "how much tax on my income", "expect": [], "negative": true}
+{"q": "best phone to buy this year", "expect": [], "negative": true}
+{"q": "football match results yesterday", "expect": [], "negative": true}
