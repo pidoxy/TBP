@@ -1,0 +1,72 @@
+// Typed API client (docs/06). Cookie session + double-submit CSRF; one transparent refresh on 401.
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+
+export interface ApiErrorBody { code: string; message: string; details?: { path: string; issue: string }[]; requestId?: string; retryable?: boolean }
+
+export class ApiError extends Error {
+  constructor(public status: number, public body: ApiErrorBody) { super(body.message); this.name = 'ApiError'; }
+  get code() { return this.body.code; }
+  get retryable() { return !!this.body.retryable; }
+  get details() { return this.body.details ?? []; }
+  /** First validation message for a field path, if any. */
+  fieldError(path: string): string | undefined { return this.details.find((d) => d.path === path)?.issue; }
+}
+
+export function readCookie(name: string, source: string = typeof document !== 'undefined' ? document.cookie : ''): string | undefined {
+  for (const part of source.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim().endsWith(name)) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return undefined;
+}
+
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export interface RequestOpts { method?: Method; body?: unknown; form?: FormData; signal?: AbortSignal; noRefresh?: boolean }
+
+let refreshing: Promise<boolean> | null = null;
+async function refreshSession(fetchImpl: typeof fetch): Promise<boolean> {
+  refreshing ??= (async () => {
+    try {
+      const csrf = readCookie('aid_csrf');
+      const r = await fetchImpl(`${API_URL}/api/v1/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', ...(csrf ? { 'x-csrf-token': csrf } : {}) }, body: '{}' });
+      return r.ok;
+    } catch { return false; } finally { setTimeout(() => { refreshing = null; }, 0); }
+  })();
+  return refreshing;
+}
+
+export async function request<T>(path: string, opts: RequestOpts = {}, fetchImpl: typeof fetch = fetch): Promise<T> {
+  const method = opts.method ?? (opts.body !== undefined || opts.form ? 'POST' : 'GET');
+  const headers: Record<string, string> = {};
+  if (method !== 'GET') { const c = readCookie('aid_csrf'); if (c) headers['x-csrf-token'] = c; }
+  let body: BodyInit | undefined;
+  if (opts.form) body = opts.form;
+  else if (opts.body !== undefined) { headers['content-type'] = 'application/json'; body = JSON.stringify(opts.body); }
+  let res: Response;
+  try {
+    res = await fetchImpl(`${API_URL}/api/v1${path}`, { method, headers, body, credentials: 'include', signal: opts.signal });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    throw new ApiError(0, { code: 'NETWORK', message: 'Cannot reach the server. Check your connection and try again.', retryable: true });
+  }
+  if (res.status === 401 && !opts.noRefresh && !path.startsWith('/auth/')) {
+    if (await refreshSession(fetchImpl)) return request<T>(path, { ...opts, noRefresh: true }, fetchImpl);
+  }
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  const json = text ? safeJson(text) : undefined;
+  if (!res.ok) {
+    const b = (json as { error?: ApiErrorBody } | undefined)?.error;
+    throw new ApiError(res.status, b ?? { code: 'HTTP_' + res.status, message: `Request failed (${res.status})`, retryable: res.status >= 500 });
+  }
+  return json as T;
+}
+function safeJson(t: string): unknown { try { return JSON.parse(t); } catch { return undefined; } }
+
+export const api = {
+  get: <T>(p: string, signal?: AbortSignal) => request<T>(p, { signal }),
+  post: <T>(p: string, body: unknown = {}) => request<T>(p, { method: 'POST', body }),
+  patch: <T>(p: string, body: unknown) => request<T>(p, { method: 'PATCH', body }),
+  del: <T = void>(p: string) => request<T>(p, { method: 'DELETE' }),
+  upload: <T>(p: string, form: FormData) => request<T>(p, { method: 'POST', form }),
+};

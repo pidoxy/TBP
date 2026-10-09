@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.1.7",
@@ -19,9 +21,14 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.5.0",
-    "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
     "tailwindcss": "^4.1.7",
-    "@aidcare/types": "*"
+    "@aidcare/contracts": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "@types/react": "^19",
+    "@types/node": "^22",
+    "vitest": "^3.0.0"
   }
 }

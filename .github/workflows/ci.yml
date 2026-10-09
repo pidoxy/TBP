@@ -64,7 +64,7 @@ jobs:
         run: npm run build
 
   web:
-    name: web build (legacy UI until WP-20..23)
+    name: web (typecheck, tests, build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -73,7 +73,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - working-directory: apps/web
-        run: npx next build
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+          npx next build
         env: { NEXT_PUBLIC_API_URL: "http://localhost:4000", NEXT_PUBLIC_WEBSOCKET_URL: "http://localhost:4000" }
 
   secrets:
