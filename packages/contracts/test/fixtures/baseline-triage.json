@@ -1,0 +1,15 @@
+{
+  "session_uuid": "5b6f2f0e-0000-4000-8000-000000000001",
+  "mode": "chw_triage_text",
+  "input_transcript": "child has fever and cough for 3 days",
+  "extracted_symptoms": ["fever", "cough"],
+  "retrieved_guidelines_summary": [{"source": "CHEW Guidelines", "code": "2.3", "case": "Child with fever", "score": 0.52}],
+  "triage_recommendation": {
+    "summary_of_findings": "Fever with cough in a child; assess for danger signs.",
+    "recommended_actions_for_chw": ["1. Measure temperature.", "2. Check for fast breathing."],
+    "urgency_level": "Refer to Clinic for Assessment",
+    "key_guideline_references": ["CHEW Guidelines - Code: 2.3, Case: Child with fever"],
+    "important_notes_for_chw": ["Give fluids."]
+  },
+  "patient_context_used": {"has_medical_history": false, "has_allergies": true, "has_current_medications": false, "historical_documents_count": 1}
+}

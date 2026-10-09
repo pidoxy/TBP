@@ -5,6 +5,18 @@
 
 ---
 
+
+## 0. Progress log
+
+| Date | WP | Status |
+|---|---|---|
+| 2026-10-09 | WP-01 | **Done:** `aabee2f` preserved (branch `archive/engine-deployed-2025-10-12`, tag `baseline/2025-10-engine-deployed`); `feat/codeswitch-challenge` + 4 baseline tags pushed. Open: PR #2 head `461bb07` |
+| 2026-10-09 | WP-03 | **Mostly done:** `.gitignore` hardened; working-tree scan clean. Owner to rotate the flagged Google key and delete `services/engine/.env.bak` |
+| 2026-10-09 | WP-04 | **Done (skeleton):** branch `core/2.0`, `.github/workflows/ci.yml` |
+| 2026-10-09 | WP-11 | **Started:** `packages/contracts` (Zod enums, urgency utilities, triage/clinical/ASR/error schemas, 5 generated JSON Schemas with drift check, golden baseline fixtures, 10 tests). Pending: pydantic generation, chat/REST request schemas |
+| 2026-10-09 | WP-26 | **Core pulled forward:** `services/engine/aidcare_pipeline/safety/` (normaliser, multilingual red-flag matcher with fuzzy + negation, urgency floor) and draft lexicon `packages/i18n/redflags/lexicon.json`; 15 stdlib tests incl. 5,000-pair no-lowering property test and contract parity. Pending: API second check, phrase bank, clinician/native review |
+| — | WP-10, 12–19 | Not started |
+
 ## 1. Milestones
 
 | ID | Milestone | Exit evidence | Phases |

@@ -1,0 +1,20 @@
+{
+  "session_uuid": "5b6f2f0e-0000-4000-8000-000000000002",
+  "mode": "clinical_support",
+  "transcript": "fatigue and pallor for two weeks",
+  "extracted_clinical_info": {
+    "presenting_symptoms": ["fatigue", "pallor"], "symptom_details": {"fatigue": "worse in evenings"},
+    "relevant_medical_history": [], "relevant_family_history": [], "social_history_highlights": [],
+    "current_medications_mentioned": [], "key_examination_findings_verbalized": [], "allergies_mentioned": ["penicillin (rash)"]
+  },
+  "manual_context_provided": "ask about diet",
+  "retrieved_documents_summary": [{"source_type": "Textbook", "source_name": "OHCM", "hint": "Anemia", "score": 0.4}],
+  "clinical_support_details": {
+    "potential_conditions": [{"name": "Iron deficiency anaemia", "reasoning": "Fatigue and pallor.", "source_ref": ["Textbook: OHCM - Anemia"]}],
+    "suggested_investigations": [{"test": "Full blood count", "rationale": "Confirm anaemia.", "source_ref": ["Textbook: OHCM - Anemia"]}],
+    "medication_considerations_info": [{"drug_class_or_info": "Iron supplementation", "details": "Informational only.", "source_ref": ["Textbook: OHCM - Anemia"]}],
+    "alerts_and_flags": ["Penicillin allergy"],
+    "differential_summary_for_doctor": "Likely iron deficiency; confirm with FBC."
+  },
+  "historical_context_summary": ["Used text from 'lab.pdf' (Status: completed)"]
+}

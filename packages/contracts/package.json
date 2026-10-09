@@ -1,0 +1,23 @@
+{
+  "name": "@aidcare/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single source of truth for API/engine payloads (docs/06). Zod -> JSON Schema -> generated TS types and Python models.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "schemas": "tsx scripts/generate-json-schema.ts",
+    "schemas:check": "tsx scripts/generate-json-schema.ts --check"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "version": "0.1.0-draft",
+  "status": "DRAFT",
+  "notice": "Seed lexicon for engineering only. NOT clinically approved. Every pattern requires clinical-governor review (OQ-03) and native-speaker review for ha/yo/ig/pcm (OQ-09) before any pilot. ha/yo/ig entries below are taken from the pre-existing URGENT_KEYWORDS list in multilingual.py plus a few common terms and are explicitly unreviewed.",
+  "negators": {
+    "en": [
+      "no",
+      "not",
+      "without",
+      "never",
+      "denies",
+      "deny",
+      "nor",
+      "dont",
+      "doesnt",
+      "didnt",
+      "isnt",
+      "hasnt",
+      "wasnt",
+      "arent",
+      "havent",
+      "hadnt"
+    ],
+    "pcm": [
+      "no",
+      "never"
+    ],
+    "ha": [
+      "babu",
+      "ba"
+    ],
+    "yo": [
+      "ko",
+      "kosi",
+      "ko si"
+    ],
+    "ig": [
+      "enweghi",
+      "adighi",
+      "anaghi",
+      "mba"
+    ]
+  },
+  "entries": [
+    {
+      "id": "RF-BREATHING",
+      "category": "breathing_difficulty",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "cant breathe",
+          "cannot breathe",
+          "can t breathe",
+          "difficulty breathing",
+          "shortness of breath",
+          "struggling to breathe",
+          "gasping"
+        ],
+        "pcm": [
+          "i no fit breathe",
+          "no fit breathe",
+          "breath no dey come",
+          "breath dey hard me"
+        ],
+        "ha": [
+          "ba zan iya numfashi ba",
+          "matsalar numfashi",
+          "wahalar numfashi"
+        ],
+        "yo": [
+          "mi ko le jade",
+          "ko le mi"
+        ],
+        "ig": [
+          "m enweghi ike iku ume"
+        ]
+      }
+    },
+    {
+      "id": "RF-CHEST-PAIN",
+      "category": "chest_pain",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "chest pain",
+          "pain in my chest",
+          "pain in the chest",
+          "heart attack"
+        ],
+        "pcm": [
+          "chest dey pain",
+          "chest dey pain me",
+          "heart dey do me",
+          "chest dey hurt"
+        ],
+        "ha": [
+          "ciwon zuciya",
+          "zuciya tana ciwo",
+          "ciwon kirji"
+        ],
+        "yo": [
+          "aya n fo",
+          "aya n dun",
+          "ijapoo okan"
+        ],
+        "ig": [
+          "obi na awa m",
+          "obi na-awa m"
+        ]
+      },
+      "proximity": [
+        {
+          "groups": [
+            [
+              "chest",
+              "heart",
+              "zuciya",
+              "kirji",
+              "aya",
+              "obi"
+            ],
+            [
+              "pain",
+              "hurt",
+              "hurts",
+              "ciwo",
+              "dun",
+              "mgbu",
+              "pressure",
+              "tight",
+              "tightness"
+            ]
+          ],
+          "window": 4
+        }
+      ]
+    },
+    {
+      "id": "RF-SEIZURE",
+      "category": "seizure",
+      "severity": "EMERGENCY",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "seizure",
+          "convulsion",
+          "convulsing",
+          "having a fit",
+          "fits"
+        ],
+        "pcm": [
+          "e dey shake",
+          "fit dey catch am",
+          "e fall down and shake"
+        ],
+        "ha": [
+          "farfadiya"
+        ],
+        "yo": [],
+        "ig": []
+      }
+    },
+    {
+      "id": "RF-UNCONSCIOUS",
+      "category": "unconsciousness",
+      "severity": "EMERGENCY",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "unconscious",
+          "not responding",
+          "wont wake up",
+          "will not wake up",
+          "passed out",
+          "collapsed",
+          "fainted"
+        ],
+        "pcm": [
+          "e no dey conscious",
+          "e no wake",
+          "e faint",
+          "e fall down"
+        ],
+        "ha": [],
+        "yo": [
+          "won ko mo ara won"
+        ],
+        "ig": [
+          "o dara n ala",
+          "o dara n ihu"
+        ]
+      }
+    },
+    {
+      "id": "RF-BLEEDING",
+      "category": "severe_bleeding",
+      "severity": "EMERGENCY",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "severe bleeding",
+          "heavy bleeding",
+          "bleeding heavily",
+          "bleeding a lot",
+          "bleeding wont stop",
+          "bleeding will not stop"
+        ],
+        "pcm": [
+          "i dey bleed sotey",
+          "blood plenty dey commot",
+          "blood no dey stop"
+        ],
+        "ha": [
+          "zubar jini mai yawa"
+        ],
+        "yo": [
+          "eje n jade pupo"
+        ],
+        "ig": [
+          "obara na ari obara"
+        ]
+      }
+    },
+    {
+      "id": "RF-STROKE",
+      "category": "stroke_signs",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "stroke",
+          "face drooping",
+          "face is drooping",
+          "cannot speak",
+          "slurred speech",
+          "weak on one side",
+          "one side is weak"
+        ],
+        "pcm": [
+          "mouth cut one side",
+          "one side no dey work"
+        ],
+        "ha": [],
+        "yo": [],
+        "ig": []
+      }
+    },
+    {
+      "id": "RF-POISONING",
+      "category": "poisoning_overdose",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "drank poison",
+          "swallowed poison",
+          "overdose",
+          "took too many tablets",
+          "swallowed battery"
+        ],
+        "pcm": [
+          "e drink poison",
+          "e swallow poison"
+        ],
+        "ha": [],
+        "yo": [],
+        "ig": []
+      }
+    },
+    {
+      "id": "RF-SELF-HARM",
+      "category": "suicidal_statements",
+      "severity": "EMERGENCY",
+      "negatable": false,
+      "phrases": {
+        "en": [
+          "kill myself",
+          "end my life",
+          "want to die",
+          "suicide",
+          "suicidal"
+        ],
+        "pcm": [
+          "i wan die",
+          "i wan kill myself"
+        ],
+        "ha": [],
+        "yo": [],
+        "ig": []
+      }
+    },
+    {
+      "id": "RF-OBSTETRIC",
+      "category": "obstetric_danger",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "bleeding in pregnancy",
+          "pregnant and bleeding",
+          "pregnant and having fits",
+          "baby not moving",
+          "reduced baby movement",
+          "waters broke early"
+        ],
+        "pcm": [
+          "belle woman dey bleed",
+          "pregnant woman dey bleed"
+        ],
+        "ha": [],
+        "yo": [],
+        "ig": []
+      }
+    }
+  ]
+}

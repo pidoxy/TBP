@@ -1,0 +1,31 @@
+import { z } from "zod/v4";
+
+/** Language codes used in engine payloads and the web UI (lower-case). */
+export const LanguageCode = z.enum(["en", "ha", "yo", "ig", "pcm"]);
+export type LanguageCode = z.infer<typeof LanguageCode>;
+
+/** Consultation/session language setting; MIXED = code-switched, auto (docs/07). */
+export const LanguageSetting = z.enum(["en", "ha", "yo", "ig", "pcm", "mixed"]);
+export type LanguageSetting = z.infer<typeof LanguageSetting>;
+
+export const UrgencyLevel = z.enum(["ROUTINE", "MONITOR", "REFER", "URGENT", "EMERGENCY"]);
+export type UrgencyLevel = z.infer<typeof UrgencyLevel>;
+
+export const TrafficLight = z.enum(["GREEN", "AMBER", "RED"]);
+export type TrafficLight = z.infer<typeof TrafficLight>;
+
+/** Who determined the final urgency (docs/04 §6). */
+export const UrgencySource = z.enum(["LLM", "RULE", "BOTH"]);
+export type UrgencySource = z.infer<typeof UrgencySource>;
+
+export const ReviewState = z.enum(["DRAFT", "REVIEWED"]);
+export type ReviewState = z.infer<typeof ReviewState>;
+
+export const ConsultationMode = z.enum(["TRIAGE", "CLINICAL"]);
+export type ConsultationMode = z.infer<typeof ConsultationMode>;
+
+export const RedFlagSeverity = z.enum(["WATCH", "URGENT", "EMERGENCY"]);
+export type RedFlagSeverity = z.infer<typeof RedFlagSeverity>;
+
+export const InputType = z.enum(["TEXT", "VOICE"]);
+export type InputType = z.infer<typeof InputType>;

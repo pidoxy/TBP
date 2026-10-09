@@ -26,6 +26,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Prisma client
         run: npx prisma generate --schema=packages/database/prisma/schema.prisma
+      - name: Contracts (typecheck, tests, schema drift)
+        working-directory: packages/contracts
+        run: |
+          ../../node_modules/.bin/tsc --noEmit
+          ../../node_modules/.bin/vitest run
+          ../../node_modules/.bin/tsx scripts/generate-json-schema.ts --check
       - name: Typecheck API
         working-directory: services/api
         run: ../../node_modules/.bin/tsc --noEmit
@@ -54,6 +60,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Byte-compile
         run: python -m compileall -q aidcare_pipeline main.py
+      - name: Safety layer tests (red flags, urgency floor) — stdlib only
+        run: python -m unittest discover -s tests -t . -v
       # Replaced by pytest + contract tests in WP-11/WP-13.
 
   secrets:

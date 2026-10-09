@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "ASKING"
+        },
+        "next_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "ha",
+            "yo",
+            "ig",
+            "pcm"
+          ]
+        },
+        "red_flags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "matched": {
+                "type": "string"
+              },
+              "lang": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "WATCH",
+                  "URGENT",
+                  "EMERGENCY"
+                ]
+              },
+              "negated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "matched",
+              "lang",
+              "severity"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "next_question",
+        "language",
+        "red_flags"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "COMPLETE"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "number",
+              "const": 1
+            },
+            "mode": {
+              "type": "string"
+            },
+            "input_transcript": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ha",
+                "yo",
+                "ig",
+                "pcm"
+              ]
+            },
+            "languages_detected": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "extracted_symptoms": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "red_flags": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "matched": {
+                    "type": "string"
+                  },
+                  "lang": {
+                    "type": "string"
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "WATCH",
+                      "URGENT",
+                      "EMERGENCY"
+                    ]
+                  },
+                  "negated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "matched",
+                  "lang",
+                  "severity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "retrieved_guidelines_summary": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "code": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "case": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "score": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "triage_recommendation": {
+              "type": "object",
+              "properties": {
+                "summary_of_findings": {
+                  "type": "string"
+                },
+                "recommended_actions_for_chw": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "key_guideline_references": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "important_notes_for_chw": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "urgency_level": {
+                  "type": "string",
+                  "enum": [
+                    "ROUTINE",
+                    "MONITOR",
+                    "REFER",
+                    "URGENT",
+                    "EMERGENCY"
+                  ]
+                },
+                "urgency_label": {
+                  "type": "string"
+                },
+                "traffic_light": {
+                  "type": "string",
+                  "enum": [
+                    "GREEN",
+                    "AMBER",
+                    "RED"
+                  ]
+                },
+                "urgency_source": {
+                  "type": "string",
+                  "enum": [
+                    "LLM",
+                    "RULE",
+                    "BOTH"
+                  ]
+                },
+                "emergency_instruction": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "summary_of_findings",
+                "recommended_actions_for_chw",
+                "key_guideline_references",
+                "urgency_level",
+                "urgency_label",
+                "traffic_light",
+                "urgency_source"
+              ],
+              "additionalProperties": false
+            },
+            "care_note_en": {
+              "type": "string"
+            },
+            "patient_context_used": {
+              "type": "object",
+              "properties": {
+                "has_medical_history": {
+                  "type": "boolean"
+                },
+                "has_allergies": {
+                  "type": "boolean"
+                },
+                "has_current_medications": {
+                  "type": "boolean"
+                },
+                "historical_documents_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "has_medical_history",
+                "has_allergies",
+                "has_current_medications",
+                "historical_documents_count"
+              ],
+              "additionalProperties": false
+            },
+            "documents_used": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "documentId": {
+                    "type": "string"
+                  },
+                  "filename": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "documentId",
+                  "filename"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "meta": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "mode",
+            "input_transcript",
+            "language",
+            "extracted_symptoms",
+            "red_flags",
+            "retrieved_guidelines_summary",
+            "triage_recommendation",
+            "care_note_en"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "status",
+        "result"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string"
+    },
+    "transcript": {
+      "type": "string"
+    },
+    "extracted_clinical_info": {
+      "type": "object",
+      "properties": {
+        "presenting_symptoms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "symptom_details": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "relevant_medical_history": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relevant_family_history": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "social_history_highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "current_medications_mentioned": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "key_examination_findings_verbalized": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allergies_mentioned": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "presenting_symptoms",
+        "symptom_details",
+        "relevant_medical_history",
+        "relevant_family_history",
+        "social_history_highlights",
+        "current_medications_mentioned",
+        "key_examination_findings_verbalized",
+        "allergies_mentioned"
+      ],
+      "additionalProperties": false
+    },
+    "manual_context_provided": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retrieved_documents_summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "clinical_support_details": {
+      "type": "object",
+      "properties": {
+        "potential_conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "reasoning": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "reasoning",
+              "source_ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "suggested_investigations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "test": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "test",
+              "rationale",
+              "source_ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "medication_considerations_info": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "drug_class_or_info": {
+                "type": "string"
+              },
+              "details": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "drug_class_or_info",
+              "details",
+              "source_ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "alerts_and_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "differential_summary_for_doctor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "potential_conditions",
+        "suggested_investigations",
+        "medication_considerations_info",
+        "alerts_and_flags",
+        "differential_summary_for_doctor"
+      ],
+      "additionalProperties": false
+    },
+    "historical_context_summary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "rule_alerts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "documents_used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "filename"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "meta": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "transcript",
+    "extracted_clinical_info",
+    "retrieved_documents_summary",
+    "clinical_support_details",
+    "schemaVersion"
+  ],
+  "additionalProperties": false
+}
