@@ -1,22 +1,24 @@
-import { app, logger, httpServer } from "@/server";
+import "dotenv/config";
+import { createServer } from "node:http";
+import { createApp } from "./app";
+import { buildDeps } from "./bootstrap";
+import { loadConfig } from "./config";
+import { attachRealtime } from "./realtime/ws";
 
-const PORT = Number(process.env.PORT || 4000);
-const HOST = process.env.HOST || "0.0.0.0";
+const cfg = loadConfig();
+const deps = buildDeps(cfg);
+const server = createServer(createApp(deps));
+const io = attachRealtime(server, deps);
 
-httpServer.listen(PORT, HOST, () => {
-  const { NODE_ENV } = process.env;
-  logger.info(`Server (${NODE_ENV}) running on http://${HOST}:${PORT}`);
-  logger.info(`WebSocket server available at ws://${HOST}:${PORT}/socket.io/`);
-});
+// Liveness comes up immediately; dependencies are checked by /ready (docs/11 §6).
+server.listen(cfg.PORT, () => deps.log.info({ port: cfg.PORT, env: cfg.NODE_ENV }, "api listening"));
 
-const onCloseSignal = () => {
-  logger.info("sigint received, shutting down");
-  httpServer.close(() => {
-    logger.info("server closed");
-    process.exit();
-  });
-  setTimeout(() => process.exit(1), 10000).unref(); // Force shutdown after 10s
+const shutdown = async (sig: string) => {
+  deps.log.info({ sig }, "shutting down");
+  io.close(); server.close();
+  await deps.jobs.drain().catch(() => undefined);
+  await deps.unscopedDb.$disconnect();
+  process.exit(0);
 };
-
-process.on("SIGINT", onCloseSignal);
-process.on("SIGTERM", onCloseSignal);
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));

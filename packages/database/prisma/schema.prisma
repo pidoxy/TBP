@@ -1,11 +1,8 @@
-// AidCare — Unified PostgreSQL Schema
-// Used by: services/api (TypeScript/Prisma) and services/engine (Python/SQLAlchemy)
-// Both services connect to the same DATABASE_URL
+// AidCare Core — single schema owner (ADR-04). Source: docs/05-data-model-and-migration.md.
+// The Engine owns no tables. Forward-only migrations after 0001_core_baseline.
 
 generator client {
   provider = "prisma-client-js"
-  // No custom output — each consuming service generates into its own node_modules/.prisma/client
-  // Run: prisma generate --schema=../../packages/database/prisma/schema.prisma
 }
 
 datasource db {
@@ -13,190 +10,305 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ─────────────────────────────────────────────
-// AUTH & ORGANISATION
-// ─────────────────────────────────────────────
-
-model User {
-  id                   String        @id @default(uuid())
-  firstName            String
-  lastName             String
-  email                String        @unique
-  passwordHash         String
-  role                 UserRole      @default(CONSULTANT)
-  active               Boolean       @default(true)
-  organizationId       String?
-  organization         Organization? @relation("OrgUsers", fields: [organizationId], references: [id])
-  passwordChangedAt    DateTime?
-  passwordResetToken   String?
-  passwordResetExpires DateTime?
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-
-  consultations   Consultation[] @relation("ConsultantConsultations")
-  createdPatients Patient[]      @relation("PatientCreatedBy")
-  createdOrgs     Organization[] @relation("OrgCreatedBy")
-
-  @@index([organizationId])
-  @@index([email])
-  @@map("users")
-}
-
+// ───────── Tenancy & identity ─────────
 model Organization {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid()) @db.Uuid
   name        String
   description String?
-  createdById String?
-  createdBy   User?    @relation("OrgCreatedBy", fields: [createdById], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  users    User[]    @relation("OrgUsers")
-  patients Patient[] @relation("OrgPatients")
-  roles    Role[]
+  plan        OrgPlan   @default(CORE)
+  status      OrgStatus @default(ACTIVE)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  users       User[]
+  patients    Patient[]
+  invites     Invite[]
+  auditLogs   AuditLog[]
 
   @@map("organizations")
 }
 
-model Role {
-  id             String       @id @default(uuid())
-  name           String
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  permissions    String[]     @default([])
-  description    String?
-  isDefault      Boolean      @default(false)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+model User {
+  id                String        @id @default(uuid()) @db.Uuid
+  organizationId    String        @db.Uuid
+  organization      Organization  @relation(fields: [organizationId], references: [id])
+  email             String        @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  role              UserRole
+  status            UserStatus    @default(PENDING)
+  emailVerifiedAt   DateTime?
+  preferredLanguage LanguageCode?
+  failedLogins      Int           @default(0)
+  lockedUntil       DateTime?
+  passwordChangedAt DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  sessions          Session[]
+  consultations     Consultation[] @relation("ConsultantConsultations")
+  emailTokens       EmailToken[]
 
-  @@unique([name, organizationId])
-  @@index([organizationId])
-  @@map("roles")
+  @@index([organizationId, role])
+  @@map("users")
 }
 
-// ─────────────────────────────────────────────
-// PATIENT
-// ─────────────────────────────────────────────
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  userAgent String?
+  ipHash    String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  replacedBy String?  @db.Uuid
 
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+/// One-time tokens for email verification and password reset (hashed at rest).
+model EmailToken {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   EmailTokenPurpose
+  tokenHash String         @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([userId, purpose])
+  @@map("email_tokens")
+}
+
+model Invite {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  email          String
+  role           UserRole
+  tokenHash      String       @unique
+  invitedById    String       @db.Uuid
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, email])
+  @@map("invites")
+}
+
+// ───────── Patients ─────────
 model Patient {
-  id             String        @id @default(uuid())
-  firstName      String
-  lastName       String
-  phoneNumber    String?
-  dateOfBirth    DateTime?
-  gender         Gender        @default(PREFER_NOT_TO_SAY)
-  isActive       Boolean       @default(true)
-  organizationId String?
-  organization   Organization? @relation("OrgPatients", fields: [organizationId], references: [id])
-  createdById    String?
-  createdBy      User?         @relation("PatientCreatedBy", fields: [createdById], references: [id])
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @db.Uuid
+  organization          Organization @relation(fields: [organizationId], references: [id])
+  firstName             String
+  lastName              String
+  dateOfBirth           DateTime
+  gender                Gender
+  phoneNumber           String?
+  address               String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  medicalHistory        String?
+  allergies             String?
+  currentMedications    String?
+  preferredLanguage     LanguageCode?
+  consentDataUse        Boolean      @default(false)
+  consentAudioRetention Boolean      @default(false)
+  consentRecordedAt     DateTime?
+  isActive              Boolean      @default(true)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  documents             PatientDocument[]
+  consultations         Consultation[]
 
-  consultations Consultation[]
-  documents     PatientDocument[]
-
-  @@index([organizationId])
-  @@index([firstName, lastName])
-  @@index([phoneNumber])
-  @@index([isActive])
+  @@index([organizationId, lastName, firstName])
+  @@index([organizationId, phoneNumber])
   @@map("patients")
 }
 
-// ─────────────────────────────────────────────
-// CONSULTATION  (merges Backend Consultation + Engine ConsultationSession)
-// ─────────────────────────────────────────────
-
-model Consultation {
-  id           String               @id @default(uuid())
-  title        String               @default("New Consultation")
-  consultantId String?
-  consultant   User?                @relation("ConsultantConsultations", fields: [consultantId], references: [id])
-  // Optional: public/anonymous triage sessions (PRD §9.3) have no linked patient
-  patientId    String?
-  patient      Patient?             @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  mode         ConsultationMode     @default(CHW_TRIAGE)
-  language     ConsultationLanguage @default(EN)
-  isActive     Boolean              @default(true)
-
-  // AI pipeline fields (from Engine ConsultationSession)
-  audioFilePath            String?
-  transcriptText           String?
-  manualContextInput       String?
-  extractedInfoJson        Json?
-  retrievedDocsSummaryJson Json?
-  finalRecommendationJson  Json?
-
-  startedAt DateTime  @default(now())
-  endedAt   DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-
-  messages  Chat[]
-  documents PatientDocument[]
-
-  @@index([consultantId, createdAt(sort: Desc)])
-  @@index([patientId, createdAt(sort: Desc)])
-  @@index([isActive])
-  @@map("consultations")
-}
-
-// ─────────────────────────────────────────────
-// CHAT  (real-time messages per consultation)
-// ─────────────────────────────────────────────
-
-model Chat {
-  id             String                @id @default(uuid())
-  consultationId String
-  consultation   Consultation          @relation(fields: [consultationId], references: [id], onDelete: Cascade)
-  sender         ChatSender
-  language       ConsultationLanguage?
-  userMessage    String?
-  // AI response data — flexible JSON to support both triage and clinical modes
-  triageData     Json?
-  clinicalData   Json?
-  createdAt      DateTime              @default(now())
-  updatedAt      DateTime              @updatedAt
-
-  @@index([consultationId, createdAt(sort: Desc)])
-  @@map("chats")
-}
-
-// ─────────────────────────────────────────────
-// PATIENT DOCUMENTS  (from Engine PatientDocument)
-// ─────────────────────────────────────────────
-
 model PatientDocument {
-  id               String        @id @default(uuid())
-  patientId        String
-  patient          Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  consultationId   String?
-  consultation     Consultation? @relation(fields: [consultationId], references: [id])
+  id               String         @id @default(uuid()) @db.Uuid
+  organizationId   String         @db.Uuid
+  patientId        String         @db.Uuid
+  patient          Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  consultationId   String?        @db.Uuid
   originalFilename String
-  storagePath      String
-  fileType         String?
+  mimeType         String
+  sizeBytes        Int
+  storageKey       String
+  status           DocumentStatus @default(QUEUED)
   extractedText    String?
-  processingStatus String        @default("queued")
-  uploadedAt       DateTime      @default(now())
-  processedAt      DateTime?
+  ocrProvider      String?
   errorMessage     String?
+  uploadedById     String         @db.Uuid
+  uploadedAt       DateTime       @default(now())
+  processedAt      DateTime?
 
-  @@index([patientId])
-  @@index([consultationId])
-  @@index([processingStatus])
+  @@index([patientId, uploadedAt(sort: Desc)])
+  @@index([organizationId, status])
   @@map("patient_documents")
 }
 
-// ─────────────────────────────────────────────
-// ENUMS
-// ─────────────────────────────────────────────
+// ───────── Consultations ─────────
+model Consultation {
+  id              String             @id @default(uuid()) @db.Uuid
+  organizationId  String             @db.Uuid
+  patientId       String             @db.Uuid
+  patient         Patient            @relation(fields: [patientId], references: [id])
+  consultantId    String?            @db.Uuid
+  consultant      User?              @relation("ConsultantConsultations", fields: [consultantId], references: [id])
+  title           String             @default("New consultation")
+  mode            ConsultationMode
+  languageSetting LanguageSetting    @default(EN)
+  status          ConsultationStatus @default(ACTIVE)
+  escalatedAt     DateTime?
+  startedAt       DateTime           @default(now())
+  endedAt         DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  messages        Chat[]
 
+  @@index([organizationId, status, updatedAt(sort: Desc)])
+  @@index([patientId, createdAt(sort: Desc)])
+  @@map("consultations")
+}
+
+model Chat {
+  id               String         @id @default(uuid()) @db.Uuid
+  organizationId   String         @db.Uuid
+  consultationId   String         @db.Uuid
+  consultation     Consultation   @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  clientMsgId      String?
+  sender           ChatSender
+  authorId         String?        @db.Uuid
+  inputType        InputType      @default(TEXT)
+  userMessage      String?
+  manualContext    String?
+  language         LanguageCode?
+  dominantLanguage LanguageCode?
+  triageData       Json?
+  clinicalData     Json?
+  urgencyLevel     UrgencyLevel?
+  trafficLight     TrafficLight?
+  urgencySource    UrgencySource?
+  reviewState      ReviewState    @default(DRAFT)
+  reviewedById     String?        @db.Uuid
+  reviewedAt       DateTime?
+  reviewNote       String?
+  translations     Json?
+  asrProvider      String?
+  asrModel         String?
+  asrLatencyMs     Int?
+  asrFallbackUsed  Boolean        @default(false)
+  llmModel         String?
+  promptVersion    String?
+  kbVersion        String?
+  engineLatencyMs  Int?
+  createdAt        DateTime       @default(now())
+  flags            ReviewFlag[]
+
+  @@unique([consultationId, clientMsgId, sender])
+  @@index([consultationId, createdAt])
+  @@index([organizationId, urgencyLevel])
+  @@map("chats")
+}
+
+model ReviewFlag {
+  id           String     @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  chatId       String     @db.Uuid
+  chat         Chat       @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  reason       FlagReason
+  note         String?
+  raisedById   String?    @db.Uuid
+  status       FlagStatus @default(OPEN)
+  resolution   String?
+  resolvedById String?    @db.Uuid
+  createdAt    DateTime   @default(now())
+  resolvedAt   DateTime?
+
+  @@index([status, createdAt])
+  @@map("review_flags")
+}
+
+// ───────── Public triage (no account, no org) ─────────
+model PublicTriageSession {
+  id              String          @id @default(uuid()) @db.Uuid
+  languageSetting LanguageSetting
+  transcript      String?
+  result          Json?
+  urgencyLevel    UrgencyLevel?
+  deviceHash      String?
+  createdAt       DateTime        @default(now())
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+  @@map("public_triage_sessions")
+}
+
+// ───────── Audit (append-only) ─────────
+model AuditLog {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String?       @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  actorId        String?       @db.Uuid
+  action         String
+  entityType     String?
+  entityId       String?
+  metadata       Json?
+  ipHash         String?
+  userAgent      String?
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+// ───────── Enums ─────────
 enum UserRole {
-  CONSULTANT
-  ORGANIZATION
-  COMMUNITY_HEALTH_WORKER
+  ORG_ADMIN
+  CLINICIAN
+  CHW
 
   @@map("user_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+  PENDING
+
+  @@map("user_status")
+}
+
+enum OrgPlan {
+  CORE
+  COPILOT
+
+  @@map("org_plan")
+}
+
+enum OrgStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("org_status")
+}
+
+enum EmailTokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+
+  @@map("email_token_purpose")
 }
 
 enum Gender {
@@ -209,10 +321,18 @@ enum Gender {
 }
 
 enum ConsultationMode {
-  CHW_TRIAGE
-  CLINICAL_SUPPORT
+  TRIAGE
+  CLINICAL
 
   @@map("consultation_mode")
+}
+
+enum ConsultationStatus {
+  ACTIVE
+  ESCALATED
+  COMPLETED
+
+  @@map("consultation_status")
 }
 
 enum ChatSender {
@@ -222,14 +342,92 @@ enum ChatSender {
   @@map("chat_sender")
 }
 
-// Languages supported by the multilingual triage flow (PRD §10.4):
-// English, Hausa, Yoruba, Igbo, Nigerian Pidgin.
-enum ConsultationLanguage {
+enum InputType {
+  TEXT
+  VOICE
+
+  @@map("input_type")
+}
+
+enum LanguageCode {
   EN
   HA
   YO
   IG
   PCM
 
-  @@map("consultation_language")
+  @@map("language_code")
+}
+
+enum LanguageSetting {
+  EN
+  HA
+  YO
+  IG
+  PCM
+  MIXED
+
+  @@map("language_setting")
+}
+
+enum UrgencyLevel {
+  ROUTINE
+  MONITOR
+  REFER
+  URGENT
+  EMERGENCY
+
+  @@map("urgency_level")
+}
+
+enum TrafficLight {
+  GREEN
+  AMBER
+  RED
+
+  @@map("traffic_light")
+}
+
+enum UrgencySource {
+  LLM
+  RULE
+  BOTH
+
+  @@map("urgency_source")
+}
+
+enum ReviewState {
+  DRAFT
+  REVIEWED
+
+  @@map("review_state")
+}
+
+enum DocumentStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  COMPLETED_EMPTY
+  FAILED
+
+  @@map("document_status")
+}
+
+enum FlagReason {
+  INCORRECT
+  UNSAFE
+  MISSED_RED_FLAG
+  BAD_TRANSLATION
+  BAD_TRANSCRIPT
+  OTHER
+
+  @@map("flag_reason")
+}
+
+enum FlagStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+
+  @@map("flag_status")
 }

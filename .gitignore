@@ -48,3 +48,7 @@ services/engine/patient_documents_storage/
 *.bak
 *.pem
 *.key
+
+# local dev storage / artifacts
+.storage/
+services/api/.storage/
