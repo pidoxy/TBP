@@ -52,3 +52,6 @@ services/engine/patient_documents_storage/
 # local dev storage / artifacts
 .storage/
 services/api/.storage/
+
+# engine dev venv (WP-13)
+.venv-*/

@@ -1,0 +1,46 @@
+{
+  "version": "0.1.0-draft",
+  "notice": "STATIC safety text — never machine-generated or machine-translated at runtime. DRAFT: no entry is clinically or linguistically approved. `reviewed` flips to true only through the governance process (docs/08 §5). English is always usable as a fallback for emergency text.",
+  "reviewed": { "en": false, "pcm": false, "ha": false, "yo": false, "ig": false },
+  "entries": {
+    "EMERGENCY_GENERIC": {
+      "en": "This may be an emergency. Go to the nearest health facility now. Do not wait.",
+      "pcm": "Dis one fit be emergency. Go di nearest hospital or clinic now now. No wait.",
+      "ha": "Wannan na iya zama gaggawa. Ka je asibiti ko cibiyar lafiya mafi kusa yanzu. Kada ka jira.",
+      "yo": "Eyi le jẹ pajawiri. Lọ si ile-iwosan to sunmọ ọ lẹsẹkẹsẹ. Má duro.",
+      "ig": "Nke a nwere ike ịbụ ihe mberede. Gaa ụlọ ọgwụ kacha nso ugbu a. Ekwela ka ọ chere."
+    },
+    "REFER_SOON": {
+      "en": "Please see a health worker or visit the nearest clinic soon.",
+      "pcm": "Abeg go see health worker or go clinic soon.",
+      "ha": "Don Allah ka ga ma'aikacin lafiya ko ka je asibiti nan ba da jimawa ba.",
+      "yo": "Jọwọ lọ rii oṣiṣẹ ilera tabi ile-iwosan laipẹ.",
+      "ig": "Biko gaa hụ onye ọrụ ahụike ma ọ bụ gaa ụlọ ọgwụ n'oge na-adịghị anya."
+    },
+    "CRISIS_SELF_HARM": {
+      "en": "You are not alone. Please talk to someone you trust right now and go to the nearest health facility.",
+      "pcm": "You no dey alone. Abeg talk to person wey you trust now and go di nearest clinic."
+    },
+    "QUESTION_DURATION": {
+      "en": "How long have you had these symptoms?",
+      "pcm": "How long you don dey feel dis thing?",
+      "ha": "Tun yaushe kuke jin wannan alamar?",
+      "yo": "Igba wo ni o ti n ni awọn ami wọnyi?",
+      "ig": "Kemgbe ole ka ị na-enwe ihe ndị a?"
+    },
+    "QUESTION_SEVERITY": {
+      "en": "How bad is it? Is it getting worse?",
+      "pcm": "E don bad pass before? E dey worse?",
+      "ha": "Yaya tsananin yake? Yana ƙara muni?",
+      "yo": "Bawo ni o ṣe le to? Ṣe o n buru si i?",
+      "ig": "Ọ siri ike ole? Ọ na-aka njọ?"
+    },
+    "QUESTION_OTHER": {
+      "en": "Are there any other symptoms, like fever, vomiting or difficulty breathing?",
+      "pcm": "Any other thing dey worry you, like fever, vomit or hard breathing?",
+      "ha": "Akwai wasu alamomi, kamar zazzabi, amai ko wahalar numfashi?",
+      "yo": "Ṣe awọn ami miiran wa, bii iba, eebi tabi iṣoro mimi?",
+      "ig": "Ị nwere ihe ndị ọzọ, dị ka ahụ ọkụ, ọgbụgbọ ma ọ bụ nsogbu iku ume?"
+    }
+  }
+}

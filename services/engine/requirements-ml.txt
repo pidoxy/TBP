@@ -1,0 +1,3 @@
+# Retrieval stack for PROVIDER_MODE=real (installed when INSTALL_ML=true). torch (CPU) is installed first by the Dockerfile.
+faiss-cpu>=1.8
+sentence-transformers>=3.0

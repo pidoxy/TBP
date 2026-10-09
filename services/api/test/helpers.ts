@@ -65,12 +65,12 @@ export function clinicalResult(text: string): ClinicalSupportResponseV1 {
 
 export interface Harness { deps: Deps; engine: FakeEngine; server: HttpServer; url: string; close(): Promise<void>; outbox: () => { to: string; subject: string; text: string }[]; cfg: Config }
 
-export async function startHarness(over: Partial<NodeJS.ProcessEnv> = {}): Promise<Harness> {
+export async function startHarness(over: Partial<NodeJS.ProcessEnv> = {}, realEngine = false): Promise<Harness> {
   const cfg = loadConfig({ ...process.env, ...over });
   const engine = new FakeEngine();
   const log = makeLogger("silent");
   const mailer = makeMailer({ ...cfg, EMAIL_DRIVER: "memory" } as Config, log);
-  const deps = buildDeps(cfg, { engine, mailer });
+  const deps = buildDeps(cfg, realEngine ? { mailer } : { engine, mailer });
   const server = createServer(createApp(deps));
   attachRealtime(server, deps);
   await new Promise<void>((r) => server.listen(0, r));

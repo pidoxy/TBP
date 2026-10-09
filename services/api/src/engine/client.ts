@@ -58,6 +58,7 @@ export class HttpEngineClient implements EngineClient {
         this.failures += res.status >= 500 ? 1 : 0;
         this.trip();
         const body = await res.text().catch(() => "");
+        if (res.status === 401 || res.status === 403) throw new AppError("ENGINE_UNAVAILABLE", "AI service rejected the internal credentials", undefined, false);
         const code = res.status === 422 ? "ASR_EMPTY" : path.startsWith("/v1/asr") ? "ASR_FAILED" : res.status === 503 ? "KB_UNAVAILABLE" : "LLM_FAILED";
         throw new AppError(code, `Engine error ${res.status}`, undefined, res.status >= 500);
       }

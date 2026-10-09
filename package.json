@@ -13,7 +13,10 @@
     "typecheck": "turbo typecheck",
     "db:generate": "turbo db:generate --filter=@aidcare/database",
     "db:migrate": "turbo db:migrate --filter=@aidcare/database",
-    "db:studio": "turbo db:studio --filter=@aidcare/database"
+    "db:studio": "turbo db:studio --filter=@aidcare/database",
+    "dev:stack": "scripts/dev-stack.sh",
+    "test:api": "npm test -w services/api",
+    "test:contracts": "npm test -w packages/contracts"
   },
   "devDependencies": {
     "turbo": "^2.3.0"

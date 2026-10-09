@@ -13,9 +13,20 @@
 | 2026-10-09 | WP-01 | **Done:** `aabee2f` preserved (branch `archive/engine-deployed-2025-10-12`, tag `baseline/2025-10-engine-deployed`); `feat/codeswitch-challenge` + 4 baseline tags pushed. Open: PR #2 head `461bb07` |
 | 2026-10-09 | WP-03 | **Mostly done:** `.gitignore` hardened; working-tree scan clean. Owner to rotate the flagged Google key and delete `services/engine/.env.bak` |
 | 2026-10-09 | WP-04 | **Done (skeleton):** branch `core/2.0`, `.github/workflows/ci.yml` |
-| 2026-10-09 | WP-11 | **Started:** `packages/contracts` (Zod enums, urgency utilities, triage/clinical/ASR/error schemas, 5 generated JSON Schemas with drift check, golden baseline fixtures, 10 tests). Pending: pydantic generation, chat/REST request schemas |
-| 2026-10-09 | WP-26 | **Core pulled forward:** `services/engine/aidcare_pipeline/safety/` (normaliser, multilingual red-flag matcher with fuzzy + negation, urgency floor) and draft lexicon `packages/i18n/redflags/lexicon.json`; 15 stdlib tests incl. 5,000-pair no-lowering property test and contract parity. Pending: API second check, phrase bank, clinician/native review |
-| — | WP-10, 12–19 | Not started |
+| 2026-10-09 | WP-10 | **Done:** Core Prisma schema + `0001_core_baseline` migration (+ DB-level append-only guard on `audit_logs`); old migrations archived; applied to scratch DBs |
+| 2026-10-09 | WP-11 | **Done (TS side):** `packages/contracts` — Zod schemas, 5 generated JSON Schemas with drift check, golden baseline fixtures, 10 tests. Python models are validated against the JSON Schemas in engine tests (pydantic code-gen deferred) |
+| 2026-10-09 | WP-12 | **Done:** engine is stateless — legacy `main.py` and every DB-owning module removed; Copilot parked under `aidcare_pipeline/tier2/copilot/` (WP-T2-02) |
+| 2026-10-09 | WP-13 | **Done:** Engine v1 (`aidcare_pipeline/v1`): HMAC-authenticated `/v1/{safety/check,triage/turn,clinical/turn,asr,docs/ocr,providers}`, `/health`, `/ready`; 24 tests incl. JSON-Schema conformance |
+| 2026-10-09 | WP-14 | **Done:** `EngineClient` (HMAC, timeouts, retry, circuit breaker, strict response validation) + idempotent turn orchestrator with second safety check, rule-only fallback |
+| 2026-10-09 | WP-15 | **Done:** auth rebuild — scrypt, cookie sessions, refresh rotation + reuse detection, CSRF, lockout, email verification, invites, reset/change password |
+| 2026-10-09 | WP-16 | **Done:** RBAC matrix, tenant-guarded Prisma client, 31-case cross-tenant matrix, unscoped-client allow-list test |
+| 2026-10-09 | WP-17 | **Done:** audit service (field names only), pino redaction (tested), request ids |
+| 2026-10-09 | WP-18 | **Done:** socket.io `/ws` v2 — cookie/Bearer auth (no token in URL), origin allow-list, rooms, presence, escalate, typed `errorMessage`, session sweep |
+| 2026-10-09 | WP-19 | **Partly done:** LLM/ASR provider interfaces with fakes and fallback (TTS provider interface lands with WP-37) |
+| 2026-10-09 | WP-26 | **Core done + wired:** engine safety layer and API second check; urgency floor proven by property tests, API integration tests and the cross-runtime e2e. Pending: clinician-approved lexicon/phrase bank, native review |
+| 2026-10-09 | WP-08 | **Partly done:** `scripts/dev-stack.sh` (`npm run dev:stack`) runs Postgres + engine (fake providers) + API natively; compose + Dockerfiles written but **not yet built** (Docker Desktop could not reach its registry on this machine) |
+| 2026-10-09 | — | **Phase 1 test totals:** contracts 10 · engine safety 15 (stdlib) + v1 24 (pytest) · API 113 (Postgres, incl. real-engine e2e) |
+| — | WP-09 | Not started (web TS migration; Phase 2 UI work) |
 
 ## 1. Milestones
 

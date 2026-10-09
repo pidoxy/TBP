@@ -1,0 +1,10 @@
+{
+  "n_samples": 1,
+  "providers": [
+    "sahara",
+    "openai",
+    "mms"
+  ],
+  "source": "local",
+  "dataset": "data/codeswitch_samples/validation_manifest.csv"
+}

@@ -1,0 +1,2 @@
+sample_id,audio_path,reference,language_pair,domain,accent_country,device_type,noise_condition,snr_db,consent,speaker_id
+val-pcm-001,audio/functional-test-01.mp3,"BP na high, chest dey pain me since morning, my head too dey turn",pcm,health,NG,synthetic-tts,clean,,true,synthetic

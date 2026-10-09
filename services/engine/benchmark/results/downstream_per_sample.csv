@@ -1,0 +1,4 @@
+sample,provider,wer,gold_urgency,asr_urgency,referral_preserved,symptom_jaccard
+val-pcm-001,sahara,0.0,moderate,moderate,yes,1.0
+val-pcm-001,openai,0.1429,moderate,moderate,yes,0.5
+val-pcm-001,mms,0.5,moderate,moderate,yes,0.25

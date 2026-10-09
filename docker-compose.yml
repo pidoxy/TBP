@@ -1,96 +1,58 @@
-version: "3.9"
-
-# AidCare — Local Development Stack
-# Run everything: docker compose up
-# Run specific service: docker compose up postgres engine
+# AidCare Core — local full stack (docs/11). One command: `docker compose up --build`
+# Providers run in FAKE mode (no keys, no network). Use the `real` profile + .env.local to try real providers.
+# The web app joins this file when WP-20..23 land (Phase 2); until then drive the API directly or via the test suite.
+name: aidcare
 
 services:
-
-  # ─── Infrastructure ───────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: aidcare
-      POSTGRES_PASSWORD: aidcare_dev
-      POSTGRES_DB: aidcare
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aidcare"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+    environment: { POSTGRES_USER: aidcare, POSTGRES_PASSWORD: aidcare_dev, POSTGRES_DB: aidcare }
+    ports: ["5432:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U aidcare"], interval: 5s, timeout: 5s, retries: 10 }
 
-  # ─── Python AI Engine ─────────────────────────────────────────
+  migrate:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    command: ["npx", "prisma", "migrate", "deploy", "--schema=/app/packages/database/prisma/schema.prisma"]
+    environment: { DATABASE_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare" }
+    user: root
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+
   engine:
-    build:
-      context: ./services/engine
-      dockerfile: Dockerfile
+    build: { context: ., dockerfile: services/engine/Dockerfile, args: { INSTALL_ML: "${INSTALL_ML:-false}" } }
     restart: unless-stopped
-    env_file:
-      - ./services/engine/.env
     environment:
-      DATABASE_URL: postgresql://aidcare:aidcare_dev@postgres:5432/aidcare
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./services/engine:/app
-    depends_on:
-      postgres:
-        condition: service_healthy
+      ENV: development
+      PROVIDER_MODE: ${PROVIDER_MODE:-fake}
+      ENGINE_INTERNAL_KEY: ${ENGINE_INTERNAL_KEY:-dev-internal-key-change-me-0123456789}
+      PORT: "8080"
+    # Not published to the host: the engine is private to the API (ADR-03).
+    expose: ["8080"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health')"], interval: 10s, timeout: 5s, retries: 10 }
 
-  # ─── TypeScript API ───────────────────────────────────────────
   api:
-    build:
-      context: ./services/api
-      dockerfile: Dockerfile
+    build: { context: ., dockerfile: services/api/Dockerfile }
     restart: unless-stopped
-    env_file:
-      - ./services/api/.env
     environment:
-      DATABASE_URL: postgresql://aidcare:aidcare_dev@postgres:5432/aidcare
       NODE_ENV: development
-    ports:
-      - "4000:4000"
-    volumes:
-      - ./services/api:/app
-      - /app/node_modules
+      PORT: "4000"
+      DATABASE_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare"
+      ENGINE_URL: "http://engine:8080"
+      ENGINE_INTERNAL_KEY: ${ENGINE_INTERNAL_KEY:-dev-internal-key-change-me-0123456789}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me-0123456789abcdef}
+      APP_BASE_URL: http://localhost:3000
+      CORS_ORIGIN: http://localhost:3000
+      EMAIL_DRIVER: console          # verification/invite links are printed in `docker compose logs api`
+      STORAGE_DRIVER: fs
+      STORAGE_DIR: /app/.storage
+    ports: ["4000:4000"]
+    volumes: [api_storage:/app/.storage]
     depends_on:
-      postgres:
-        condition: service_healthy
-
-  # ─── Next.js Frontend ─────────────────────────────────────────
-  web:
-    build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - ./apps/web/.env.local
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:4000
-      NEXT_PUBLIC_WEBSOCKET_URL: ws://localhost:4000
-      NEXT_PUBLIC_API_ENGINE_URL: http://localhost:8000
-    ports:
-      - "3000:3000"
-    depends_on:
-      - api
-      - engine
-
-  # ─── Multilingual App ─────────────────────────────────────────
-  lang:
-    build:
-      context: ./apps/lang
-    restart: unless-stopped
-    environment:
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
-    ports:
-      - "3001:3000"
-    depends_on:
-      - engine
+      migrate: { condition: service_completed_successfully }
+      engine: { condition: service_healthy }
 
 volumes:
   postgres_data:
+  api_storage:

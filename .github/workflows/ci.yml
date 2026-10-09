@@ -1,6 +1,4 @@
-# WP-04 — CI skeleton for Core 2.0 (see docs/10-delivery-plan.md, docs/09-test-and-acceptance-plan.md §7).
-# Phase-0 scope: install, typecheck, build, engine import check, secret scan.
-# Later work packages add: lint, unit/contract/integration/realtime tests, Playwright smoke, red-flag + retrieval evals.
+# CI for Core 2.0 (docs/09 §7). Hermetic: engine runs in PROVIDER_MODE=fake; no secrets needed.
 name: ci
 
 on:
@@ -13,56 +11,66 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  node:
-    name: web + api (typecheck, build)
+  core:
+    name: contracts · api · engine (typecheck, tests, e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: aidcare, POSTGRES_PASSWORD: aidcare_ci, POSTGRES_DB: aidcare_core_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aidcare" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
+      TEST_DATABASE_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
+      ENGINE_PYTHON: python
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: services/engine/requirements-dev.txt }
       - run: npm ci --no-audit --no-fund
-      - name: Prisma client
-        run: npx prisma generate --schema=packages/database/prisma/schema.prisma
+      - run: pip install -r services/engine/requirements-dev.txt
+      - name: Prisma client + migrations
+        run: |
+          npx prisma generate --schema=packages/database/prisma/schema.prisma
+          npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma
       - name: Contracts (typecheck, tests, schema drift)
         working-directory: packages/contracts
         run: |
           ../../node_modules/.bin/tsc --noEmit
           ../../node_modules/.bin/vitest run
           ../../node_modules/.bin/tsx scripts/generate-json-schema.ts --check
-      - name: Typecheck API
+      - name: Engine — safety layer (stdlib) and v1 service tests
+        working-directory: services/engine
+        run: |
+          python -m unittest discover -s tests/safety -t . -v
+          python -m pytest tests/v1 -q
+      - name: API — typecheck
         working-directory: services/api
-        run: ../../node_modules/.bin/tsc --noEmit
-      - name: Build web
-        working-directory: apps/web
-        run: npx next build
-        env:
-          NEXT_PUBLIC_API_URL: http://localhost:4000
-          NEXT_PUBLIC_WEBSOCKET_URL: http://localhost:4000
+        run: npm run typecheck
+      - name: API — tests (incl. 31-case cross-tenant matrix and API↔Engine e2e)
+        working-directory: services/api
+        run: npm test
+      - name: API — production bundle builds
+        working-directory: services/api
+        run: npm run build
 
-  engine:
-    name: engine (import + compile check)
+  web:
+    name: web build (legacy UI until WP-20..23)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: services/engine
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: services/engine/requirements.txt
-      - run: python -m pip install --upgrade pip
-      - run: pip install -r requirements.txt
-      - name: Byte-compile
-        run: python -m compileall -q aidcare_pipeline main.py
-      - name: Safety layer tests (red flags, urgency floor) — stdlib only
-        run: python -m unittest discover -s tests -t . -v
-      # Replaced by pytest + contract tests in WP-11/WP-13.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - working-directory: apps/web
+        run: npx next build
+        env: { NEXT_PUBLIC_API_URL: "http://localhost:4000", NEXT_PUBLIC_WEBSOCKET_URL: "http://localhost:4000" }
 
   secrets:
     name: secret scan
@@ -70,8 +78,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

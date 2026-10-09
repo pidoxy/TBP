@@ -1,0 +1,4 @@
+sample_id,provider,model,language,language_pair,noise_condition,snr_db,latency_ms,error,reference,hypothesis,wer_norm,wer_raw,cer_norm,cer_raw
+val-pcm-001,sahara,sahara-2.5,pcm,pcm,clean,,5795.2,,"BP na high, chest dey pain me since morning, my head too dey turn",BP na high. Chest dey pain me since morning. My head too dey turn.,0.0,0.3571,0.0,0.0962
+val-pcm-001,openai,gpt-4o-transcribe,pcm,pcm,clean,,2871.6,,"BP na high, chest dey pain me since morning, my head too dey turn","BP na high, chest dey pain me since morning, my head today turn.",0.1429,0.2143,0.04,0.0577
+val-pcm-001,mms,facebook/mms-1b-all,pcm,pcm,clean,,32996.7,,"BP na high, chest dey pain me since morning, my head too dey turn",bepenahy shest dey pain mi since morning my head today turn,0.5,0.5714,0.18,0.25
