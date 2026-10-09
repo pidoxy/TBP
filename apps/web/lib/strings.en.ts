@@ -31,6 +31,7 @@ export const en = {
   'consult.escalate': 'Escalate to clinician', 'consult.complete': 'End consultation', 'consult.escalated': 'Escalated — clinicians have been notified.', 'consult.completed': 'This consultation has ended.',
   'consult.sendFailed': 'This message could not be processed.', 'consult.live': 'Live', 'consult.offline': 'Reconnecting…',
   'result.draft': 'AI draft — not yet reviewed', 'result.reviewed': 'Reviewed by a clinician', 'result.actions': 'What to do now', 'result.redFlags': 'Warning signs found', 'result.refs': 'Based on',
+  'guided.next': 'Next question', 'guided.typeOrSpeak': 'Type or speak your answer below.', 'guided.orType': 'Or type or speak a different answer below.',
   'voice.start': 'Speak', 'voice.stop': 'Stop', 'voice.recording': 'Recording', 'voice.transcribing': 'Turning your voice into text…', 'voice.review': 'Check the text below and fix any mistakes before sending.',
   'voice.err.UNSUPPORTED': 'Voice recording is not available in this browser. Please type instead.', 'voice.err.DENIED': 'Microphone access was blocked. Allow the microphone in your browser settings, or type instead.',
   'voice.err.NO_MIC': 'No microphone was found.', 'voice.err.TOO_LARGE': 'That recording is too long. Please keep it under two minutes.', 'voice.err.EMPTY': 'No speech was heard. Please try again, closer to the microphone.',

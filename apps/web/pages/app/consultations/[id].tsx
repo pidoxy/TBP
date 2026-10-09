@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AppShell, Splash } from '@/components/core/AppShell';
 import { ClinicalResult, TriageResult } from '@/components/core/results';
+import { GuidedStep } from '@/components/core/GuidedStep';
 import { VoiceInput, type VoiceResult } from '@/components/core/VoiceInput';
 import { ReportActions } from '@/components/core/ReportActions';
 import { Alert, Badge, Button, ErrorAlert, Field, Select, Spinner, Textarea } from '@/components/core/ui';
@@ -49,6 +50,8 @@ export default function ConsultationPage() {
   const { connected } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [chats.length, busy]);
 
+  const last = chats[chats.length - 1];
+  const pendingQuestion = last && last.sender !== 'USER' && last.triageData && last.triageData.status === 'ASKING' && !busy ? last.triageData.next_question : null;
   async function send(p: Pending) {
     setBusy(p); setFailed(null);
     try {
@@ -96,6 +99,7 @@ export default function ConsultationPage() {
           {!done && can('consultations.read.messages') && (
             <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur">
               {showNotes && <div className="mb-2"><Field label={t('consult.notes')} hint={t('consult.notesHint')} htmlFor="notes"><Textarea id="notes" className="min-h-16" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field></div>}
+              {pendingQuestion && <GuidedStep question={pendingQuestion} busy={!!busy} onAnswer={(a) => void send({ clientMsgId: newId(), text: a, manualContext: notes.trim() })} />}
               {voiceMeta && <p className="mb-1 text-sm font-medium text-amber-800" role="status">🎤 {t('voice.review')}</p>}
               <div className="mb-2"><VoiceInput consultationId={c.id} disabled={!!busy} onTranscript={(r) => { setText((x) => (x.trim() ? `${x.trim()} ${r.transcript}` : r.transcript)); setVoiceMeta(r.asr); }} /></div>
               <div className="flex items-end gap-2">
