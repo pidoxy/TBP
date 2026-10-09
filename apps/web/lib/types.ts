@@ -17,6 +17,7 @@ export interface Chat {
   id: string; consultationId: string; sender: 'USER' | 'SYSTEM'; inputType: 'TEXT' | 'VOICE'; userMessage: string | null; manualContext: string | null;
   triageData: ({ status: 'COMPLETE'; result: TriageRecommendationResponseV1 } | { status: 'ASKING'; next_question: string; language: string; red_flags: unknown[] }) | null;
   clinicalData: ClinicalSupportResponseV1 | null; urgencyLevel: Urgency | null; trafficLight: 'GREEN' | 'AMBER' | 'RED' | null; urgencySource: 'LLM' | 'RULE' | 'BOTH' | null;
+  asrProvider?: string | null; asrModel?: string | null; asrLatencyMs?: number | null; asrFallbackUsed?: boolean;
   reviewState: 'DRAFT' | 'REVIEWED'; clientMsgId: string | null; createdAt: string;
 }
 export interface Page<T> { items: T[]; nextCursor: string | null }

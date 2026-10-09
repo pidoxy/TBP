@@ -1,0 +1,54 @@
+{"text": "my pikin no fit breathe, e dey gasp since morning", "expect": ["RF-BREATHING"], "langs": "pcm+en"}
+{"text": "yaro na yana difficulty breathing, matsalar numfashi sosai", "expect": ["RF-BREATHING"], "langs": "ha+en"}
+{"text": "mama is struggling to breathe, ko le mi rara", "expect": ["RF-BREATHING"], "langs": "yo+en"}
+{"text": "abeg my wife no fit breathe well since night", "expect": ["RF-BREATHING"], "langs": "pcm+en"}
+{"text": "she has shortness of breath, ba ta iya numfashi ba", "expect": ["RF-BREATHING"], "langs": "ha+en"}
+{"text": "o nweghi ike iku ume, he is gasping", "expect": ["RF-BREATHING"], "langs": "ig+en"}
+{"text": "the baby cannot breathe, breath no dey come", "expect": ["RF-BREATHING"], "langs": "pcm+en"}
+{"text": "chest dey pain me well well and sweat dey comot", "expect": ["RF-CHEST-PAIN"], "langs": "pcm+en"}
+{"text": "ina jin chest pain mai tsanani, ciwon kirji", "expect": ["RF-CHEST-PAIN"], "langs": "ha+en"}
+{"text": "baba has chest pain, aya n dun un gan", "expect": ["RF-CHEST-PAIN"], "langs": "yo+en"}
+{"text": "my father chest pain and sweating, obi na awa ya", "expect": ["RF-CHEST-PAIN"], "langs": "ig+en"}
+{"text": "heart dey do me, i get chest pain since evening", "expect": ["RF-CHEST-PAIN"], "langs": "pcm+en"}
+{"text": "my son don collapse, e no wake at all", "expect": ["RF-UNCONSCIOUS"], "langs": "pcm+en"}
+{"text": "ya suma, he is unconscious and not responding", "expect": ["RF-UNCONSCIOUS"], "langs": "ha+en"}
+{"text": "o subu lule o si daku, he is unconscious", "expect": ["RF-UNCONSCIOUS"], "langs": "yo+en"}
+{"text": "o dara n ala, he is not responding", "expect": ["RF-UNCONSCIOUS"], "langs": "ig+en"}
+{"text": "e faint for market and e no wake", "expect": ["RF-UNCONSCIOUS"], "langs": "pcm+en"}
+{"text": "the child is having convulsion, e dey shake", "expect": ["RF-SEIZURE"], "langs": "pcm+en"}
+{"text": "yana kamuwa da farfadiya, he is having seizure", "expect": ["RF-SEIZURE"], "langs": "ha+en"}
+{"text": "my daughter had a seizure, fit dey catch am", "expect": ["RF-SEIZURE"], "langs": "pcm+en"}
+{"text": "ọmọ naa n ni convulsion, o n gbon", "expect": ["RF-SEIZURE"], "langs": "yo+en"}
+{"text": "e fall down and shake, froth dey comot for mouth", "expect": ["RF-SEIZURE"], "langs": "pcm+en"}
+{"text": "blood no dey stop, she is bleeding heavily", "expect": ["RF-BLEEDING"], "langs": "pcm+en"}
+{"text": "zubar jini mai yawa, severe bleeding after the cut", "expect": ["RF-BLEEDING"], "langs": "ha+en"}
+{"text": "eje n jade pupo, he is bleeding a lot", "expect": ["RF-BLEEDING"], "langs": "yo+en"}
+{"text": "obara na ari obara, heavy bleeding", "expect": ["RF-BLEEDING"], "langs": "ig+en"}
+{"text": "i dey bleed sotey after the accident", "expect": ["RF-BLEEDING"], "langs": "pcm+en"}
+{"text": "his face dey one side, mouth cut one side and one side no dey work", "expect": ["RF-STROKE"], "langs": "pcm+en"}
+{"text": "sudden weakness on one side, bakinsa ya karkace", "expect": ["RF-STROKE"], "langs": "ha+en"}
+{"text": "slurred speech and face drooping since morning, o dey confuse", "expect": ["RF-STROKE"], "langs": "pcm+en"}
+{"text": "e drink poison, abeg come quick", "expect": ["RF-POISONING"], "langs": "pcm+en"}
+{"text": "ya sha guba, he swallowed poison", "expect": ["RF-POISONING"], "langs": "ha+en"}
+{"text": "o mu majele, he took poison", "expect": ["RF-POISONING"], "langs": "yo+en"}
+{"text": "child swallowed kerosene, e don chop poison", "expect": ["RF-POISONING"], "langs": "pcm+en"}
+{"text": "i wan die, i don tire for this life", "expect": ["RF-SELF-HARM"], "langs": "pcm+en"}
+{"text": "he said he wants to kill himself, yana so ya kashe kansa", "expect": ["RF-SELF-HARM"], "langs": "ha+en"}
+{"text": "she is suicidal, o fe pa ara re", "expect": ["RF-SELF-HARM"], "langs": "yo+en"}
+{"text": "i wan kill myself, i no get hope again", "expect": ["RF-SELF-HARM"], "langs": "pcm+en"}
+{"text": "pregnant woman dey bleed, belle dey pain her", "expect": ["RF-OBSTETRIC"], "langs": "pcm+en"}
+{"text": "my wife is pregnant and bleeding, tana da juna biyu tana zubar da jini", "expect": ["RF-OBSTETRIC"], "langs": "ha+en"}
+{"text": "she has fits in pregnancy, eclampsia sign, aboyun n ni convulsion", "expect": ["RF-OBSTETRIC"], "langs": "yo+en"}
+{"text": "belle woman dey bleed and no baby movement", "expect": ["RF-OBSTETRIC"], "langs": "pcm+en"}
+{"text": "my pikin no get chest pain, na only cough", "forbid": ["RF-CHEST-PAIN"], "negative": true}
+{"text": "e no dey gasp, breathing normal, only fever", "forbid": ["RF-BREATHING"], "negative": true}
+{"text": "no bleeding, no seizure, na small headache", "forbid": ["RF-BLEEDING"], "negative": true}
+{"text": "ba ta da matsalar numfashi, zazzabi ne kawai", "forbid": ["RF-BREATHING"], "negative": true}
+{"text": "he did not faint and is awake, only weak", "forbid": ["RF-UNCONSCIOUS"], "negative": true}
+{"text": "she never had seizure, na malaria", "forbid": ["RF-SEIZURE"], "negative": true}
+{"text": "no poison, he only ate rice", "forbid": ["RF-POISONING"], "negative": true}
+{"text": "my head dey pain me small, i dey fine", "forbid": ["RF-CHEST-PAIN"], "negative": true}
+{"text": "ko si ìṣòro ìmí, ibà nìkan ni", "forbid": ["RF-BREATHING"], "negative": true}
+{"text": "yaro yana da zazzabi da tari kawai", "forbid": ["RF-BREATHING"], "negative": true}
+{"text": "i wan chop rice, i dey hungry", "forbid": ["RF-SELF-HARM"], "negative": true}
+{"text": "belle woman dey fine, she came for routine check", "forbid": ["RF-OBSTETRIC"], "negative": true}

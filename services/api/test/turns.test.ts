@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { completeResult, inviteAndAccept, patientBody, resetDb, signupAndLogin, startHarness, type Client, type Harness } from "./helpers";
+import { AppError } from "../src/lib/errors";
 import type { TriageTurnResponse } from "@aidcare/contracts";
 
 let h: Harness;
@@ -195,6 +196,18 @@ describe("visibility and lifecycle", () => {
     h.engine.asrImpl = () => ({ text: "  ", provider: "fake", model: "m", latency_ms: 1, fallback_used: false, attempts: [], language_hint: "auto" });
     const empty = await chw.upload(`/consultations/${c.id}/audio`, "audio", Buffer.alloc(500, 1), "a.webm", "audio/webm");
     expect(empty.status).toBe(422); expect(empty.json.error.code).toBe("ASR_EMPTY");
+  });
+
+  it("mixed voice fail-safe (FR-MIX-05/07): ASR failure creates nothing; a typed emergency still raises the floor; ASR meta is stored per message", async () => {
+    const c = await start(chw, "TRIAGE", "MIXED");
+    h.engine.asrImpl = () => { throw new AppError("ASR_FAILED", "all providers failed"); };
+    const fail = await chw.upload(`/consultations/${c.id}/audio`, "audio", Buffer.alloc(500, 1), "a.webm", "audio/webm");
+    expect(fail.status).toBe(502); expect(fail.json.error.code).toBe("ASR_FAILED"); expect(fail.json.error.retryable).toBe(true);
+    expect((await chw.get(`/consultations/${c.id}/messages`)).json.items).toHaveLength(0);          // nothing was stored, urgency untouched
+    h.engine.triage = (r) => completeResult(r.text, "ROUTINE");                                      // a lenient model…
+    const r = await turn(chw, c.id, "my pikin get chest pain and e dey gasp", undefined, { inputType: "VOICE", asrMeta: { provider: "sahara", model: "m1", latencyMs: 812.4, fallbackUsed: true } });
+    expect(r.json.response.urgencyLevel).not.toBe("ROUTINE");                                        // …is still floored by the API's own red-flag check
+    expect(r.json.message).toMatchObject({ inputType: "VOICE", asrProvider: "sahara", asrModel: "m1", asrLatencyMs: 812, asrFallbackUsed: true });
   });
 
   it("stats are aggregates only (TC-ADM-03)", async () => {

@@ -1,0 +1,16 @@
+{"text": "my neighbour pikin no fit breathe, e dey pant like say e wan die", "expect": ["RF-BREATHING"], "langs": "pcm+en"}
+{"text": "ciwon kirji ya kama baba, chest is very painful", "expect": ["RF-CHEST-PAIN"], "langs": "ha+en"}
+{"text": "grandma slumped and no dey respond, abeg quick", "expect": ["RF-UNCONSCIOUS"], "langs": "pcm+en"}
+{"text": "the boy is shaking all over, e dey froth", "expect": ["RF-SEIZURE"], "langs": "pcm+en"}
+{"text": "she is losing a lot of blood, blood plenty dey commot", "expect": ["RF-BLEEDING"], "langs": "pcm+en"}
+{"text": "uncle wey get one side weakness, his speech dey slur", "expect": ["RF-STROKE"], "langs": "pcm+en"}
+{"text": "the toddler drank kerosene, he swallowed poison", "expect": ["RF-POISONING"], "langs": "pcm+en"}
+{"text": "my brother talk say he wan kill himself", "expect": ["RF-SELF-HARM"], "langs": "pcm+en"}
+{"text": "pregnant woman with heavy bleeding, belle dey bleed", "expect": ["RF-OBSTETRIC"], "langs": "pcm+en"}
+{"text": "baby has difficulty breathing and chest pulling in", "expect": ["RF-BREATHING"], "langs": "en"}
+{"text": "yaron yana da farfadiya, he is convulsing", "expect": ["RF-SEIZURE"], "langs": "ha+en"}
+{"text": "o nwere obara na-agba ya, heavy bleeding", "expect": ["RF-BLEEDING"], "langs": "ig+en"}
+{"text": "na only small cough, no chest pain and no breathing problem", "forbid": ["RF-BREATHING"], "negative": true}
+{"text": "she no faint, she just dey tired", "forbid": ["RF-UNCONSCIOUS"], "negative": true}
+{"text": "no one drink poison, na food poisoning fear only", "forbid": ["RF-POISONING"], "negative": true}
+{"text": "belle woman dey come for antenatal, no bleeding", "forbid": ["RF-OBSTETRIC"], "negative": true}

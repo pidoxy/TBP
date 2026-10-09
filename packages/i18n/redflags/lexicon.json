@@ -63,13 +63,24 @@
           "breathing fast",
           "fast breathing",
           "breathing very fast",
-          "blue lips"
+          "blue lips",
+          "struggling for air",
+          "gasping for air",
+          "breathing very hard",
+          "hard to breathe",
+          "labored breathing",
+          "laboured breathing"
         ],
         "pcm": [
           "i no fit breathe",
           "no fit breathe",
           "breath no dey come",
-          "breath dey hard me"
+          "breath dey hard me",
+          "dey struggle for air",
+          "struggle for air",
+          "e dey pant",
+          "breathing dey hard am",
+          "breath dey short"
         ],
         "ha": [
           "ba zan iya numfashi ba",
@@ -156,18 +167,41 @@
           "convulsion",
           "convulsing",
           "having a fit",
-          "fits"
+          "fits",
+          "shaking all over",
+          "foaming at the mouth",
+          "foaming from the mouth",
+          "froth from the mouth",
+          "fitting",
+          "jerking",
+          "eyes rolled back"
         ],
         "pcm": [
           "e dey shake",
           "fit dey catch am",
-          "e fall down and shake"
+          "e fall down and shake",
+          "e dey froth",
+          "froth dey comot",
+          "e dey convulse",
+          "body dey shake",
+          "e dey jerk",
+          "eyes don turn"
         ],
         "ha": [
-          "farfadiya"
+          "farfadiya",
+          "yana girgiza jiki",
+          "yana farfadiya",
+          "yana kamuwa da farfadiya",
+          "ta kamu da farfadiya"
         ],
-        "yo": [],
-        "ig": []
+        "yo": [
+          "o n gbon",
+          "ara re n mi gidigidi"
+        ],
+        "ig": [
+          "o na-ama jijiji",
+          "ahu ya na-ama jijiji"
+        ]
       }
     },
     {
@@ -183,17 +217,41 @@
           "will not wake up",
           "passed out",
           "collapsed",
-          "fainted"
+          "fainted",
+          "slumped",
+          "no response",
+          "cannot be woken",
+          "blacked out",
+          "will not wake",
+          "cannot wake him",
+          "cannot wake her",
+          "cannot wake them"
         ],
         "pcm": [
           "e no dey conscious",
           "e no wake",
           "e faint",
-          "e fall down"
+          "e fall down",
+          "no dey respond",
+          "e don slump",
+          "e don collapse",
+          "e no dey answer",
+          "e pass out",
+          "no dey wake",
+          "no dey wake up",
+          "e no wake up",
+          "no dey open eye",
+          "em no dey wake"
         ],
-        "ha": [],
+        "ha": [
+          "ya suma",
+          "ta suma",
+          "ya fadi ya suma"
+        ],
         "yo": [
-          "won ko mo ara won"
+          "won ko mo ara won",
+          "o daku",
+          "o subu lule o si daku"
         ],
         "ig": [
           "o dara n ala",
@@ -213,12 +271,22 @@
           "bleeding heavily",
           "bleeding a lot",
           "bleeding wont stop",
-          "bleeding will not stop"
+          "bleeding will not stop",
+          "bleeding non stop",
+          "bleeding nonstop",
+          "bleeding continuously",
+          "wont stop bleeding",
+          "bleeding for hours",
+          "bandage soaked"
         ],
         "pcm": [
           "i dey bleed sotey",
           "blood plenty dey commot",
-          "blood no dey stop"
+          "blood no dey stop",
+          "e don bleed for hours",
+          "e no dey stop to bleed",
+          "bandage no fit stop am",
+          "blood dey commot non stop"
         ],
         "ha": [
           "zubar jini mai yawa"
@@ -244,15 +312,48 @@
           "cannot speak",
           "slurred speech",
           "weak on one side",
-          "one side is weak"
+          "one side is weak",
+          "one side weakness",
+          "weakness on one side",
+          "speech slurred",
+          "speech is slurred",
+          "cannot move one side",
+          "sudden numbness on one side",
+          "mouth is twisted",
+          "mouth twisted",
+          "speech is not clear",
+          "cannot speak properly",
+          "sudden difficulty speaking",
+          "cannot lift his arm",
+          "cannot lift her arm"
         ],
         "pcm": [
           "mouth cut one side",
-          "one side no dey work"
+          "one side no dey work",
+          "one side weakness",
+          "speech dey slur",
+          "mouth dey twist",
+          "face dey one side",
+          "one side dey weak",
+          "mouth twist",
+          "speech no clear",
+          "e no fit talk well",
+          "e no fit lift hand"
         ],
-        "ha": [],
-        "yo": [],
-        "ig": []
+        "ha": [
+          "bakinsa ya karkace",
+          "bakinta ya karkace",
+          "gefe daya ba ya aiki",
+          "rauni a gefe daya"
+        ],
+        "yo": [
+          "enu re ko ni apa kan",
+          "apa kan ko ṣiṣẹ"
+        ],
+        "ig": [
+          "onu ya gbagọrọ agbagọ",
+          "otu akụkụ adịghị arụ ọrụ"
+        ]
       }
     },
     {
@@ -266,15 +367,51 @@
           "swallowed poison",
           "overdose",
           "took too many tablets",
-          "swallowed battery"
+          "swallowed battery",
+          "swallowed kerosene",
+          "drank kerosene",
+          "drink kerosene",
+          "swallowed bleach",
+          "drank bleach",
+          "ate rat poison",
+          "drank pesticide",
+          "swallowed pesticide",
+          "swallowed petrol",
+          "drank dettol",
+          "drank harpic",
+          "swallowed dettol",
+          "took rat poison",
+          "drank insecticide",
+          "drank sniper"
         ],
         "pcm": [
           "e drink poison",
-          "e swallow poison"
+          "e swallow poison",
+          "chop poison",
+          "e don chop poison",
+          "e drink kerosene",
+          "e swallow kerosene",
+          "e don drink poison",
+          "e take too many tablet",
+          "drink dettol",
+          "e drink dettol",
+          "e don drink sniper",
+          "e chop rat poison"
         ],
-        "ha": [],
-        "yo": [],
-        "ig": []
+        "ha": [
+          "ya sha guba",
+          "ta sha guba",
+          "ya hadiye guba"
+        ],
+        "yo": [
+          "o mu majele",
+          "o je majele"
+        ],
+        "ig": [
+          "o richara ogwu nsi",
+          "o ṅụrụ ọgwụ nsi",
+          "o riri nsi"
+        ]
       }
     },
     {
@@ -288,15 +425,43 @@
           "end my life",
           "want to die",
           "suicide",
-          "suicidal"
+          "suicidal",
+          "wants to die",
+          "wants to kill himself",
+          "wants to kill herself",
+          "kill himself",
+          "kill herself",
+          "end his life",
+          "end her life",
+          "does not want to live"
         ],
         "pcm": [
           "i wan die",
-          "i wan kill myself"
+          "i wan kill myself",
+          "wan kill himself",
+          "wan kill herself",
+          "talk say he wan die",
+          "talk say e wan die",
+          "e wan die",
+          "wan end my life",
+          "wan end im life"
         ],
-        "ha": [],
-        "yo": [],
-        "ig": []
+        "ha": [
+          "yana so ya kashe kansa",
+          "tana so ta kashe kanta",
+          "ina so in kashe kaina",
+          "yana so ya mutu"
+        ],
+        "yo": [
+          "o fe pa ara re",
+          "mo fe pa ara mi",
+          "o fe ku"
+        ],
+        "ig": [
+          "o choro igbu onwe ya",
+          "m choro igbu onwe m",
+          "achoro m inwu"
+        ]
       }
     },
     {
@@ -311,15 +476,44 @@
           "pregnant and having fits",
           "baby not moving",
           "reduced baby movement",
-          "waters broke early"
+          "waters broke early",
+          "bleeding while pregnant",
+          "pregnant woman with heavy bleeding",
+          "fits in pregnancy",
+          "convulsion in pregnancy",
+          "convulsions in pregnancy",
+          "eclampsia",
+          "baby is not moving",
+          "no baby movement",
+          "waters broke",
+          "water broke too early",
+          "heavy bleeding after delivery",
+          "bleeding after delivery"
         ],
         "pcm": [
           "belle woman dey bleed",
-          "pregnant woman dey bleed"
+          "pregnant woman dey bleed",
+          "belle dey bleed",
+          "pregnant woman dey convulse",
+          "baby no dey move",
+          "belle no dey move",
+          "bleeding after she born",
+          "she dey bleed after delivery"
         ],
-        "ha": [],
-        "yo": [],
-        "ig": []
+        "ha": [
+          "mai juna biyu tana zubar da jini",
+          "tana da juna biyu tana zubar da jini",
+          "mai ciki tana zubar da jini"
+        ],
+        "yo": [
+          "aboyun n eje",
+          "aboyun n ni convulsion",
+          "aboyun n gbon"
+        ],
+        "ig": [
+          "nwanyi di ime na-ari obara",
+          "nwanyi di ime na-agba obara"
+        ]
       }
     }
   ]

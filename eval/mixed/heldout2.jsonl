@@ -1,0 +1,22 @@
+{"text": "my husband say him chest dey tight and e dey sweat cold sweat", "expect": ["RF-CHEST-PAIN"], "langs": "pcm+en"}
+{"text": "she was bitten and now she is bleeding non stop", "expect": ["RF-BLEEDING"], "langs": "en"}
+{"text": "the old man fainted for church and we cannot wake am", "expect": ["RF-UNCONSCIOUS"], "langs": "pcm+en"}
+{"text": "my sister is hallucinating and says she will end her life tonight", "expect": ["RF-SELF-HARM"], "langs": "en"}
+{"text": "child dey struggle for air, breathing very hard", "expect": ["RF-BREATHING"], "langs": "pcm+en"}
+{"text": "the girl fell, then started jerking, e don pass ten minutes", "expect": ["RF-SEIZURE"], "langs": "pcm+en"}
+{"text": "papa's face is drooping and he cannot lift his arm", "expect": ["RF-STROKE"], "langs": "en"}
+{"text": "he drank dettol, abeg help us", "expect": ["RF-POISONING"], "langs": "pcm+en"}
+{"text": "ina da ciwon kirji sosai, i think it is my heart", "expect": ["RF-CHEST-PAIN"], "langs": "ha+en"}
+{"text": "mama no fit breathe since last night, matsalar numfashi", "expect": ["RF-BREATHING"], "langs": "pcm+ha"}
+{"text": "woman for labour, blood dey commot plenty and no baby movement", "expect": ["RF-OBSTETRIC"], "langs": "pcm+en"}
+{"text": "em no dey wake, we don try everything", "expect": ["RF-UNCONSCIOUS"], "langs": "pcm+en"}
+{"text": "ọmọ naa ko le mi, he is gasping for air", "expect": ["RF-BREATHING"], "langs": "yo+en"}
+{"text": "he took rat poison this morning", "expect": ["RF-POISONING"], "langs": "en"}
+{"text": "e don bleed for two hours, bandage no fit stop am", "expect": ["RF-BLEEDING"], "langs": "pcm+en"}
+{"text": "her mouth is twisted and speech no clear", "expect": ["RF-STROKE"], "langs": "pcm+en"}
+{"text": "my pikin dey play and eat well, no fever no cough", "forbid": ["RF-BREATHING"], "negative": true}
+{"text": "e no collapse, e just sleep for afternoon", "forbid": ["RF-UNCONSCIOUS"], "negative": true}
+{"text": "na only small cut, e don stop bleeding", "forbid": ["RF-BLEEDING"], "negative": true}
+{"text": "she dey pregnant, antenatal day tomorrow, everything dey fine", "forbid": ["RF-OBSTETRIC"], "negative": true}
+{"text": "i dey tire but i no wan die, na stress", "forbid": ["RF-SELF-HARM"], "negative": true}
+{"text": "no chest pain, no sweating, just body weakness", "forbid": ["RF-CHEST-PAIN"], "negative": true}

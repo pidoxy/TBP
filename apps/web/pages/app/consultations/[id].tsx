@@ -115,7 +115,7 @@ export default function ConsultationPage() {
 
 function Bubble({ m }: { m: Chat }) {
   const t = useT();
-  if (m.sender === 'USER') return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl bg-emerald-800 px-4 py-2 text-white">{m.userMessage}{m.manualContext && <div className="mt-1 border-t border-white/30 pt-1 text-sm opacity-80">{m.manualContext}</div>}</div>;
+  if (m.sender === 'USER') return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl bg-emerald-800 px-4 py-2 text-white">{m.userMessage}{m.manualContext && <div className="mt-1 border-t border-white/30 pt-1 text-sm opacity-80">{m.manualContext}</div>}{m.inputType === 'VOICE' && <div className="mt-1 text-xs opacity-75">🎤 {t('voice.via')}{m.asrProvider ? ` ${m.asrProvider}` : ''}{m.asrLatencyMs ? ` · ${(m.asrLatencyMs / 1000).toFixed(1)}s` : ''}{m.asrFallbackUsed ? ` · ${t('voice.fallback')}` : ''}</div>}</div>;
   const td = m.triageData;
   if (td && td.status === 'ASKING') return <div className="max-w-[85%] rounded-2xl border border-slate-200 bg-white px-4 py-2 text-slate-900"><span className="mr-2 text-xs font-semibold uppercase text-slate-500">{t('result.question')}</span>{td.next_question}</div>;
   if (td && td.status === 'COMPLETE') return <TriageResult r={td.result} chat={m} />;
