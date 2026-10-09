@@ -9,6 +9,7 @@ from ..safety import RedFlagMatcher, apply_urgency_floor, floor_for_flags, traff
 from ..safety.floor import URGENCY_ORDER
 from . import prompts
 from .langdetect import detect
+from .referral import referral_for
 from .dose_guard import guard, guard_text
 from .llm import LLM
 from .phrasebank import PhraseBank
@@ -143,6 +144,7 @@ class TriageEngine:
             "key_guideline_references": [e.ref for e in used], "important_notes_for_chw": notes,
             "urgency_level": final, "urgency_label": URGENCY_LABEL[final], "traffic_light": traffic_light_for(final), "urgency_source": source,
         }
+        recommendation.update(referral_for(final, [e.text for e in used]))
         if traffic_light_for(final) == "RED":
             instr = self.s.phrases.emergency(lang)
             if any(h.id == "RF-SELF-HARM" for h in live):

@@ -18,6 +18,10 @@ export type TrafficLight = z.infer<typeof TrafficLight>;
 export const UrgencySource = z.enum(["LLM", "RULE", "BOTH"]);
 export type UrgencySource = z.infer<typeof UrgencySource>;
 
+/** Where the patient should go next (FR-TRI-10). */
+export const ReferralLevel = z.enum(["HOME", "LOCAL_CLINIC", "DISTRICT_HOSPITAL", "SPECIALISED_FACILITY"]);
+export type ReferralLevel = z.infer<typeof ReferralLevel>;
+
 export const ReviewState = z.enum(["DRAFT", "REVIEWED"]);
 export type ReviewState = z.infer<typeof ReviewState>;
 

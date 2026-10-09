@@ -173,6 +173,21 @@
         },
         "emergency_instruction": {
           "type": "string"
+        },
+        "referral_level": {
+          "type": "string",
+          "enum": [
+            "HOME",
+            "LOCAL_CLINIC",
+            "DISTRICT_HOSPITAL",
+            "SPECIALISED_FACILITY"
+          ]
+        },
+        "referral_label": {
+          "type": "string"
+        },
+        "referral_basis": {
+          "type": "string"
         }
       },
       "required": [

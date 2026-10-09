@@ -63,10 +63,25 @@ export async function request<T>(path: string, opts: RequestOpts = {}, fetchImpl
 }
 function safeJson(t: string): unknown { try { return JSON.parse(t); } catch { return undefined; } }
 
+/** Fetches a non-JSON body (PDF, plain text) with the session cookie; one silent refresh on 401. */
+export async function fetchBody(path: string, as: 'blob' | 'text', fetchImpl: typeof fetch = fetch, retried = false): Promise<Blob | string> {
+  let res: Response;
+  try { res = await fetchImpl(`${API_URL}/api/v1${path}`, { credentials: 'include' }); }
+  catch { throw new ApiError(0, { code: 'NETWORK', message: 'Cannot reach the server. Check your connection and try again.', retryable: true }); }
+  if (res.status === 401 && !retried && (await refreshSession(fetchImpl))) return fetchBody(path, as, fetchImpl, true);
+  if (!res.ok) {
+    const json = safeJson(await res.text()) as { error?: ApiErrorBody } | undefined;
+    throw new ApiError(res.status, json?.error ?? { code: 'HTTP_' + res.status, message: `Request failed (${res.status})`, retryable: res.status >= 500 });
+  }
+  return as === 'blob' ? res.blob() : res.text();
+}
+
 export const api = {
   get: <T>(p: string, signal?: AbortSignal) => request<T>(p, { signal }),
   post: <T>(p: string, body: unknown = {}) => request<T>(p, { method: 'POST', body }),
   patch: <T>(p: string, body: unknown) => request<T>(p, { method: 'PATCH', body }),
   del: <T = void>(p: string) => request<T>(p, { method: 'DELETE' }),
   upload: <T>(p: string, form: FormData) => request<T>(p, { method: 'POST', form }),
+  blob: (p: string) => fetchBody(p, 'blob') as Promise<Blob>,
+  text: (p: string) => fetchBody(p, 'text') as Promise<string>,
 };

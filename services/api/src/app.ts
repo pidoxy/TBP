@@ -8,6 +8,7 @@ import { authRoutes } from "./auth/routes";
 import { errorMiddleware, notFound } from "./lib/errors";
 import { adminRoutes } from "./modules/admin";
 import { consultationRoutes } from "./modules/consultations";
+import { reportRoutes } from "./modules/reports";
 import { healthRoutes } from "./modules/health";
 import { orgUserRoutes } from "./modules/org-users";
 import { patientRoutes } from "./modules/patients";
@@ -36,6 +37,7 @@ export function createApp(d: Deps): Express {
   api.use(orgUserRoutes(d));
   api.use(patientRoutes(d));
   api.use(consultationRoutes(d));
+  api.use(reportRoutes(d));
   api.use(adminRoutes(d));
   app.use("/api/v1", api);
 

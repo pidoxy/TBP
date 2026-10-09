@@ -21,6 +21,7 @@ export function TriageResult({ r, chat }: { r: TriageRecommendationResponseV1; c
         <span className="text-sm font-medium opacity-80">· {t(`light.${rec.traffic_light}` as never)}</span>
       </div>
       {rec.emergency_instruction && <p className="mt-2 whitespace-pre-line rounded-lg bg-white/70 p-3 text-base font-semibold text-red-900">{rec.emergency_instruction}</p>}
+      {rec.referral_label && rec.urgency_level !== 'ROUTINE' && rec.urgency_level !== 'MONITOR' && <p className="mt-2 text-base font-semibold text-slate-900">➜ {t('report.goTo')}: {rec.referral_label}</p>}
       <p className="mt-3 text-slate-900">{rec.summary_of_findings}</p>
       {r.red_flags.filter((f) => !f.negated).length > 0 && (
         <div className="mt-3"><div className="text-sm font-semibold text-slate-700">{t('result.redFlags')}</div>

@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { LanguageCode, RedFlagSeverity, TrafficLight, UrgencyLevel, UrgencySource } from "./enums.js";
+import { LanguageCode, ReferralLevel, RedFlagSeverity, TrafficLight, UrgencyLevel, UrgencySource } from "./enums.js";
 
 /** Engine payloads keep baseline snake_case names (docs/06 §4) so stored baseline messages stay valid. */
 
@@ -41,6 +41,10 @@ export const TriageRecommendationV1 = TriageRecommendationBase.extend({
   traffic_light: TrafficLight,
   urgency_source: UrgencySource,
   emergency_instruction: z.string().optional(), // static phrase-bank text when RED
+  /** FR-TRI-10: deterministic destination; optional so baseline-era stored messages stay valid. */
+  referral_level: ReferralLevel.optional(),
+  referral_label: z.string().optional(),
+  referral_basis: z.string().optional(),
 });
 
 /** Baseline recommendation: free-text urgency string. */

@@ -3,6 +3,8 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AppShell, Splash } from '@/components/core/AppShell';
 import { ClinicalResult, TriageResult } from '@/components/core/results';
+import { VoiceInput, type VoiceResult } from '@/components/core/VoiceInput';
+import { ReportActions } from '@/components/core/ReportActions';
 import { Alert, Badge, Button, ErrorAlert, Field, Select, Spinner, Textarea } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
@@ -13,13 +15,14 @@ import { useRoom } from '@/lib/useRoom';
 const LANGS: LanguageSetting[] = ['EN', 'PCM', 'HA', 'YO', 'IG', 'MIXED'];
 const newId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
-interface Pending { clientMsgId: string; text: string; manualContext: string }
+interface Pending { clientMsgId: string; text: string; manualContext: string; voice?: VoiceResult['asr'] }
 
 export default function ConsultationPage() {
   const t = useT(); const router = useRouter(); const id = router.query.id as string | undefined;
   const { me, loading: authLoading, can } = useRequireAuth();
   const [c, setC] = useState<Consultation | null>(null); const [patient, setPatient] = useState<Patient | null>(null);
   const [chats, setChats] = useState<Chat[]>([]); const [loadErr, setLoadErr] = useState<ApiError | null>(null);
+  const [voiceMeta, setVoiceMeta] = useState<VoiceResult['asr'] | null>(null);
   const [text, setText] = useState(''); const [notes, setNotes] = useState(''); const [showNotes, setShowNotes] = useState(false);
   const [busy, setBusy] = useState<Pending | null>(null); const [failed, setFailed] = useState<{ p: Pending; msg: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -49,14 +52,14 @@ export default function ConsultationPage() {
   async function send(p: Pending) {
     setBusy(p); setFailed(null);
     try {
-      const r = await api.post<{ message: Chat; response: Chat }>(`/consultations/${id}/turns`, { clientMsgId: p.clientMsgId, text: p.text, manualContext: p.manualContext || null, inputType: 'TEXT' });
+      const r = await api.post<{ message: Chat; response: Chat }>(`/consultations/${id}/turns`, { clientMsgId: p.clientMsgId, text: p.text, manualContext: p.manualContext || null, inputType: p.voice ? 'VOICE' : 'TEXT', ...(p.voice ? { asrMeta: p.voice } : {}) });
       addChat(r.message); addChat(r.response);
     } catch (e) { setFailed({ p, msg: e instanceof ApiError ? e.message : t('consult.sendFailed') }); }
     finally { setBusy(null); }
   }
   function submit() {
     const v = text.trim(); if (!v || busy || !c || c.status === 'COMPLETED') return;
-    setText(''); void send({ clientMsgId: newId(), text: v, manualContext: notes.trim() });
+    const voice = voiceMeta ?? undefined; setText(''); setVoiceMeta(null); void send({ clientMsgId: newId(), text: v, manualContext: notes.trim(), voice });
   }
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } };
 
@@ -79,6 +82,7 @@ export default function ConsultationPage() {
             {!done && can('consultations.escalate') && c.status === 'ACTIVE' && <Button variant="secondary" onClick={() => void escalate()}>{t('consult.escalate')}</Button>}
             {!done && can('consultations.read.messages') && <Button variant="ghost" onClick={() => void complete()}>{t('consult.complete')}</Button>}
           </div>
+          {can('reports.generate') && can('consultations.read.messages') && <ReportActions consultationId={c.id} />}
           {c.status === 'ESCALATED' && <Alert kind="warning">{t('consult.escalated')}</Alert>}
           {done && <Alert kind="info">{t('consult.completed')}</Alert>}
 
@@ -92,6 +96,8 @@ export default function ConsultationPage() {
           {!done && can('consultations.read.messages') && (
             <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur">
               {showNotes && <div className="mb-2"><Field label={t('consult.notes')} hint={t('consult.notesHint')} htmlFor="notes"><Textarea id="notes" className="min-h-16" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field></div>}
+              {voiceMeta && <p className="mb-1 text-sm font-medium text-amber-800" role="status">🎤 {t('voice.review')}</p>}
+              <div className="mb-2"><VoiceInput consultationId={c.id} disabled={!!busy} onTranscript={(r) => { setText((x) => (x.trim() ? `${x.trim()} ${r.transcript}` : r.transcript)); setVoiceMeta(r.asr); }} /></div>
               <div className="flex items-end gap-2">
                 <Textarea aria-label={t('consult.placeholder')} placeholder={t('consult.placeholder')} className="min-h-12 flex-1" rows={2} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
                 <Button onClick={submit} disabled={!text.trim() || !!busy}>{t('common.send')}</Button>
