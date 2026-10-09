@@ -30,3 +30,9 @@ def test_turn_includes_referral(api):
     assert res["referral_level"] in ("DISTRICT_HOSPITAL", "SPECIALISED_FACILITY") and res["referral_label"] and res["referral_basis"]
     mild = _complete(api, "mild headache since this morning, no other problem, eating well")["result"]["triage_recommendation"]
     assert mild["referral_level"] in ("HOME", "LOCAL_CLINIC", "DISTRICT_HOSPITAL")
+
+
+def test_child_respiratory_danger_signs_raise_the_floor(api):
+    r = api.post("/v1/safety/check", json={"text": "she is breathing fast with her chest pulling in"}).json()
+    assert r["floor"] in ("URGENT", "EMERGENCY")
+    assert api.post("/v1/safety/check", json={"text": "no fast breathing today"}).json()["floor"] in (None, "WATCH")
