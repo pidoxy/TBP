@@ -31,6 +31,7 @@ This folder is the single source of truth for what AidCare is, what it was, and 
 | 11 | [Deployment & Operations](11-deployment-and-operations.md) | Run it in the cloud: envs, secrets, CI/CD, observability |
 | 12 | [Copilot Tier](12-copilot-tier.md) | Know how Tier 2 is isolated and what it contains |
 | 13 | [Decision Log (ADRs)](13-decision-log.md) | See why choices were made and what is still open |
+| 14 | [Knowledge & Training Resources](14-knowledge-and-training-resources.md) | Know which sources feed the system, their licences, and what "training" means |
 
 ## Identifier conventions
 

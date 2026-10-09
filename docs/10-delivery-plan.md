@@ -26,6 +26,7 @@
 | 2026-10-09 | WP-26 | **Core done + wired:** engine safety layer and API second check; urgency floor proven by property tests, API integration tests and the cross-runtime e2e. Pending: clinician-approved lexicon/phrase bank, native review |
 | 2026-10-09 | WP-08 | **Partly done:** `scripts/dev-stack.sh` (`npm run dev:stack`) runs Postgres + engine (fake providers) + API natively; compose + Dockerfiles written but **not yet built** (Docker Desktop could not reach its registry on this machine) |
 | 2026-10-09 | — | **Phase 1 test totals:** contracts 10 · engine safety 15 (stdlib) + v1 24 (pytest) · API 113 (Postgres, incl. real-engine e2e) |
+| 2026-10-09 | WP-29 (part) | **Register done:** `data/knowledge/sources.json` + `scripts/knowledge/verify_sources.py` (+10 tests, CI); production gate blocked by design pending licences (A1–A5). Index build/manifests still to do |
 | — | WP-09 | Not started (web TS migration; Phase 2 UI work) |
 
 ## 1. Milestones
@@ -86,7 +87,7 @@ Indicative duration: ~175 person-days ⇒ roughly 8–9 months solo, 4–5 month
 | WP-26 | **Safety layer**: lexicon loader + matcher, urgency floor, API second check, EN phrase bank, property tests ([07 §7](07-language-and-voice-spec.md)) | L | WP-13 | HZ-01, FR-TRI-03 |
 | WP-27 | Review states, flag button, review queue API | M | WP-23 | FR-CON-06, FR-ADM-04 |
 | WP-28 | Reports: PDF consultation report, referral note (text+PDF) | M | WP-23 | BL-18 |
-| WP-29 | **KB pipeline**: move sources to `data/knowledge`, deterministic build, manifest/`kbVersion`, integrity, retrieval eval set seed | L | WP-04 | BL-22, BD-15 (start) |
+| WP-29 | **KB pipeline** (register + verifier done 2026-10-09; see [14](14-knowledge-and-training-resources.md)): move sources to `data/knowledge`, deterministic build, manifest/`kbVersion`, integrity, retrieval eval set seed | L | WP-04 | BL-22, BD-15 (start) |
 | WP-30 | **Legacy data migration** — **deferred** (OQ-01 decided: proceed without migrating; revisit only if real data is found) | L | WP-10 | TC-DATA-01 |
 | WP-31 | **Parity E2E**: baseline script + parity matrix tests; golden messages | M | WP-23…28 | Parity |
 | WP-32 | Marketing site merge (landing, SEO, consent-gated analytics) | S | WP-09 | BL-28 |

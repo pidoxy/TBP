@@ -55,3 +55,7 @@ services/api/.storage/
 
 # engine dev venv (WP-13)
 .venv-*/
+
+# runtime uploads / audio must never be committed
+patient_documents_storage/
+temp_audio/

@@ -95,6 +95,15 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 ### ADR-20 — Admins do not see clinical message bodies by default
 - **Decision:** `ORG_ADMIN` sees metadata and aggregates; access to bodies requires an explicit org setting (P2). Minimises exposure and aligns with Copilot's workload-score policy.
 
+### ADR-21 — Learning policy: grounding + feedback, no autonomous or patient-data training
+- **Context:** The 2025 vision promises a "learning system" and named knowledge sources; regulation and trust require control over how behaviour changes.
+- **Decision:** Core "learns" through (1) governed, versioned knowledge sources (RAG), (2) a human feedback loop that produces evaluation cases and KB backlog, (3) provider/prompt/lexicon changes under change control, and (4) *optionally* ASR adaptation on licensed or consented speech data. No LLM fine-tuning in Core 1.x; no online learning; no training on patient data without explicit consent, de-identification, DPIA and governor approval. Details in [14](14-knowledge-and-training-resources.md).
+- **Status:** Proposed (consistent with the owner's instruction to follow the original intents and resources).
+
+### ADR-22 — Source register is a release gate
+- **Decision:** `data/knowledge/sources.json` lists every knowledge/training resource with licence status; `verify_sources.py --profile production` must pass for a release. Today it is intentionally blocked (OHCM extract; unverified NSO/IDSR permissions).
+- **Status:** Accepted in practice (implemented 2026-10-09).
+
 ---
 
 ## Open decisions (owner input)

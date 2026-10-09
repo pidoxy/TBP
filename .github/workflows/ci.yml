@@ -44,6 +44,10 @@ jobs:
           ../../node_modules/.bin/tsc --noEmit
           ../../node_modules/.bin/vitest run
           ../../node_modules/.bin/tsx scripts/generate-json-schema.ts --check
+      - name: Knowledge register (dev profile) — licences, checksums
+        run: |
+          python -m unittest discover -s scripts/knowledge -t scripts/knowledge
+          python scripts/knowledge/verify_sources.py   # warns on unverified licences; the release gate uses --profile production
       - name: Engine — safety layer (stdlib) and v1 service tests
         working-directory: services/engine
         run: |

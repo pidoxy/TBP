@@ -191,6 +191,9 @@ Access/export (JSON + PDF) · correction · deletion (hard delete patient + depe
 | Logging/monitoring | Auth events, privilege changes, exports, anomalies; alerts |
 | Testing | Cross-tenant suite; authz matrix tests; dependency scan; external pen test before pilot |
 
+### 8.0 Findings from repository history
+Public git history of `pidoxy/Engine` contains test uploads with the owner's personal documents (Engine `f2ecffd`, `patient_documents_storage/`). See [14 §6](14-knowledge-and-training-resources.md). Going forward uploads live in object storage, never in the repository, and `.storage/`, `patient_documents_storage/` and `temp_audio/` are ignored.
+
 ### 8.1 Threat model (STRIDE summary)
 | Threat | Example | Mitigation |
 |---|---|---|

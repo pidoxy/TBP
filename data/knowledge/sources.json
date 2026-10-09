@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "updated": "2026-10-09",
+  "notice": "Source register (FR-KB-06, docs/14). Every knowledge or training resource AidCare uses or intends to use is listed here with its licence/permission status. `permission` is VERIFIED only when the owner has recorded written permission or checked an open licence. `use` is the intended role; the production profile of scripts/knowledge/verify_sources.py refuses any in-repo source with use=production that is not VERIFIED. Statuses below are the engineering team's current best knowledge, NOT legal advice.",
+  "sources": [
+    {
+      "id": "KB-NSO-CHEW",
+      "title": "National Standing Orders for Community Health Extension Workers (CHEWs)",
+      "kind": "guideline",
+      "publisher": "Community Health Practitioners Registration Board of Nigeria (CHPRBN) with NPHCDA",
+      "edition": "2024 (as digitised: version 2024)",
+      "language": "en",
+      "status": "in-repo",
+      "use": "production",
+      "role": [
+        "retrieval:chw",
+        "retrieval:clinical",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "services/engine/data/source_documents/national_standing_orders_chew.json"
+      ],
+      "licence": "Government/professional-body publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Obtain written confirmation (CHPRBN/NPHCDA) that digitised derivative use in AidCare is permitted; record the document and date here.",
+      "notes": "Core source of the original product intent (BL-22). 8 sections, 181 retrieval chunks after chunking.",
+      "sha256": "18ba456dea1bc509a0d9d66053fef434e084525d82e2764b84fe80d0d4159e6c"
+    },
+    {
+      "id": "KB-NSO-CHO",
+      "title": "National Standing Orders for Community Health Officers (CHOs)",
+      "kind": "guideline",
+      "publisher": "CHPRBN with NPHCDA",
+      "edition": "2024 (as digitised: version 2024)",
+      "language": "en",
+      "status": "in-repo",
+      "use": "production",
+      "role": [
+        "retrieval:chw",
+        "retrieval:clinical",
+        "eval:retrieval"
+      ],
+      "paths": [
+        "services/engine/data/source_documents/national_standing_orders_cho.json"
+      ],
+      "licence": "Government/professional-body publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Same confirmation as KB-NSO-CHEW.",
+      "notes": "CHO section 5 has a partial file in history (cho_section_5_partial.json).",
+      "sha256": "184325680e7efb2a53af791c53cb88e22e018af5feb950f5756ffc0f3457c206"
+    },
+    {
+      "id": "KB-NSO-JCHEW",
+      "title": "National Standing Orders for Junior CHEWs (JCHEWs)",
+      "kind": "guideline",
+      "publisher": "CHPRBN with NPHCDA",
+      "edition": "2024",
+      "language": "en",
+      "status": "in-repo",
+      "use": "none",
+      "role": [],
+      "paths": [
+        "parsed/JCHEW_Standing_Orders.md",
+        "parsed/JCHEW_Structured_original.json"
+      ],
+      "licence": "Government/professional-body publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Decide scope (OQ-08); if included, same confirmation as other NSOs and add to the retrieval build.",
+      "notes": "Parsed but not in the retrieval index. The original PDFs were committed to public git history (Engine 7e1053b).",
+      "sha256": "82186ffab7d8af5d2215509af2c7118aa01bcb50c6995e839afa45309901671a"
+    },
+    {
+      "id": "KB-IDSR-NG",
+      "title": "Nigeria IDSR Guidelines (disease case definitions and public-health actions)",
+      "kind": "surveillance",
+      "publisher": "Nigeria Centre for Disease Control (NCDC) / Federal Ministry of Health",
+      "edition": "sections 2.6.1–2.6.5 only",
+      "language": "en",
+      "status": "in-repo",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "services/engine/data/medical/idsr_all_diseases_combined"
+      ],
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Confirm reuse terms with NCDC; extend beyond the 5 diseases (COVID-19, dengue, hepatitis B, Lassa fever, monkeypox) — the folder name claims 'all diseases' but only 5 are present.",
+      "notes": "Thin coverage (BD-15).",
+      "sha256": "f060015d0dddd9f74d76602b922a1572b02a37e18a959d0ef74b1ef1d3ed914f"
+    },
+    {
+      "id": "KB-OHCM-EXTRACT",
+      "title": "Oxford Handbook of Clinical Medicine (11th ed.) — 18 condition summaries extracted into JSON",
+      "kind": "textbook",
+      "publisher": "Oxford University Press",
+      "edition": "11th",
+      "language": "en",
+      "status": "in-repo",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "services/engine/data/source_documents/medical_textbook_data.json"
+      ],
+      "licence": "Commercial copyright (OUP). No permission recorded.",
+      "permission": "NOT_PERMITTED",
+      "action": "BLOCKER (HZ-23): obtain a written licence from OUP, or remove from the production index and replace with open/government sources (WHO, NEML, NSO). Until then the production profile fails.",
+      "notes": "Named in the 2025-08 vision document. Contains condition summaries (symptoms, diagnosis, treatment) with page references.",
+      "sha256": "defc4fe17f22b282ca9b33b43733f01a3e746174a3afc85ed8969f7c76b1ee0b"
+    },
+    {
+      "id": "KB-WHO-GUIDELINES",
+      "title": "WHO guidelines on disease management and triage (to be selected)",
+      "kind": "guideline",
+      "publisher": "World Health Organization",
+      "edition": "tbd",
+      "language": "en",
+      "status": "planned",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [],
+      "licence": "WHO publications are generally CC BY-NC-SA 3.0 IGO (non-commercial) — verify per document and intended commercial use",
+      "permission": "UNVERIFIED",
+      "action": "Select documents (e.g., IMCI, maternal/newborn danger signs), record licence per document, check the non-commercial clause against the business model.",
+      "notes": "Named in the 2025-08 vision document."
+    },
+    {
+      "id": "KB-NEML",
+      "title": "National Essential Medicines List (Nigeria) and local formularies",
+      "kind": "formulary",
+      "publisher": "Federal Ministry of Health, Nigeria",
+      "edition": "tbd (latest)",
+      "language": "en",
+      "status": "planned",
+      "use": "production",
+      "role": [
+        "retrieval:formulary"
+      ],
+      "paths": [],
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Obtain current edition and permission; required before FR-CLN-08 (medication reference) can ship. Needs clinical sign-off (OQ-13).",
+      "notes": "Named in the 2025-08 vision document."
+    },
+    {
+      "id": "KB-FEEDBACK",
+      "title": "Clinician corrections and flagged outputs",
+      "kind": "feedback",
+      "publisher": "AidCare users (organisations)",
+      "edition": "continuous",
+      "language": "mixed",
+      "status": "planned",
+      "use": "evaluation",
+      "role": [
+        "eval:triage",
+        "eval:redflag",
+        "kb-backlog"
+      ],
+      "paths": [],
+      "licence": "Owned by the organisation; use for evaluation requires consent/contract term",
+      "permission": "UNVERIFIED",
+      "action": "Define the consent/contract clause and de-identification rule before any feedback is exported to the evaluation set (FR-ADM-06).",
+      "notes": "No automatic model retraining (ADR-21)."
+    },
+    {
+      "id": "SPEECH-AFRISWITCHCARE",
+      "title": "AfriSwitchCare — medical code-switching speech dataset (10 African languages)",
+      "kind": "speech-dataset",
+      "publisher": "Intron Health (Hugging Face: intronhealth/afriswitchcare)",
+      "edition": "current",
+      "language": "ha,yo,ig,pcm+en",
+      "status": "planned",
+      "use": "evaluation",
+      "role": [
+        "eval:asr",
+        "eval:downstream"
+      ],
+      "paths": [],
+      "licence": "Per dataset card; access request required",
+      "permission": "UNVERIFIED",
+      "action": "Confirm access and licence terms, including whether fine-tuning (not just evaluation) is allowed.",
+      "notes": "Primary on-domain benchmark in the CodeSwitch work; the harness exists in the pidoxy/aidcare-codeswitch repo."
+    },
+    {
+      "id": "SPEECH-AFRISWITCH",
+      "title": "AfriSwitch — general African code-switching speech",
+      "kind": "speech-dataset",
+      "publisher": "Intron / community (Hugging Face)",
+      "edition": "current",
+      "language": "multiple",
+      "status": "planned",
+      "use": "evaluation",
+      "role": [
+        "eval:asr"
+      ],
+      "paths": [],
+      "licence": "Per dataset card",
+      "permission": "UNVERIFIED",
+      "action": "Check licence.",
+      "notes": "Breadth cross-check."
+    },
+    {
+      "id": "SPEECH-LYNGUAL-YO-EN",
+      "title": "LyngualLabs Yoruba–English code-switch audio",
+      "kind": "speech-dataset",
+      "publisher": "LyngualLabs (Hugging Face)",
+      "edition": "current",
+      "language": "yo+en",
+      "status": "planned",
+      "use": "evaluation",
+      "role": [
+        "eval:asr"
+      ],
+      "paths": [],
+      "licence": "Per dataset card",
+      "permission": "UNVERIFIED",
+      "action": "Check licence.",
+      "notes": "Honourable-mention cross-check from the challenge PRD."
+    },
+    {
+      "id": "SPEECH-OWN-CLIPS",
+      "title": "AidCare consented code-switch clips (validation slice and manifests)",
+      "kind": "speech-dataset",
+      "publisher": "AidCare (owner-recorded)",
+      "edition": "2026-08",
+      "language": "ha,yo,ig,pcm+en",
+      "status": "in-repo",
+      "use": "evaluation",
+      "role": [
+        "eval:asr",
+        "eval:downstream"
+      ],
+      "paths": [
+        "services/engine/data/codeswitch_samples/manifest.csv"
+      ],
+      "licence": "Owner-recorded; speaker consent must be on file before any sharing",
+      "permission": "UNVERIFIED",
+      "action": "Attach consent records per speaker (FR-MIX-10); keep audio out of git (currently untracked).",
+      "notes": "n = 1 validated clip so far; indicative only (docs/07 §9.3).",
+      "sha256": "6704a6d4b41d075ada5134f0da0d1a115f8a87b35f903d13fd6bc483fe481715"
+    },
+    {
+      "id": "SYN-CONVERSATIONS-10",
+      "title": "10 synthetic doctor–patient clinical-support conversations (+ CHEW triage script)",
+      "kind": "synthetic-dialogue",
+      "publisher": "Generated with ChatGPT for the owner (2025-05)",
+      "edition": "2025-05",
+      "language": "en",
+      "status": "planned",
+      "use": "evaluation",
+      "role": [
+        "eval:triage",
+        "eval:clinical",
+        "asr-test-script"
+      ],
+      "paths": [],
+      "licence": "Synthetic; check the generator's output terms before commercial use",
+      "permission": "UNVERIFIED",
+      "action": "Import into eval/ as fixtures (no PHI). Extend with clinician-authored cases (FR-MIX-08).",
+      "notes": "Source: owner's ChatGPT project, chat 'Digitising Medical Documents'."
+    }
+  ]
+}
