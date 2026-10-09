@@ -6,8 +6,11 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO / "eval" / "retrieval"))
-from run import evaluate, load_gold  # noqa: E402
+import importlib.util  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("eval_retrieval_run", REPO / "eval" / "retrieval" / "run.py")   # by path: eval/mixed/run.py has the same module name
+_mod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod)  # type: ignore[union-attr]
+evaluate, load_gold = _mod.evaluate, _mod.load_gold
 
 from aidcare_pipeline.kb.build import build  # noqa: E402
 from aidcare_pipeline.kb.chunks import read_chunks  # noqa: E402
