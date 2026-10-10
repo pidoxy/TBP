@@ -12,6 +12,7 @@ from .langdetect import detect
 from .referral import referral_for
 from .spoken import spoken_text
 from .dose_guard import guard, guard_text
+from .guard_io import clean_patient_text, coerce_recommendation, well_formed
 from .llm import LLM
 from .phrasebank import PhraseBank
 from .rag import Entry, Retriever
@@ -79,6 +80,13 @@ class TriageEngine:
         return user_turns >= MIN_USER_TURNS or words >= MIN_WORDS_SUFFICIENT
 
     # -- main entry -----------------------------------------------------------------------
+    @staticmethod
+    def _language_mismatch(lang: str, summary: str) -> bool:
+        """The reply was requested in a non-English language but came back confidently English (model ignored the instruction)."""
+        if lang == "en" or len(summary.split()) < 6: return False
+        got, _, conf = detect(summary)
+        return got == "en" and conf >= 0.6
+
     def turn(self, req: dict) -> dict:
         t0 = time.perf_counter(); stages: dict[str, int] = {}
         setting = req["language_setting"]
@@ -102,7 +110,9 @@ class TriageEngine:
                 return {"status": "ASKING", "next_question": q, "language": lang, "red_flags": [_hit_contract(h) for h in hits]}
 
         t = time.perf_counter()
-        ext = self.s.llm.complete_json("extract_symptoms", *prompts.extract_prompt(all_user), {"text": all_user})
+        llm_text = clean_patient_text(all_user)          # red-flag matching above used the original; the model sees defanged text
+        manual_c = clean_patient_text(manual, 4000) if manual else manual
+        ext = self.s.llm.complete_json("extract_symptoms", *prompts.extract_prompt(llm_text), {"text": llm_text})
         symptoms = list(dict.fromkeys(str(x).strip().lower() for x in ext.get("symptoms", []) if str(x).strip()))
         if setting == "mixed" and ext.get("dominant_language") in ("en", "ha", "yo", "ig", "pcm"):
             _, _, conf = detect(all_user)
@@ -121,14 +131,18 @@ class TriageEngine:
 
         t = time.perf_counter()
         docs = req.get("document_snippets", [])
-        rec = self.s.llm.complete_json(
-            "recommend", *prompts.recommend_prompt(symptoms, entries, req.get("patient_context"), manual, docs, setting, lang),
-            {"text": all_user, "symptoms": symptoms, "guidelines": [{"id": e.id} for e in entries], "language": lang},
+        docs_c = [{**d, "text": clean_patient_text(str(d.get("text", "")), 1000)} for d in docs]
+        call = lambda: self.s.llm.complete_json(
+            "recommend", *prompts.recommend_prompt(symptoms, entries, req.get("patient_context"), manual_c, docs_c, setting, lang),
+            {"text": llm_text, "symptoms": symptoms, "guidelines": [{"id": e.id} for e in entries], "language": lang},
         )
+        rec, repaired = coerce_recommendation(call()), False
+        if not well_formed(rec):                          # malformed answer: one retry, then conservative defaults below
+            rec, repaired = coerce_recommendation(call()), True
         stages["recommend"] = int((time.perf_counter() - t) * 1000)
 
         # Fail toward caution: an unknown/missing urgency is REFER, never ROUTINE.
-        llm_urg = rec.get("urgency_level") if rec.get("urgency_level") in URGENCY_ORDER else "REFER"
+        llm_urg = rec["urgency_level"] or "REFER"
         by_id = {e.id: e for e in entries}
         used = [by_id[i] for i in rec.get("used_guideline_ids", []) if i in by_id]   # citations ⊆ retrieved (HZ-03)
         summary = str(rec.get("summary_of_findings", "")).strip() or "Assessment could not be summarised; refer for assessment."
@@ -170,7 +184,7 @@ class TriageEngine:
             "retrieved_guidelines_summary": [e.summary() for e in entries], "triage_recommendation": recommendation, "care_note_en": care_note,
             "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
             "meta": {"models": {"extract": self.s.llm.model, "recommend": self.s.llm.model}, "promptVersion": self.s.settings.prompt_version,
-                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
+                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "llmRepaired": repaired, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
         }
         if detected: result["languages_detected"] = detected
         ctx = req.get("patient_context")
