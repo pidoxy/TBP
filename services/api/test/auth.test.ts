@@ -124,3 +124,16 @@ describe("sessions (TC-SEC-05, TC-ID-05)", () => {
     expect(ok.headers.get("access-control-allow-origin")).toBe("http://localhost:3000");
   });
 });
+
+describe("csrf token delivery (cross-subdomain deployments)", () => {
+  it("login, refresh and me return the same token that the cookie carries", async () => {
+    const { client } = await signupAndLogin(h);
+    const me = await client.get("/auth/me");
+    expect(typeof me.json.csrfToken).toBe("string"); expect(me.json.csrfToken).toBe(client.cookie("aid_csrf"));
+    const refreshed = await client.post("/auth/refresh");
+    expect(refreshed.status).toBe(200); expect(refreshed.json.csrfToken).toBe(client.cookie("aid_csrf"));
+    // a write that echoes only the returned token (no cookie access) is accepted
+    const who = new (client.constructor as any)(client.base); who.jar = new Map(client.jar);
+    expect((await who.req("POST", "/api/v1/auth/logout", {}, { csrf: false, headers: { "x-csrf-token": refreshed.json.csrfToken } })).status).toBe(204);
+  });
+});

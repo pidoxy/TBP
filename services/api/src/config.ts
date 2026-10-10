@@ -15,7 +15,14 @@ const Schema = z.object({
   ENGINE_URL: z.string().url().default("http://localhost:8000"),
   ENGINE_INTERNAL_KEY: z.string().min(16, "ENGINE_INTERNAL_KEY must be at least 16 chars"),
   ENGINE_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
-  STORAGE_DRIVER: z.enum(["fs", "memory"]).default("fs"),
+  STORAGE_DRIVER: z.enum(["fs", "memory", "s3"]).default("fs"),
+  STORAGE_ALLOW_FS_IN_PROD: bool.default("false"),
+  STORAGE_ENDPOINT: z.string().url().optional(),         // R2 / MinIO / any S3-compatible endpoint; omit for AWS S3
+  STORAGE_REGION: z.string().default("auto"),
+  STORAGE_BUCKET: z.string().optional(),
+  STORAGE_KEY_ID: z.string().optional(),
+  STORAGE_SECRET: z.string().optional(),
+  STORAGE_FORCE_PATH_STYLE: bool.default("false"),
   STORAGE_DIR: z.string().default("./.storage"),
   EMAIL_DRIVER: z.enum(["console", "smtp", "memory"]).default("console"),
   EMAIL_FROM: z.string().default("AidCare <no-reply@aidcare.pidoxy.com>"),
@@ -41,6 +48,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const c = parsed.data;
   const isProd = c.NODE_ENV === "production";
   if (isProd && c.CORS_ORIGIN.split(",").some((o) => o.trim() === "*")) throw new Error("CORS_ORIGIN must not be '*' in production");
+  if (c.STORAGE_DRIVER === "s3" && !(c.STORAGE_BUCKET && c.STORAGE_KEY_ID && c.STORAGE_SECRET)) throw new Error("STORAGE_DRIVER=s3 needs STORAGE_BUCKET, STORAGE_KEY_ID and STORAGE_SECRET");
+  if (isProd && c.STORAGE_DRIVER !== "s3" && !c.STORAGE_ALLOW_FS_IN_PROD) throw new Error("Production needs STORAGE_DRIVER=s3: container disks are wiped on every deploy and patient documents would be lost");
   return {
     ...c,
     isProd,

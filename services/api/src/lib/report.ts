@@ -1,7 +1,7 @@
 /** Consultation report + referral note content (FR-RPT-01/02), per the v2 print design. Pure functions over a plain model so they are unit-tested
  *  without a DB. Urgency is a shape and a word on paper — colour is extra — so photocopies and greyscale prints stay readable. */
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import PDFDocument from "pdfkit";
 import type { ClinicalSupportResponseV1, TriageRecommendationResponseV1 } from "@aidcare/contracts";
 
@@ -58,8 +58,10 @@ export function referralNoteText(m: ReportModel): string {
   return out;
 }
 
+/** Fonts live in services/api/assets/fonts. Source layout (src/lib) and the bundle (dist/) are both one or two levels below it. */
 function fonts() {
-  const dir = dirname(createRequire(__filename).resolve("@expo-google-fonts/noto-sans/package.json"));
+  const dir = [join(__dirname, "../assets/fonts"), join(__dirname, "../../assets/fonts")].find((d) => existsSync(join(d, "NotoSans_400Regular.ttf")));
+  if (!dir) throw new Error("PDF fonts not found (services/api/assets/fonts)");
   return { regular: join(dir, "NotoSans_400Regular.ttf"), semi: join(dir, "NotoSans_600SemiBold.ttf"), bold: join(dir, "NotoSans_700Bold.ttf") };
 }
 

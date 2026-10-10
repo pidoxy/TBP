@@ -1,0 +1,27 @@
+# Vercel CLI uploads only what the web build needs. Whitelist, not blacklist: private data (licensed knowledge extracts, review packs,
+# env files, reports, documents) must never be uploaded by accident.
+/*
+!/package.json
+!/package-lock.json
+!/turbo.json
+!/apps
+/apps/*
+!/apps/web
+!/apps/triage
+/apps/triage/*
+!/apps/triage/package.json
+!/packages
+!/services
+/services/*
+!/services/api
+/services/api/*
+!/services/api/package.json
+!/services/engine
+/services/engine/*
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+**/.vercel
+**/*.tsbuildinfo

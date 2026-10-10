@@ -7,21 +7,30 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng poppler-utils libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# INSTALL_ML=false builds a small image for PROVIDER_MODE=fake (local/CI); production must use INSTALL_ML=true.
-ARG INSTALL_ML=true
+# INSTALL_ML=true only if you enable the optional local MMS speech model (torch). The lexical knowledge base needs no ML libraries,
+# and Sahara / OpenAI / Gemini are API-based, so the default image stays small.
+ARG INSTALL_ML=false
 COPY services/engine/requirements.txt services/engine/requirements-ml.txt ./
 RUN pip install --upgrade pip \
     && if [ "$INSTALL_ML" = "true" ]; then pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements-ml.txt; fi \
     && pip install -r requirements.txt
 
 COPY services/engine/aidcare_pipeline ./aidcare_pipeline
-# Knowledge-base artifacts (built in CI from data/knowledge, WP-29) and shared safety assets.
-COPY services/engine/data/kb_chw ./data/kb_chw
-COPY services/engine/data/kb_clinical ./data/kb_clinical
 COPY packages/i18n/redflags ./i18n/redflags
+
+# Knowledge base: built deterministically from the source register. The full-text National Standing Orders extracts are NOT in git
+# (licence permission unverified, docs/14 A1): CI/CD supplies them as data/knowledge/raw/*.txt in the build context for licensed builds.
+# REQUIRE_FULLTEXT=true makes the build fail instead of silently shipping the weaker summary-only index (hit@3 0.68 vs 0.97).
+ARG REQUIRE_FULLTEXT=false
+COPY services/engine/data/source_documents ./services/engine/data/source_documents
+COPY services/engine/data/medical/idsr_all_diseases_combined ./services/engine/data/medical/idsr_all_diseases_combined
+COPY data/knowledge ./data/knowledge
+RUN python -m aidcare_pipeline.kb.build --repo-root /app --out /app/kb \
+    && if [ "$REQUIRE_FULLTEXT" = "true" ] && ! grep -q '"fulltext"' /app/kb/kb_manifest.json; then echo "REQUIRE_FULLTEXT set but no full-text sources were found in data/knowledge/raw" >&2; exit 1; fi \
+    && rm -rf /app/data/knowledge/raw
 ENV REDFLAG_LEXICON_PATH=/app/i18n/redflags/lexicon.json \
     PHRASEBANK_PATH=/app/i18n/redflags/phrasebank.json \
-    KB_INDEX_DIR=/app/data
+    KB_LEXICAL_DIR=/app/kb
 
 RUN useradd --create-home --uid 10001 app && chown -R app /app
 USER app

@@ -1,11 +1,31 @@
 {
-  "buildCommand": "npm run build",
-  "installCommand": "npm install",
-  "outputDirectory": ".next",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["fra1"],
-  "env": {
-    "NEXT_PUBLIC_API_URL": "https://api.theaidcare.com",
-    "NEXT_PUBLIC_WEBSOCKET_URL": "https://api.theaidcare.com"
-  }
+  "installCommand": "cd ../.. && npm ci --no-audit --no-fund --ignore-scripts --workspace=apps/web --workspace=packages/contracts --include-workspace-root",
+  "buildCommand": "npm run build",
+  "regions": [
+    "fra1"
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(svg|png|ico|mp3)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ]
 }

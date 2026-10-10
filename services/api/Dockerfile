@@ -34,6 +34,7 @@ ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages/database ./packages/database
 COPY --from=build /app/services/api/dist ./services/api/dist
+COPY --from=build /app/services/api/assets ./services/api/assets
 COPY --from=build /app/services/api/package.json ./services/api/package.json
 RUN useradd --create-home --uid 10001 app && mkdir -p /app/.storage && chown -R app /app/.storage
 USER app

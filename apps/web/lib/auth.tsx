@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
-import { api, ApiError } from './api';
+import { api, setCsrf, ApiError } from './api';
 import type { Me, Role } from './types';
 
 interface AuthState {
@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthState>(() => ({
     me, loading, reload,
     async signIn(email, password) { await api.post('/auth/login', { email, password }); await reload(); },
-    async signOut() { try { await api.post('/auth/logout'); } finally { setMe(null); } },
+    async signOut() { try { await api.post('/auth/logout'); } finally { setCsrf(undefined); setMe(null); } },
     can: (p) => !!me?.permissions.includes(p),
   }), [me, loading, reload]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

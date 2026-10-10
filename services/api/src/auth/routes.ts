@@ -37,7 +37,7 @@ export function authRoutes(d: Deps): Router {
     asyncHandler(async (req, res) => {
       const { user, tokens } = await auth.login(req, req.body.email, req.body.password);
       setAuthCookies(res, cfg, tokens);
-      res.json({ user });
+      res.json({ user, csrfToken: tokens.csrfToken });   // cross-subdomain: the web app cannot read this host's cookie, so it is also returned
     }));
 
   r.post("/refresh", mw.csrf, asyncHandler(async (req, res) => {
@@ -45,7 +45,7 @@ export function authRoutes(d: Deps): Router {
     if (!rt) throw authRequired("Session expired");
     const { user, tokens } = await auth.refresh(req, rt);
     setAuthCookies(res, cfg, tokens);
-    res.json({ user });
+    res.json({ user, csrfToken: tokens.csrfToken });
   }));
 
   r.post("/logout", mw.csrf, asyncHandler(async (req, res) => {
@@ -74,7 +74,7 @@ export function authRoutes(d: Deps): Router {
       // New browser session only for the invitee; an admin's existing cookies on this client are replaced
       // only if this request came from that same browser (which a real invitee's will not).
       setAuthCookies(res, cfg, tokens);
-      res.status(201).json({ user });
+      res.status(201).json({ user, csrfToken: tokens.csrfToken });
     }));
 
   r.get("/me", mw.authenticate, asyncHandler(async (req, res) => {
@@ -84,6 +84,7 @@ export function authRoutes(d: Deps): Router {
     res.json({
       user: publicUser(user),
       organization: org && { id: org.id, name: org.name, plan: org.plan },
+      csrfToken: parseCookies(req.headers.cookie)[names.csrf] ?? null,
       permissions: permissionsFor(user.role),
       featureFlags: { crossLanguage: cfg.FEATURE_CROSS_LANGUAGE, publicPersistence: cfg.FEATURE_PUBLIC_PERSISTENCE },
     });

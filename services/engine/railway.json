@@ -1,9 +1,5 @@
 {
   "$schema": "https://railway.app/railway.schema.json",
   "build": { "builder": "DOCKERFILE", "dockerfilePath": "services/engine/Dockerfile" },
-  "deploy": {
-    "restartPolicyType": "ON_FAILURE",
-    "restartPolicyMaxRetries": 5,
-    "healthcheckPath": "/health"
-  }
+  "deploy": { "startCommand": "sh -c 'exec uvicorn aidcare_pipeline.v1.app:create_app --factory --host :: --port ${PORT:-8080}'", "restartPolicyType": "ON_FAILURE", "restartPolicyMaxRetries": 5, "healthcheckPath": "/health" }
 }

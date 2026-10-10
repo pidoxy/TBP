@@ -71,3 +71,16 @@ describe('i18n t()', () => {
     expect(makeT('pcm')('nav.team')).toBe('Team');
   });
 });
+
+describe('CSRF across subdomains', () => {
+  it('echoes the token returned by login/me when its cookie belongs to another host', async () => {
+    const { request, setCsrf } = await import('../lib/api');
+    const seen: Record<string, string>[] = [];
+    const f = (async (_u: string, init?: RequestInit) => { seen.push({ ...(init?.headers as Record<string, string>) }); return new Response(JSON.stringify({ user: { id: 'u' }, csrfToken: 'tok-123' }), { status: 200, headers: { 'content-type': 'application/json' } }); }) as unknown as typeof fetch;
+    setCsrf(undefined);
+    await request('/auth/login', { method: 'POST', body: { email: 'a@b.c', password: 'x' } }, f);       // no token yet: nothing to echo
+    await request('/patients', { method: 'POST', body: { firstName: 'A' } }, f);                           // token captured from the login response
+    expect(seen[0]!['x-csrf-token']).not.toBe('tok-123'); expect(seen[1]!['x-csrf-token']).toBe('tok-123');
+    setCsrf(undefined);
+  });
+});
