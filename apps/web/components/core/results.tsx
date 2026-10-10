@@ -102,31 +102,55 @@ export function TriageResult({ r, chat }: { r: TriageRecommendationResponseV1; c
   );
 }
 
+type ItemNote = { decision: 'KEEP' | 'DISMISS'; note?: string };
+const parseItems = (raw?: string | null): Record<string, ItemNote> => {
+  try { const j = JSON.parse(raw ?? '{}') as { items?: { key: string; decision: 'KEEP' | 'DISMISS'; note?: string }[] }; return Object.fromEntries((j.items ?? []).map((i) => [i.key, { decision: i.decision, note: i.note }])); } catch { return {}; }
+};
+
 export function ClinicalResult({ r, chat }: { r: ClinicalSupportResponseV1; chat: Chat }) {
-  const t = useT(); const d = r.clinical_support_details;
+  const t = useT(); const d = r.clinical_support_details; const { can } = useAuth();
+  const [ann, setAnn] = useState<Record<string, ItemNote>>({}); const reviewed = chat.reviewState === 'REVIEWED';
+  const saved = parseItems(chat.reviewNote); const editable = can('messages.review') && !reviewed;
+  /** FR-CLN-05: per-item decision and note. Dismissed items are struck through; decisions are saved when the clinician reviews the whole output. */
+  const Item = ({ k, children }: { k: string; children: React.ReactNode }) => {
+    const a = (reviewed ? saved[k] : ann[k]) as ItemNote | undefined;
+    return (
+      <li className={cx(a?.decision === 'DISMISS' && 'opacity-60')}>
+        <div className={cx(a?.decision === 'DISMISS' && 'line-through')}>{children}</div>
+        {editable && (
+          <div className="mt-1 flex flex-wrap items-center gap-2" data-testid={`item-${k}`}>
+            <button type="button" aria-pressed={a?.decision === 'KEEP'} onClick={() => setAnn((m) => ({ ...m, [k]: { ...m[k], decision: m[k]?.decision === 'KEEP' ? undefined as never : 'KEEP' } }))} className={cx('min-h-11 rounded-md border-[1.5px] px-3 text-sm font-semibold', a?.decision === 'KEEP' ? 'border-ok-line bg-ok-tint text-ok-fg' : 'border-line bg-surface text-ink-2')}>{t('result.itemKeep')}</button>
+            <button type="button" aria-pressed={a?.decision === 'DISMISS'} onClick={() => setAnn((m) => ({ ...m, [k]: { ...m[k], decision: m[k]?.decision === 'DISMISS' ? undefined as never : 'DISMISS' } }))} className={cx('min-h-11 rounded-md border-[1.5px] px-3 text-sm font-semibold', a?.decision === 'DISMISS' ? 'border-act bg-act-tint text-act-fg' : 'border-line bg-surface text-ink-2')}>{t('result.itemDismiss')}</button>
+            <input aria-label={t('result.itemNote')} placeholder={t('result.itemNote')} maxLength={500} value={ann[k]?.note ?? ''} onChange={(e) => setAnn((m) => ({ ...m, [k]: { ...m[k], note: e.target.value } }))} className="min-h-11 min-w-0 flex-1 rounded-md border-[1.5px] border-line-strong bg-surface px-2 text-sm" />
+          </div>)}
+        {reviewed && a?.note && <p className="mt-0.5 text-sm italic text-ink-2">{t('result.itemNote')}: {a.note}</p>}
+      </li>
+    );
+  };
+  const items = Object.entries(ann).filter(([, v]) => v.decision || v.note?.trim()).map(([key, v]) => ({ key, decision: v.decision ?? 'KEEP', note: v.note?.trim() || undefined }));
   const alerts = [...d.alerts_and_flags, ...(r.rule_alerts ?? [])];
   const Sources = ({ s }: { s: string[] }) => <span className="mt-0.5 block font-mono text-[13px] text-muted">{t('clin.sources')}: {s.join(' · ')}</span>;
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (<div className="rounded-lg border-[1.5px] border-dashed border-line-strong bg-canvas p-3.5"><h3 className="mb-1.5 text-base font-bold">{title}</h3><ul className="space-y-2.5">{children}</ul></div>);
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
       {alerts.length > 0 && <div role="alert" className="rounded-lg border-2 border-ink bg-surface p-3"><div className="flex items-center gap-2 text-sm font-bold text-act-fg"><OctagonAlert size={18} aria-hidden="true" />{t('clin.alerts')}</div><ul className="mt-1 list-disc pl-5 text-base font-semibold">{alerts.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
-      {d.potential_conditions.length > 0 && <Section title={t('clin.conditions')}>{d.potential_conditions.map((c, i) => <li key={i}><b>{c.name}</b> — {c.reasoning}<Sources s={c.source_ref} /></li>)}</Section>}
-      {d.suggested_investigations.length > 0 && <Section title={t('clin.investigations')}>{d.suggested_investigations.map((c, i) => <li key={i}><b>{c.test}</b> — {c.rationale}<Sources s={c.source_ref} /></li>)}</Section>}
-      {d.medication_considerations_info.length > 0 && <Section title={t('clin.meds')}>{d.medication_considerations_info.map((c, i) => <li key={i}><b>{c.drug_class_or_info}</b> — {c.details}<Sources s={c.source_ref} /></li>)}</Section>}
+      {d.potential_conditions.length > 0 && <Section title={t('clin.conditions')}>{d.potential_conditions.map((c, i) => <Item key={i} k={`conditions:${i}`}><b>{c.name}</b> — {c.reasoning}<Sources s={c.source_ref} /></Item>)}</Section>}
+      {d.suggested_investigations.length > 0 && <Section title={t('clin.investigations')}>{d.suggested_investigations.map((c, i) => <Item key={i} k={`investigations:${i}`}><b>{c.test}</b> — {c.rationale}<Sources s={c.source_ref} /></Item>)}</Section>}
+      {d.medication_considerations_info.length > 0 && <Section title={t('clin.meds')}>{d.medication_considerations_info.map((c, i) => <Item key={i} k={`medications:${i}`}><b>{c.drug_class_or_info}</b> — {c.details}<Sources s={c.source_ref} /></Item>)}</Section>}
       <ContextUsed r={r} />
       <div><div className="text-sm font-semibold text-muted">{t('clin.summary')}</div><p className="text-base">{d.differential_summary_for_doctor}</p></div>
-      <ReviewBar chat={chat} />
+      <ReviewBar chat={chat} items={items} />
     </section>
   );
 }
 
 /** Review state + actions: clinicians accept/dismiss; anyone can report a problem. The AI-draft badge is dashed: AI text never looks official. */
-function ReviewBar({ chat }: { chat: Chat }) {
+function ReviewBar({ chat, items }: { chat: Chat; items?: { key: string; decision: 'KEEP' | 'DISMISS'; note?: string }[] }) {
   const t = useT(); const [state, setState] = useState(chat.reviewState); const [flagOpen, setFlagOpen] = useState(false); const [reason, setReason] = useState('INCORRECT'); const [note, setNote] = useState('');
   const [msg, setMsg] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
   async function review(action: 'ACCEPT' | 'DISMISS') {
     setErr(null);
-    try { await api.post(`/messages/${chat.id}/review`, { action, note: note || undefined }); setState('REVIEWED'); } catch (e) { setErr((e as ApiError).message); }
+    try { await api.post(`/messages/${chat.id}/review`, { action, note: note || undefined, items: items?.length ? items : undefined }); setState('REVIEWED'); } catch (e) { setErr((e as ApiError).message); }
   }
   async function flag() {
     setErr(null);

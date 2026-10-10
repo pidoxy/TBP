@@ -135,16 +135,18 @@ export function consultationRoutes(d: Deps): Router {
 
   // ── Review & flags ──
   r.post("/messages/:id/review", a, mw.csrf, mw.requirePerm("messages.review"),
-    validate({ params: idParam, body: z.object({ action: z.enum(["ACCEPT", "EDIT", "DISMISS"]), note: z.string().max(2000).optional(), edits: z.record(z.string(), z.unknown()).optional() }) }),
+    validate({ params: idParam, body: z.object({ action: z.enum(["ACCEPT", "EDIT", "DISMISS"]), note: z.string().max(2000).optional(), edits: z.record(z.string(), z.unknown()).optional(),
+      // FR-CLN-05: a decision (and optional note) on each item of the output, keyed like "conditions:0", "investigations:2", "medications:1"
+      items: z.array(z.object({ key: z.string().regex(/^(conditions|investigations|medications):\d{1,2}$/), decision: z.enum(["KEEP", "DISMISS"]), note: z.string().max(500).optional() }).strict()).max(40).optional() }) }),
     asyncHandler(async (req, res) => {
       const m = await db.chat.findFirst({ where: { id: (req.params.id as string), organizationId: req.auth!.orgId, sender: "SYSTEM" } });
       if (!m) throw notFound("Message");
       await loadConsultation(d, req, m.consultationId, { messages: true });
       const u = await db.chat.update({
         where: { id: m.id, organizationId: req.auth!.orgId },
-        data: { reviewState: "REVIEWED", reviewedById: req.auth!.userId, reviewedAt: new Date(), reviewNote: JSON.stringify({ action: req.body.action, note: req.body.note, edits: req.body.edits }) },
+        data: { reviewState: "REVIEWED", reviewedById: req.auth!.userId, reviewedAt: new Date(), reviewNote: JSON.stringify({ action: req.body.action, note: req.body.note, edits: req.body.edits, items: req.body.items }) },
       });
-      await audit(req, { action: "message.review", entityType: "message", entityId: m.id, metadata: { action: req.body.action } });
+      await audit(req, { action: "message.review", entityType: "message", entityId: m.id, metadata: { action: req.body.action, itemCount: req.body.items?.length ?? 0 } });
       events.emitToRoom(m.consultationId, "messageReviewed", { chatId: m.id, reviewState: "REVIEWED", by: req.auth!.userId });
       res.json(u);
     }));

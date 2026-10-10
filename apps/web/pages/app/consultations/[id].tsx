@@ -14,6 +14,8 @@ import { useRequireAuth } from '@/lib/auth';
 import { useT } from '@/lib/lang';
 import type { Chat, Consultation, LanguageSetting, Page, Patient } from '@/lib/types';
 import { useRoom } from '@/lib/useRoom';
+import { speech } from '@/lib/speechClient';
+import { readAutoplay, writeAutoplay } from '@/lib/autoplay';
 import type { VoiceResult } from '@/components/core/VoiceInput';
 
 const LANGS: LanguageSetting[] = ['EN', 'PCM', 'HA', 'YO', 'IG', 'MIXED'];
@@ -49,6 +51,19 @@ export default function ConsultationPage() {
     })();
     return () => { alive = false; };
   }, [id, me]);
+
+  // Optional read-aloud (FR-LANG-04): off by default, a per-device choice. Only results that arrive live are spoken, each at most once;
+  // results already on the page when it opened are never replayed. A browser that blocks audio without a tap just shows the Listen button's error.
+  const [autoplay, setAutoplay] = useState(false); const loadedIds = useRef<Set<string> | null>(null); const spoken = useRef<Set<string>>(new Set());
+  useEffect(() => { setAutoplay(readAutoplay()); }, []);
+  useEffect(() => { if (c && loadedIds.current === null) loadedIds.current = new Set(chats.map((m) => m.id)); }, [c, chats]);
+  useEffect(() => {
+    const m = chats[chats.length - 1];
+    if (!autoplay || !m || m.sender === 'USER' || !loadedIds.current || loadedIds.current.has(m.id) || spoken.current.has(m.id)) return;
+    const td = m.triageData as { status?: string; result?: { triage_recommendation?: { spoken_text?: string } } } | null;
+    if (td?.status !== 'COMPLETE' || !td.result?.triage_recommendation?.spoken_text) return;
+    spoken.current.add(m.id); void speech().play(m.id, t('speech.failed'));
+  }, [chats, autoplay, t]);
 
   const { connected } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
 
@@ -139,6 +154,8 @@ export default function ConsultationPage() {
               <div className="flex flex-col gap-4">
                 <Link href={`/app/patients/${patient.id}`} className="inline-flex min-h-12 items-center rounded-md border-[1.5px] border-line-strong px-4 font-semibold text-brand-800">{t('consult.patientRecord')}</Link>
                 {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{LANGS.map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
+                {canChat && c.mode === 'TRIAGE' && (
+                  <label className="flex min-h-12 items-center gap-3 text-base font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-800" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); writeAutoplay(e.target.checked); if (!e.target.checked) speech().stop(); }} />{t('consult.autoplay')}</label>)}
                 {can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}
                 {!done && can('consultations.escalate') && c.status === 'ACTIVE' && <Button variant="secondary" onClick={() => void escalate()}>{t('consult.escalate')}</Button>}
                 {!done && canChat && <Button variant="ghost" onClick={() => { setMenu(false); setConfirmEnd(true); }}>{t('consult.complete')}</Button>}

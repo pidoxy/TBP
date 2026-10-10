@@ -86,3 +86,30 @@ test.describe("consultation (health worker)", () => {
     await expect(page.getByText(/Spoken, transcribed by sahara/)).toBeVisible();
   });
 });
+
+test.describe("optional read-aloud (FR-LANG-04)", () => {
+  test("off by default; when on, a new result is spoken exactly once and earlier results are not replayed", async ({ page }) => {
+    await page.goto("/app");
+    const id = await emergencyConsultation(page);                      // a result that already exists when the page opens
+    const spoke: string[] = [];
+    page.on("request", (r) => { if (/\/messages\/[^/]+\/speech$/.test(r.url()) && r.method() === "POST") spoke.push(r.url()); });
+    await page.goto(`/app/consultations/${id}`);
+    await expect(page.getByRole("region", { name: /^Urgency:/ })).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(spoke).toHaveLength(0);                                      // default off, and history is never replayed
+
+    await page.getByRole("button", { name: "More options" }).click();
+    await page.getByLabel("Read new results aloud automatically").check();
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await expect(page.getByRole("region", { name: /^Urgency:/ })).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(spoke).toHaveLength(0);                                      // switched on, but nothing new has arrived
+
+    await api(page, "POST", `/consultations/${id}/turns`, { clientMsgId: `e2e-ap-${Date.now()}`, text: "he also has chest pain and cannot breathe", inputType: "TEXT" });
+    await expect.poll(() => spoke.length, { timeout: 15000 }).toBe(1);
+    await page.waitForTimeout(1500);
+    expect(spoke).toHaveLength(1);                                      // plays once
+    await page.evaluate(() => localStorage.removeItem("aid_autoplay"));
+  });
+});

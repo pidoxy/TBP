@@ -159,6 +159,19 @@ describe("clinical turn and review (TC-CLN-06, TC-CON-06)", () => {
     expect(rv.status).toBe(200); expect(rv.json).toMatchObject({ reviewState: "REVIEWED", reviewedById: expect.any(String) });
   });
 
+  it("clinician can keep, dismiss and annotate individual items; stored with the review (FR-CLN-05)", async () => {
+    const c = await start(clin, "CLINICAL");
+    const id = (await turn(clin, c.id, "fatigue and pallor")).json.response.id;
+    const items = [{ key: "conditions:0", decision: "KEEP", note: "fits the pallor" }, { key: "investigations:0", decision: "DISMISS" }];
+    expect((await clin.post(`/messages/${id}/review`, { action: "ACCEPT", items: [{ key: "bogus:1", decision: "KEEP" }] })).status).toBe(422);   // keys are validated
+    expect((await clin.post(`/messages/${id}/review`, { action: "ACCEPT", items: [{ key: "conditions:0", decision: "MAYBE" }] })).status).toBe(422);
+    const rv = await clin.post(`/messages/${id}/review`, { action: "ACCEPT", items });
+    expect(rv.status).toBe(200);
+    expect(JSON.parse(rv.json.reviewNote).items).toEqual(items);
+    const audit = await h.deps.unscopedDb.auditLog.findFirst({ where: { action: "message.review" }, orderBy: { createdAt: "desc" } });
+    expect(JSON.stringify(audit?.metadata)).not.toContain("fits the pallor");        // notes are clinical text: never copied into the audit log
+  });
+
   it("anyone with access can flag; the flag is stored", async () => {
     const c = await start(chw);
     const t = await turn(chw, c.id, "fever");

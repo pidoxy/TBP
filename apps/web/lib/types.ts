@@ -18,7 +18,7 @@ export interface Chat {
   triageData: ({ status: 'COMPLETE'; result: TriageRecommendationResponseV1 } | { status: 'ASKING'; next_question: string; language: string; red_flags: unknown[] }) | null;
   clinicalData: ClinicalSupportResponseV1 | null; urgencyLevel: Urgency | null; trafficLight: 'GREEN' | 'AMBER' | 'RED' | null; urgencySource: 'LLM' | 'RULE' | 'BOTH' | null;
   asrProvider?: string | null; asrModel?: string | null; asrLatencyMs?: number | null; asrFallbackUsed?: boolean;
-  reviewState: 'DRAFT' | 'REVIEWED'; clientMsgId: string | null; createdAt: string;
+  reviewState: 'DRAFT' | 'REVIEWED'; reviewNote?: string | null; clientMsgId: string | null; createdAt: string;
 }
 export interface Page<T> { items: T[]; nextCursor: string | null }
 export interface DocumentRow { id: string; originalFilename: string; mimeType: string; sizeBytes: number; status: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'COMPLETED_EMPTY' | 'FAILED'; hasText: boolean; uploadedAt: string }
