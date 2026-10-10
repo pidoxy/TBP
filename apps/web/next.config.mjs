@@ -19,7 +19,7 @@ const csp = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
-  `connect-src 'self' ${api} ${ws} ${wsOrigin(ws)}`,
+  `connect-src ${[...new Set(["'self'", api, ws, wsOrigin(ws)])].join(' ')}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-ancestors 'none'",

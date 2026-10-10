@@ -2,6 +2,7 @@
 
 **Scope:** how Core runs in the cloud and locally: topology, environments, configuration, secrets, CI/CD, observability, backup/DR, runbooks.
 **Starting point (from the repo today):** web on Vercel (`vercel.json`, region `fra1`, API at `https://api.theaidcare.com` — to be replaced by `api.aidcare.pidoxy.com`), API on Railway (`services/api/railway.json`: Dockerfile build, `preDeployCommand` = `prisma migrate deploy`, health check `/health`), Engine Docker image (Railway/DO/HF Spaces variants exist), Postgres unspecified, `docker-compose.yml` for local.
+**Current state and exact steps: [`deploy/README.md`](deploy/README.md)** (web is live on Vercel project `aidcare-core-web`; API/engine need owner accounts).
 **Decisions still open:** OQ-06 (database/object-storage host). Domain decided: `aidcare.pidoxy.com` (§11).
 
 ---

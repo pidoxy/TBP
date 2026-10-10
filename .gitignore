@@ -70,3 +70,8 @@ services/engine/.kb/
 e2e/.auth/
 test-results/
 playwright-report/
+
+# Vercel local link and scratch payloads
+.vercel/
+tmp/vercel/
+.vercel
