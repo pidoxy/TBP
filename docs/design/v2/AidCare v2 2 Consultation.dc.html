@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/font/lucide.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#eef0f5;font-family:'Be Vietnam Pro','Noto Sans',system-ui,sans-serif;color:#232136;-webkit-font-smoothing:antialiased}a{color:#065f46}a:hover{color:#047857}button{font-family:inherit;cursor:pointer}textarea{font-family:inherit}@keyframes acspin{to{transform:rotate(360deg)}}@keyframes acpulse{0%,100%{box-shadow:0 0 0 0 rgba(180,35,24,.5)}50%{box-shadow:0 0 0 9px rgba(180,35,24,0)}}@keyframes acdot{0%,80%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<div style="padding:56px;display:flex;flex-direction:column;gap:40px;width:1560px">
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+<div style="font:600 12px/1 'Noto Sans Mono',monospace;letter-spacing:.06em;color:#5c5b6e">AIDCARE CORE v2 · ROUND 2 OF 6</div>
+<div style="font:800 44px/1.15 'Be Vietnam Pro','Noto Sans'">Core consultation screen</div>
+<div style="font:400 18px/1.55 'Be Vietnam Pro','Noto Sans';color:#4b4a5c;text-wrap:pretty">Clickable at 360 × 640. Tap Speak to walk the golden path, or jump to any state with the controls. The result always scrolls to the top of the thread so urgency, destination and the first action sit in the first screen.</div>
+</div>
+<div style="display:flex;gap:10px;font:500 13px/1.4 'Be Vietnam Pro','Noto Sans'">
+<a href="AidCare v2 1 Foundations.dc.html" style="padding:10px 14px;border:1px solid #dcdbe6;border-radius:10px;background:#fff;text-decoration:none">← 1 Foundations</a>
+<a href="AidCare v2 3 App Screens.dc.html" style="padding:10px 14px;border:1px solid #dcdbe6;border-radius:10px;background:#fff;text-decoration:none">3 App screens →</a>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:300px 392px minmax(0,1fr);gap:40px;align-items:start">
+
+<!-- CONTROLS -->
+<div style="background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font:700 16px 'Be Vietnam Pro','Noto Sans'">Prototype controls</div><button onClick="{{ restart }}" style="border:1px solid #dcdbe6;background:#fff;border-radius:8px;padding:6px 10px;font:600 12px 'Be Vietnam Pro','Noto Sans'">Restart</button></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 11px 'Noto Sans Mono';letter-spacing:.05em;color:#5c5b6e">FLOW STEP</div>
+<div style="display:flex;flex-direction:column;gap:3px">
+<sc-for list="{{ stepItems }}" as="it" hint-placeholder-count="9"><button onClick="{{ it.on }}" style="text-align:left;border:0;border-radius:8px;padding:8px 10px;font:500 13px 'Be Vietnam Pro','Noto Sans';background:{{ it.bg }};color:{{ it.fg }}">{{ it.label }}</button></sc-for>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 11px 'Noto Sans Mono';letter-spacing:.05em;color:#5c5b6e">RESULT</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><sc-for list="{{ urgItems }}" as="it" hint-placeholder-count="4"><button onClick="{{ it.on }}" style="border:0;border-radius:8px;padding:8px;font:600 12px 'Be Vietnam Pro','Noto Sans';background:{{ it.bg }};color:{{ it.fg }}">{{ it.label }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 11px 'Noto Sans Mono';letter-spacing:.05em;color:#5c5b6e">APP LANGUAGE</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ langItems }}" as="it" hint-placeholder-count="5"><button onClick="{{ it.on }}" style="border:0;border-radius:8px;padding:8px 10px;font:600 12px 'Be Vietnam Pro','Noto Sans';background:{{ it.bg }};color:{{ it.fg }}">{{ it.label }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 11px 'Noto Sans Mono';letter-spacing:.05em;color:#5c5b6e">VIEW</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><sc-for list="{{ viewItems }}" as="it" hint-placeholder-count="2"><button onClick="{{ it.on }}" style="border:0;border-radius:8px;padding:8px;font:600 12px 'Be Vietnam Pro','Noto Sans';background:{{ it.bg }};color:{{ it.fg }}">{{ it.label }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 11px 'Noto Sans Mono';letter-spacing:.05em;color:#5c5b6e">LISTEN</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><sc-for list="{{ listenItems }}" as="it" hint-placeholder-count="4"><button onClick="{{ it.on }}" style="border:0;border-radius:8px;padding:8px;font:600 12px 'Be Vietnam Pro','Noto Sans';background:{{ it.bg }};color:{{ it.fg }}">{{ it.label }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 11px 'Noto Sans Mono';letter-spacing:.05em;color:#5c5b6e">FAILURE / SYSTEM STATE</div>
+<div style="display:flex;flex-direction:column;gap:3px"><sc-for list="{{ sysItems }}" as="it" hint-placeholder-count="6"><button onClick="{{ it.on }}" style="text-align:left;border:0;border-radius:8px;padding:8px 10px;font:500 13px 'Be Vietnam Pro','Noto Sans';background:{{ it.bg }};color:{{ it.fg }}">{{ it.label }}</button></sc-for></div></div>
+</div>
+
+<!-- PHONE -->
+<div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+<div style="width:376px;padding:8px;border-radius:36px;background:#232136;box-shadow:0 30px 60px rgba(35,33,54,.25)">
+<div style="border-radius:28px;overflow:hidden;background:#fff">
+<div style="height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:600 12px 'Be Vietnam Pro','Noto Sans';color:#232136;background:#fff"><span>10:44</span><span style="display:flex;gap:6px;align-items:center"><span style="font:600 11px 'Be Vietnam Pro','Noto Sans'">3G</span><i class="icon-signal-medium" aria-hidden="true" style="display:inline-block;font-size:14px;line-height:1;width:14px;height:14px;text-align:center;color:#232136"></i><i class="icon-battery-medium" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;color:#232136"></i></span></div>
+<div style="width:360px;height:640px;display:flex;flex-direction:column;background:#f8f8fb;position:relative;overflow:hidden">
+
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px;background:#fff;border-bottom:1px solid #ebeaf2">
+<button aria-label="Back to consultations" style="width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center"><i class="icon-chevron-left" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#232136"></i></button>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div style="font:700 16px/1.3 'Be Vietnam Pro','Noto Sans';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Amina Bello</div>
+<div style="display:flex;align-items:center;gap:6px;font:500 13px/1.3 'Be Vietnam Pro','Noto Sans';color:#5c5b6e"><span style="width:7px;height:7px;border-radius:50%;background:#059669;flex:none"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.meta }}</span></div>
+</div>
+<span style="display:flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:999px;background:#fdecea;color:#8a1c12;font:700 12px 'Be Vietnam Pro','Noto Sans';flex:none"><i class="icon-pill" aria-hidden="true" style="display:inline-block;font-size:13px;line-height:1;width:13px;height:13px;text-align:center"></i>Penicillin</span>
+<sc-if value="{{ showDraftChip }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toEnglish }}" aria-label="{{ t.draftBanner }}" style="flex:none;height:28px;padding:0 7px;margin-left:4px;border:0;border-radius:999px;background:#f3eefc;color:#3b2a6b;display:flex;align-items:center;gap:3px;font:700 12px 'Be Vietnam Pro','Noto Sans'"><i class="icon-languages" aria-hidden="true" style="font-size:13px"></i>Draft</button></sc-if>
+<button onClick="{{ toggleMenu }}" aria-label="More actions" style="width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center"><i class="icon-ellipsis-vertical" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#232136"></i></button>
+</div>
+
+<sc-if value="{{ showDraft }}" hint-placeholder-val="{{ false }}"><div style="flex:none;display:flex;gap:8px;align-items:center;padding:7px 12px;background:#f3eefc;color:#3b2a6b;font:500 13px/1.4 'Be Vietnam Pro','Noto Sans'"><i class="icon-languages" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none"></i><span style="flex:1">{{ t.draftBanner }}</span><button onClick="{{ toEnglish }}" style="border:0;background:none;padding:6px 0;font:700 13px 'Be Vietnam Pro','Noto Sans';color:#3b2a6b;text-decoration:underline;flex:none">{{ t.showEnglish }}</button></div></sc-if>
+<sc-if value="{{ isReconnecting }}" hint-placeholder-val="{{ false }}"><div role="status" style="flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#232136;color:#fff;font:500 13px/1.4 'Be Vietnam Pro','Noto Sans'"><span style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:acspin .9s linear infinite;flex:none"></span>{{ t.reconnecting }}</div></sc-if>
+<sc-if value="{{ isEscalated }}" hint-placeholder-val="{{ false }}"><div role="status" style="flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#eef0ff;color:#3730a3;font:500 13px/1.4 'Be Vietnam Pro','Noto Sans';border-bottom:1px solid #dcdfff"><i class="icon-bell-ring" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none"></i>{{ t.escalated }}</div></sc-if>
+
+<div ref="{{ threadRef }}" aria-live="polite" style="flex:1;overflow-y:auto;position:relative;padding:12px 12px 16px;display:flex;flex-direction:column;gap:10px">
+
+<sc-if value="{{ showIntro }}" hint-placeholder-val="{{ true }}">
+<div style="margin:24px 4px 0;padding:20px 18px;border-radius:20px;border:1.5px dashed #dcdbe6;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<span style="width:56px;height:56px;border-radius:50%;background:#eaf5ef;display:flex;align-items:center;justify-content:center"><i class="icon-mic" aria-hidden="true" style="display:inline-block;font-size:26px;line-height:1;width:26px;height:26px;text-align:center;color:#065f46"></i></span>
+<div style="font:700 18px/1.4 'Be Vietnam Pro','Noto Sans'">{{ t.introTitle }}</div>
+<div style="font:400 15px/1.55 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ t.introBody }}</div>
+<div style="font:500 13px/1.5 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">{{ t.audioNote }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showUser1 }}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-end;max-width:88%;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+<div style="background:#065f46;color:#fff;border-radius:20px 16px 4px 16px;padding:10px 14px;font:400 16px/1.5 'Be Vietnam Pro','Noto Sans';outline:{{ failOutline }}">abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning
+<div style="display:flex;gap:6px;align-items:center;margin-top:6px;font:500 13px/1.4 'Be Vietnam Pro','Noto Sans';color:#cfe9dc"><i class="icon-mic" aria-hidden="true" style="display:inline-block;font-size:14px;line-height:1;width:14px;height:14px;text-align:center;flex:none"></i>{{ t.transcribedBy }}</div></div>
+<sc-if value="{{ user1Failed }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:8px;font:600 14px 'Be Vietnam Pro','Noto Sans';color:#8a1c12"><i class="icon-circle-alert" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center"></i>{{ t.failed }}<button onClick="{{ retrySend }}" style="height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #b42318;background:#fff;color:#8a1c12;font:700 14px 'Be Vietnam Pro','Noto Sans'">{{ t.retry }}</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-for list="{{ history }}" as="h" hint-placeholder-count="0">
+<div style="align-self:flex-start;max-width:88%;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid #ebeaf2;font:500 14px/1.45 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ h.q }}</div>
+<div style="align-self:flex-end;padding:8px 14px;border-radius:20px 16px 4px 16px;background:#065f46;color:#fff;font:600 15px/1.4 'Be Vietnam Pro','Noto Sans'">{{ h.a }}</div>
+</sc-for>
+
+<sc-if value="{{ isThinking }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="align-self:flex-start;max-width:90%;padding:14px 16px;border-radius:20px;background:#fff;border:1px solid #ebeaf2;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:10px;font:600 15px/1.4 'Be Vietnam Pro','Noto Sans'"><span style="display:flex;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:#065f46;animation:acdot 1.2s infinite"></span><span style="width:7px;height:7px;border-radius:50%;background:#065f46;animation:acdot 1.2s .2s infinite"></span><span style="width:7px;height:7px;border-radius:50%;background:#065f46;animation:acdot 1.2s .4s infinite"></span></span>{{ t.thinking }}</div>
+<sc-if value="{{ showLongHint }}" hint-placeholder-val="{{ false }}"><div style="font:400 14px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ elapsedLabel }} · {{ t.stillWorking }}</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isUnavailable }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:#eef0ff;color:#3730a3;font:400 14px/1.5 'Be Vietnam Pro','Noto Sans'"><i class="icon-cloud-off" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;flex:none;margin-top:2px"></i><div style="display:flex;flex-direction:column;gap:8px"><span>{{ t.unavailable }}</span><button style="align-self:flex-start;height:40px;padding:0 14px;border-radius:9px;border:1.5px solid #3730a3;background:#fff;color:#3730a3;font:700 14px 'Be Vietnam Pro','Noto Sans'">{{ t.retryAi }}</button></div></div>
+</sc-if>
+
+<sc-if value="{{ showResult }}" hint-placeholder-val="{{ false }}">
+<div ref="{{ resultRef }}" role="region" aria-label="{{ resultAria }}" style="background:#fff;border-radius:20px;overflow:hidden;border:2px solid {{ cardBorder }};box-shadow:0 1px 2px rgba(35,33,54,.08),0 2px 6px rgba(35,33,54,.06);flex:none">
+<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 10px 10px 12px;background:{{ bandBg }};color:{{ bandFg }}">
+<i class="{{ bandIcon }}" aria-hidden="true" style="display:inline-block;font-size:30px;line-height:1;width:30px;height:30px;text-align:center;flex:none"></i>
+<div style="flex:1;min-width:0"><div style="font:800 22px/1.25 'Be Vietnam Pro','Noto Sans'">{{ bandWord }}</div><div style="font:600 14px/1.35 'Be Vietnam Pro','Noto Sans'">{{ bandSub }}</div><sc-if value="{{ isAct }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:5px;margin-top:3px;font:600 13px/1.3 'Be Vietnam Pro','Noto Sans'"><i class="icon-flag" aria-hidden="true" style="font-size:13px;flex:none"></i>{{ t.safetyRaised }}</div></sc-if></div>
+<sc-if value="{{ listenIdle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ listenClick }}" aria-label="Listen to this result" style="flex:none;height:44px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(35,33,54,.25);background:#fff;color:#232136;display:flex;align-items:center;gap:6px;font:700 14px 'Be Vietnam Pro','Noto Sans'"><i class="icon-volume-2" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;color:#232136"></i>{{ t.listen }}</button></sc-if>
+<sc-if value="{{ listenPreparing }}" hint-placeholder-val="{{ false }}"><button onClick="{{ listenClick }}" aria-busy="true" style="flex:none;height:44px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(35,33,54,.25);background:#fff;color:#4b4a5c;display:flex;align-items:center;gap:6px;font:700 14px 'Be Vietnam Pro','Noto Sans'"><span style="width:14px;height:14px;border-radius:50%;border:2.5px solid #ebeaf2;border-top-color:#065f46;animation:acspin .9s linear infinite"></span>{{ t.preparing }}</button></sc-if>
+<sc-if value="{{ listenPlaying }}" hint-placeholder-val="{{ false }}"><button onClick="{{ listenClick }}" aria-pressed="true" style="flex:none;height:44px;padding:0 12px;border-radius:999px;border:1.5px solid #232136;background:#232136;color:#fff;display:flex;align-items:center;gap:8px;font:700 14px 'Be Vietnam Pro','Noto Sans'"><span style="width:11px;height:11px;background:#fff;border-radius:2px"></span>{{ t.stopL }}<span style="width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;display:block"><span style="display:block;height:100%;width:{{ listenPct }}%;background:#fff"></span></span></button></sc-if>
+</div>
+
+<div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px">
+<sc-if value="{{ listenError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:8px;align-items:center;font:600 14px 'Be Vietnam Pro','Noto Sans';color:#8a1c12"><i class="icon-circle-alert" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none"></i>{{ t.listenErr }}<button onClick="{{ listenClick }}" style="border:0;background:none;padding:6px 0;color:#8a1c12;font:700 14px 'Be Vietnam Pro','Noto Sans';text-decoration:underline">{{ t.tryAgain }}</button></div></sc-if>
+<sc-if value="{{ isUnavailable }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#eef0ff;color:#3730a3;font:600 13px 'Be Vietnam Pro','Noto Sans'">{{ t.rulesOnly }}</span></sc-if>
+
+<sc-if value="{{ isNomatch }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#fff3d1;color:#5a3500"><div style="font:700 16px/1.4 'Be Vietnam Pro','Noto Sans'">{{ t.nomatchTitle }}</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans'">{{ t.nomatchBody }}</div></div></sc-if>
+
+<sc-if value="{{ isAct }}" hint-placeholder-val="{{ true }}">
+<div role="note" aria-label="Official guidance" style="background:#fffdf8;border:1.5px solid #232136;border-radius:4px;box-shadow:3px 3px 0 #232136">
+<div style="display:flex;align-items:center;gap:8px;padding:6px 12px;font:700 13px 'Be Vietnam Pro','Noto Sans';background:#232136;color:#fff"><i class="icon-shield-check" aria-hidden="true" style="display:inline-block;font-size:15px;line-height:1;width:15px;height:15px;text-align:center"></i>{{ t.official }}</div>
+<div style="padding:8px 12px;display:flex;flex-direction:column;gap:4px">
+<div style="font:700 17px/1.45 'Be Vietnam Pro','Noto Sans'">{{ officialLocal }}</div>
+<sc-if value="{{ showOfficialEn }}" hint-placeholder-val="{{ true }}"><div style="font:500 16px/1.45 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">English: {{ officialEn }}</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasDest }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border:2px solid #232136;border-radius:14px">
+<i class="{{ destIcon }}" aria-hidden="true" style="display:inline-block;font-size:34px;line-height:1;width:34px;height:34px;text-align:center;color:#232136;flex:none"></i>
+<div style="flex:1;min-width:0"><div style="font:600 14px/1.3 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">{{ t.goTo }}</div><div style="font:800 18px/1.3 'Be Vietnam Pro','Noto Sans'">{{ destName }}</div></div>
+<i class="icon-arrow-right" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#232136;flex:none"></i>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ visibleSteps }}" as="s" hint-placeholder-count="1">
+<div style="display:flex;gap:12px;align-items:flex-start"><span style="width:30px;height:30px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans';flex:none">{{ s.n }}</span><div style="font:500 16px/1.45 'Be Vietnam Pro','Noto Sans';padding-top:3px">{{ s.text }}</div></div>
+</sc-for>
+</div>
+
+<sc-if value="{{ expanded }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{ hasWarnings }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 15px 'Be Vietnam Pro','Noto Sans'">{{ t.warnTitle }}</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ warnings }}" as="w" hint-placeholder-count="2"><span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1.5px solid #b42318;color:#8a1c12;font:600 14px 'Be Vietnam Pro','Noto Sans'"><i class="{{ w.icon }}" aria-hidden="true" style="display:inline-block;font-size:15px;line-height:1;width:15px;height:15px;text-align:center"></i>{{ w.label }}</span></sc-for></div></div></sc-if>
+<sc-if value="{{ isMonitor }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:#e2f3e8;color:#14532d;font:500 15px/1.5 'Be Vietnam Pro','Noto Sans'"><i class="icon-calendar-clock" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;flex:none;margin-top:3px"></i><span>{{ t.comeBack }}</span></div></sc-if>
+<div style="display:flex;gap:8px;align-items:flex-start;font:400 14px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c"><i class="icon-book-open" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none;margin-top:3px"></i><div><b>{{ t.source }}:</b> {{ sourceLine }}</div></div>
+<div style="font:400 14px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ t.guidanceOnly }}</div>
+</div>
+</sc-if>
+
+<button onClick="{{ toggleExpand }}" aria-expanded="{{ expandedStr }}" style="height:44px;border-radius:10px;border:1.5px solid #ebeaf2;background:#f8f8fb;display:flex;align-items:center;justify-content:center;gap:6px;font:600 15px 'Be Vietnam Pro','Noto Sans';color:#232136">{{ expandLabel }}<i class="{{ expandIcon }}" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;color:#232136"></i></button>
+
+<sc-if value="{{ isClinician }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:14px;background:#f8f8fb;border:1px solid #ebeaf2">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:700 16px 'Be Vietnam Pro','Noto Sans'">Clinical support</div><div style="font:500 12px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Clinician view</div></div>
+<div style="display:flex;gap:8px;padding:10px 12px;border-radius:10px;background:#fdecea;color:#7a1810;font:500 14px/1.45 'Be Vietnam Pro','Noto Sans'"><i class="icon-triangle-alert" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none;margin-top:3px"></i><div><b>Alert:</b> penicillin allergy recorded. Check before any penicillin-class antibiotic. <span style="font:600 12px 'Noto Sans Mono';padding:1px 6px;border-radius:4px;background:#fff">Patient record</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 14px 'Be Vietnam Pro','Noto Sans'">Conditions to consider <span style="font-weight:400;color:#5c5b6e">· not a diagnosis</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font:400 15px/1.45 'Be Vietnam Pro','Noto Sans'"><span>Severe pneumonia</span><span style="font:600 12px 'Noto Sans Mono';padding:2px 6px;border-radius:4px;background:#fff;border:1px solid #ebeaf2;height:max-content">SO §5.4</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font:400 15px/1.45 'Be Vietnam Pro','Noto Sans'"><span>Malaria with respiratory distress</span><span style="font:600 12px 'Noto Sans Mono';padding:2px 6px;border-radius:4px;background:#fff;border:1px solid #ebeaf2;height:max-content">SO §2.1</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 14px 'Be Vietnam Pro','Noto Sans'">Investigations</div><div style="font:400 15px/1.55 'Be Vietnam Pro','Noto Sans'">Count breaths for one full minute · SpO₂ if available · Malaria RDT</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 14px 'Be Vietnam Pro','Noto Sans'">Medication information</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans'">Pre-referral options listed in SO §5.4. Information only; no doses shown. <span style="font:600 12px 'Noto Sans Mono';padding:2px 6px;border-radius:4px;background:#fff;border:1px solid #ebeaf2">SO §5.4</span></div></div>
+<sc-if value="{{ notReviewed }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid #ebeaf2">
+<input placeholder="Note (optional)" style="height:44px;border:1.5px solid #8b8aa0;border-radius:10px;padding:0 12px;font:400 15px 'Be Vietnam Pro','Noto Sans'"></input>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button onClick="{{ accept }}" style="height:48px;border:0;border-radius:10px;background:#065f46;color:#fff;font:700 15px 'Be Vietnam Pro','Noto Sans';display:flex;align-items:center;justify-content:center;gap:6px"><i class="icon-check" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;color:#fff"></i>Accept</button><button onClick="{{ dismiss }}" style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;font:700 15px 'Be Vietnam Pro','Noto Sans'">Dismiss</button></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #ebeaf2">
+<sc-if value="{{ notReviewed }}" hint-placeholder-val="{{ true }}"><span style="padding:4px 10px;border-radius:999px;background:#fff3d1;color:#6b3f00;border:1px dashed #c48a1a;font:600 13px 'Be Vietnam Pro','Noto Sans'">{{ t.aiDraft }}</span></sc-if>
+<sc-if value="{{ isAccepted }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#eaf5ef;color:#065f46;font:600 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-badge-check" aria-hidden="true" style="display:inline-block;font-size:14px;line-height:1;width:14px;height:14px;text-align:center"></i>Accepted by Chidi Demo · just now</span></sc-if>
+<sc-if value="{{ isDismissed }}" hint-placeholder-val="{{ false }}"><span style="padding:4px 10px;border-radius:999px;background:#f1f1f6;color:#4b4a5c;font:600 13px 'Be Vietnam Pro','Noto Sans'">Dismissed by Chidi Demo · see note</span></sc-if>
+<span style="font:500 14px 'Be Vietnam Pro','Noto Sans';color:#065f46;text-decoration:underline;padding:6px 0">{{ t.reportProb }}</span>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+<button style="height:44px;border-radius:10px;border:1.5px solid #ebeaf2;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;font:600 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-file-down" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;color:#232136"></i>PDF</button>
+<button style="height:44px;border-radius:10px;border:1.5px solid #ebeaf2;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;font:600 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-copy" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;color:#232136;flex:none"></i>{{ t.copyNote }}</button>
+<button style="height:44px;border-radius:10px;border:1.5px solid #ebeaf2;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;font:600 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-message-circle" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;color:#232136"></i>WhatsApp</button>
+</div>
+</div>
+</div>
+<div style="height:120px;flex:none"></div>
+</sc-if>
+</div>
+
+<sc-if value="{{ showQCard }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-labelledby="qtext" style="flex:none;margin:0 8px 8px;padding:14px;border-radius:20px;background:#fff;border:2px solid #065f46;box-shadow:0 -4px 16px rgba(35,33,54,.08);display:flex;flex-direction:column;gap:10px">
+<div style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#065f46">{{ t.question }} {{ qNum }} {{ t.ofAbout }}</div>
+<div id="qtext" style="font:700 19px/1.4 'Be Vietnam Pro','Noto Sans'">{{ qText }}</div>
+<div role="radiogroup" style="display:grid;grid-template-columns:{{ qCols }};gap:8px">
+<sc-for list="{{ qAnswers }}" as="a" hint-placeholder-count="3"><button role="radio" aria-checked="false" onClick="{{ a.on }}" style="min-height:52px;padding:6px 8px;border:0;border-radius:14px;background:#065f46;color:#fff;font:700 16px/1.3 'Be Vietnam Pro','Noto Sans'">{{ a.label }}</button></sc-for>
+</div>
+<div style="font:400 13px/1.4 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">{{ t.orTypeSpeak }}</div>
+</div>
+</sc-if>
+
+<div style="flex:none;background:#fff;border-top:1px solid #ebeaf2;box-shadow:0 -4px 16px rgba(35,33,54,.06);padding:10px 12px 12px">
+<sc-if value="{{ cDefault }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px">
+<button onClick="{{ speak }}" style="flex:1;height:56px;border:0;border-radius:14px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px 'Be Vietnam Pro','Noto Sans'"><i class="icon-mic" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#fff"></i>{{ t.speak }}</button>
+<button onClick="{{ openType }}" aria-label="{{ t.type }}" style="width:auto;padding:0 14px;height:56px;border-radius:14px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;gap:6px;font:600 15px 'Be Vietnam Pro','Noto Sans'"><i class="icon-keyboard" aria-hidden="true" style="display:inline-block;font-size:20px;line-height:1;width:20px;height:20px;text-align:center;color:#232136"></i>{{ t.type }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ cRecording }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ notTranscribing }}" hint-placeholder-val="{{ true }}">
+<div role="status" style="display:flex;gap:8px;align-items:center;height:56px;padding:0 6px 0 14px;border-radius:14px;background:#fdecea;border:1.5px solid #b42318">
+<span style="width:14px;height:14px;border-radius:50%;background:#b42318;animation:acpulse 1.4s infinite;flex:none"></span>
+<div style="flex:1;font:700 16px 'Be Vietnam Pro','Noto Sans';color:#8a1c12">{{ t.recording }} {{ recLabel }}</div>
+<button onClick="{{ cancelRec }}" style="height:44px;padding:0 10px;border:0;background:none;font:600 15px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ t.cancel }}</button>
+<button onClick="{{ stopRec }}" style="height:44px;padding:0 14px;border:0;border-radius:9px;background:#b42318;color:#fff;display:flex;align-items:center;gap:6px;font:700 15px 'Be Vietnam Pro','Noto Sans'"><span style="width:11px;height:11px;background:#fff;border-radius:2px"></span>{{ t.stop }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ transcribing }}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;gap:10px;align-items:center;height:56px;padding:0 14px;border-radius:14px;background:#f8f8fb;font:600 15px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c"><span style="width:18px;height:18px;border-radius:50%;border:2.5px solid #cfe9dc;border-top-color:#065f46;animation:acspin .9s linear infinite;flex:none"></span>{{ t.transcribing }}</div></sc-if>
+</sc-if>
+<sc-if value="{{ cTranscript }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:6px;align-items:flex-start;font:600 14px/1.4 'Be Vietnam Pro','Noto Sans';color:#5a3500;background:#fff3d1;padding:8px 10px;border-radius:8px"><i class="icon-pencil" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none;margin-top:2px"></i>{{ t.checkText }}</div>
+<textarea style="height:76px;border:2px solid #065f46;border-radius:10px;padding:8px 12px;font:400 16px/1.5 'Be Vietnam Pro','Noto Sans';resize:none;outline:3px solid #cfe9dc">abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning</textarea>
+<div style="display:flex;gap:8px"><button onClick="{{ speak }}" style="height:48px;padding:0 14px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;gap:6px;font:600 15px 'Be Vietnam Pro','Noto Sans'"><i class="icon-rotate-ccw" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;color:#232136"></i>{{ t.rerecord }}</button><button onClick="{{ send }}" style="flex:1;height:48px;border:0;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px 'Be Vietnam Pro','Noto Sans'">{{ t.send }}<i class="icon-send-horizontal" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;color:#fff"></i></button></div>
+</div>
+</sc-if>
+<sc-if value="{{ cTyping }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:8px;align-items:flex-end">
+<button onClick="{{ speak }}" aria-label="{{ t.speak }}" style="width:48px;height:48px;flex:none;border:0;border-radius:10px;background:#065f46;display:flex;align-items:center;justify-content:center"><i class="icon-mic" aria-hidden="true" style="display:inline-block;font-size:20px;line-height:1;width:20px;height:20px;text-align:center;color:#fff"></i></button>
+<textarea placeholder="{{ t.typePh }}" style="flex:1;height:48px;border:1.5px solid #8b8aa0;border-radius:10px;padding:11px 12px;font:400 16px/1.5 'Be Vietnam Pro','Noto Sans';resize:none"></textarea>
+<button onClick="{{ send }}" aria-label="{{ t.send }}" style="width:48px;height:48px;flex:none;border:0;border-radius:10px;background:#065f46;display:flex;align-items:center;justify-content:center"><i class="icon-send-horizontal" aria-hidden="true" style="display:inline-block;font-size:20px;line-height:1;width:20px;height:20px;text-align:center;color:#fff"></i></button>
+</div>
+<div style="display:flex;justify-content:space-between"><span style="font:600 14px 'Be Vietnam Pro','Noto Sans';color:#065f46;text-decoration:underline;padding:4px 0">+ {{ t.notes }}</span><button onClick="{{ closeType }}" style="border:0;background:none;font:600 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ t.cancel }}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ cEnded }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px;height:56px"><i class="icon-lock" aria-hidden="true" style="display:inline-block;font-size:20px;line-height:1;width:20px;height:20px;text-align:center;color:#5c5b6e;flex:none"></i><div style="flex:1;font:600 15px/1.35 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">{{ t.ended }}</div><button style="height:48px;padding:0 14px;border:0;border-radius:10px;background:#065f46;color:#fff;font:700 15px 'Be Vietnam Pro','Noto Sans'">{{ t.newTriage }}</button></div>
+</sc-if>
+</div>
+
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ toggleMenu }}" style="position:absolute;inset:0;background:rgba(35,33,54,.45);display:flex;align-items:flex-end">
+<div style="width:100%;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 16px;display:flex;flex-direction:column">
+<span style="width:40px;height:4px;border-radius:2px;background:#dcdbe6;align-self:center;margin-bottom:10px"></span>
+<div style="display:flex;align-items:center;gap:12px;min-height:52px;font:600 16px 'Be Vietnam Pro','Noto Sans'"><i class="icon-bell-ring" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#232136"></i>{{ t.menuEscalate }}</div>
+<div style="display:flex;align-items:center;gap:12px;min-height:52px;font:600 16px 'Be Vietnam Pro','Noto Sans';border-top:1px solid #ebeaf2"><i class="icon-languages" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#232136"></i><span style="flex:1">{{ t.menuLang }}</span><span style="font:500 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Mixed (auto)</span></div>
+<div style="display:flex;align-items:center;gap:12px;min-height:52px;font:600 16px 'Be Vietnam Pro','Noto Sans';border-top:1px solid #ebeaf2"><i class="icon-user" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#232136"></i>{{ t.menuPatient }}</div>
+<div style="display:flex;align-items:center;gap:12px;min-height:52px;font:600 16px 'Be Vietnam Pro','Noto Sans';border-top:1px solid #ebeaf2;color:#8a1c12"><i class="icon-circle-stop" aria-hidden="true" style="display:inline-block;font-size:22px;line-height:1;width:22px;height:22px;text-align:center;color:#8a1c12"></i>{{ t.menuEnd }}</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+<div style="height:20px;display:flex;align-items:center;justify-content:center;background:#fff"><span style="width:110px;height:4px;border-radius:2px;background:#232136"></span></div>
+</div>
+</div>
+<div style="font:500 12px 'Noto Sans Mono';color:#5c5b6e">360 × 640 viewport · {{ stateLabel }}</div>
+</div>
+
+<!-- ANNOTATIONS -->
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="background:#fff;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<div style="font:700 18px 'Be Vietnam Pro','Noto Sans'">Known issues, fixed</div>
+<div style="display:flex;flex-direction:column;gap:12px;font:400 14px/1.55 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">
+<div><b style="color:#232136">Header: 4 rows → 1 (56 px).</b> Patient name, live dot, consultation language and allergy chip on one line. Escalate, end, language and patient record move to the ⋮ sheet.</div>
+<div><b style="color:#232136">Composer: ~260 px → 78 px.</b> One row: Speak (primary) and Type. The textarea only opens on demand. Result area grows from ~45 % to ~75 % of the viewport.</div>
+<div><b style="color:#232136">Result never under the composer.</b> On arrival the thread scrolls the result's top edge to 12 px below the header, and a 120 px spacer after the card means it can always reach that position.</div>
+<div><b style="color:#232136">First screen = urgency + destination + action 1.</b> Listen sits in the urgency band, above the fold. Steps 2–3, warning chips and source fold behind one control. The official guidance block never folds.</div>
+<div><b style="color:#232136">Guided card sits above the composer</b> with full-width answers; duration wraps to 2 columns so “A week or more” never truncates in Yorùbá or Igbo.</div>
+</div>
+</div>
+<div style="background:#fff;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font:700 18px 'Be Vietnam Pro','Noto Sans'">Accessibility</div>
+<div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px 8px;font:400 14px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">
+<span style="width:24px;height:24px;border-radius:50%;background:#232136;color:#fff;font:700 12px/24px 'Be Vietnam Pro','Noto Sans';text-align:center">1</span><div><b style="color:#232136">Result announcement.</b> Thread is aria-live=polite. New result card is a region labelled “{{ resultAria }}”, so a screen reader hears urgency and destination first.</div>
+<span style="width:24px;height:24px;border-radius:50%;background:#232136;color:#fff;font:700 12px/24px 'Be Vietnam Pro','Noto Sans';text-align:center">2</span><div><b style="color:#232136">Focus order in result:</b> Listen → (Call, public only) → steps toggle → review → report actions. Focus moves to the card heading on arrival.</div>
+<span style="width:24px;height:24px;border-radius:50%;background:#232136;color:#fff;font:700 12px/24px 'Be Vietnam Pro','Noto Sans';text-align:center">3</span><div><b style="color:#232136">Guided answers</b> are a radiogroup labelled by the question; arrow keys move, Enter submits.</div>
+<span style="width:24px;height:24px;border-radius:50%;background:#232136;color:#fff;font:700 12px/24px 'Be Vietnam Pro','Noto Sans';text-align:center">4</span><div><b style="color:#232136">Recording</b> announces “Recording started” / “Recording stopped, transcribing”. Timer is aria-hidden; Stop is the default focus.</div>
+<span style="width:24px;height:24px;border-radius:50%;background:#232136;color:#fff;font:700 12px/24px 'Be Vietnam Pro','Noto Sans';text-align:center">5</span><div><b style="color:#232136">Errors</b> (send failed, audio failed, mic blocked) are role=alert and appear in place, next to what failed.</div>
+<span style="width:24px;height:24px;border-radius:50%;background:#232136;color:#fff;font:700 12px/24px 'Be Vietnam Pro','Noto Sans';text-align:center">6</span><div><b style="color:#232136">Targets</b> ≥ 44 px everywhere; primary actions 56 px. Official guidance has role=note.</div>
+</div>
+</div>
+<div style="background:#fff;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;font:400 14px/1.55 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">
+<div style="font:700 18px 'Be Vietnam Pro','Noto Sans';color:#232136">Try</div>
+<div>Tap <b>Speak → Stop → Send</b>, answer the three questions, wait for the result. Switch the result to Refer, Monitor and No match. Switch the app language to Yorùbá to see diacritics and longer strings. Switch view to Clinician and Accept.</div>
+<div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Non-English strings are draft translations written for layout testing. They must be checked by native speakers.</div>
+</div>
+</div>
+</div>
+
+<!-- DESKTOP 1280 -->
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:14px"><div style="font:700 26px 'Be Vietnam Pro','Noto Sans'">1280 · clinician reviewing an escalated case</div><div style="font:400 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Same thread, with clinical support in a right rail so the CHW's result stays readable.</div></div>
+<div style="width:1280px;background:#f8f8fb;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(35,33,54,.18);display:flex;flex-direction:column">
+<div style="height:64px;flex:none;background:#fff;border-bottom:1px solid #ebeaf2;display:flex;align-items:center;gap:24px;padding:0 24px">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:8px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:800 16px 'Be Vietnam Pro','Noto Sans'">A</span><span style="font:800 19px 'Be Vietnam Pro','Noto Sans';color:#065f46">AidCare</span></span>
+<span style="display:flex;gap:4px;font:600 15px 'Be Vietnam Pro','Noto Sans'"><span style="padding:10px 14px;border-radius:9px;color:#4b4a5c">Patients</span><span style="padding:10px 14px;border-radius:9px;background:#eaf5ef;color:#065f46;display:flex;gap:8px;align-items:center">Consultations<span style="min-width:20px;height:20px;border-radius:10px;background:#b42318;color:#fff;font:700 12px/20px 'Be Vietnam Pro','Noto Sans';text-align:center">2</span></span></span>
+<span style="flex:1"></span>
+<span style="height:44px;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:8px;font:600 14px 'Be Vietnam Pro','Noto Sans';border:1.5px solid #ebeaf2"><i class="icon-languages" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;color:#232136"></i>English</span>
+<span style="display:flex;align-items:center;gap:10px"><span style="text-align:right"><span style="display:block;font:600 14px 'Be Vietnam Pro','Noto Sans'">Chidi Demo</span><span style="display:block;font:400 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Demo Clinic · Clinician</span></span><span style="width:36px;height:36px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Be Vietnam Pro','Noto Sans'">CD</span></span>
+</div>
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px">
+<div style="display:flex;flex-direction:column;min-height:0">
+<div style="flex:none;display:flex;align-items:center;gap:14px;padding:16px 32px;background:#fff;border-bottom:1px solid #ebeaf2">
+<div style="flex:1"><div style="display:flex;align-items:center;gap:10px"><span style="font:700 22px 'Be Vietnam Pro','Noto Sans'">Amina Bello</span><span style="font:500 15px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">5 y · Female</span><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fdecea;color:#8a1c12;font:700 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-pill" aria-hidden="true" style="display:inline-block;font-size:13px;line-height:1;width:13px;height:13px;text-align:center"></i>Penicillin allergy</span></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font:500 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e"><span style="width:7px;height:7px;border-radius:50%;background:#059669"></span>Live · Triage by Chiamaka Demo (CHW) · Mixed (auto) · started 10:43</div></div>
+<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#eef0ff;color:#3730a3;font:600 14px 'Be Vietnam Pro','Noto Sans'"><i class="icon-bell-ring" aria-hidden="true" style="display:inline-block;font-size:15px;line-height:1;width:15px;height:15px;text-align:center"></i>Escalated 2 min ago</span>
+<span style="height:44px;padding:0 14px;border-radius:10px;display:flex;align-items:center;font:600 15px 'Be Vietnam Pro','Noto Sans';color:#065f46;text-decoration:underline">End consultation</span>
+</div>
+<div style="flex:1;padding:20px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="align-self:flex-end;max-width:70%;background:#065f46;color:#fff;border-radius:20px 16px 4px 16px;padding:10px 14px;font:400 16px/1.5 'Be Vietnam Pro','Noto Sans'">abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning<div style="display:flex;gap:6px;align-items:center;margin-top:6px;font:500 13px 'Be Vietnam Pro','Noto Sans';color:#cfe9dc"><i class="icon-mic" aria-hidden="true" style="display:inline-block;font-size:14px;line-height:1;width:14px;height:14px;text-align:center"></i>Spoken · transcribed by Speech service A · 1.8 s · Pidgin, Hausa, English detected</div></div>
+<div style="display:flex;gap:8px;align-self:flex-end;font:600 14px 'Be Vietnam Pro','Noto Sans'"><span style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #ebeaf2;color:#4b4a5c">Since today</span><span style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #ebeaf2;color:#4b4a5c">Cannot drink: No</span><span style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #ebeaf2;color:#4b4a5c">Breathing: Severe</span></div>
+<div style="background:#fff;border-radius:20px;overflow:hidden;border:2px solid #b42318;max-width:720px">
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#b42318;color:#fff"><i class="icon-octagon-alert" aria-hidden="true" style="display:inline-block;font-size:32px;line-height:1;width:32px;height:32px;text-align:center;color:#fff"></i><div style="flex:1"><span style="font:800 24px 'Be Vietnam Pro','Noto Sans'">Act now</span><span style="font:600 15px 'Be Vietnam Pro','Noto Sans';margin-left:10px">Urgent</span></div><span style="height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#232136;display:flex;align-items:center;gap:6px;font:700 14px 'Be Vietnam Pro','Noto Sans'"><i class="icon-volume-2" aria-hidden="true" style="display:inline-block;font-size:18px;line-height:1;width:18px;height:18px;text-align:center;color:#232136"></i>Listen</span></div>
+<div style="padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+<div style="background:#fffdf8;border:1.5px solid #232136;border-radius:4px;box-shadow:3px 3px 0 #232136;grid-column:1/-1"><div style="display:flex;align-items:center;gap:8px;padding:6px 12px;font:700 13px 'Be Vietnam Pro','Noto Sans';background:#232136;color:#fff"><i class="icon-shield-check" aria-hidden="true" style="display:inline-block;font-size:15px;line-height:1;width:15px;height:15px;text-align:center;color:#fff"></i>Official guidance</div><div style="padding:10px 12px;display:flex;gap:24px"><div style="flex:1;font:700 17px/1.5 'Be Vietnam Pro','Noto Sans'">Dis one fit be emergency. Go di nearest hospital or clinic now now. No wait.</div><div style="flex:1;font:500 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">This may be an emergency. Go to the nearest health facility now. Do not wait.</div></div></div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid #232136;border-radius:14px"><i class="icon-hospital" aria-hidden="true" style="display:inline-block;font-size:32px;line-height:1;width:32px;height:32px;text-align:center;color:#232136;flex:none"></i><div><div style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Go to</div><div style="font:800 18px/1.3 'Be Vietnam Pro','Noto Sans'">General or district hospital</div></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 14px 'Be Vietnam Pro','Noto Sans'">Warning signs found</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span style="padding:5px 10px;border-radius:999px;border:1.5px solid #b42318;color:#8a1c12;font:600 13px 'Be Vietnam Pro','Noto Sans'">Chest pulling in</span><span style="padding:5px 10px;border-radius:999px;border:1.5px solid #b42318;color:#8a1c12;font:600 13px 'Be Vietnam Pro','Noto Sans'">Not drinking</span><span style="padding:5px 10px;border-radius:999px;border:1.5px solid #b42318;color:#8a1c12;font:600 13px 'Be Vietnam Pro','Noto Sans'">Fever</span></div></div>
+<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font:500 15px/1.5 'Be Vietnam Pro','Noto Sans'"><div style="display:flex;gap:10px"><span style="width:26px;height:26px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Be Vietnam Pro','Noto Sans';flex:none">1</span>Check temperature and breathing.</div><div style="display:flex;gap:10px"><span style="width:26px;height:26px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Be Vietnam Pro','Noto Sans';flex:none">2</span>Keep the child warm and give fluids if they can drink.</div><div style="display:flex;gap:10px"><span style="width:26px;height:26px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Be Vietnam Pro','Noto Sans';flex:none">3</span>Take the referral note with you.</div></div>
+<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #ebeaf2;font:400 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c"><span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#232136;color:#fff;font:600 13px 'Be Vietnam Pro','Noto Sans'">⚑ Raised by safety rules</span><span><b>Source:</b> CHEW National Standing Orders (2024, digitised summary) §5.4 Difficulty in breathing</span></div>
+</div>
+</div>
+</div>
+<div style="flex:none;padding:12px 32px 16px;background:#fff;border-top:1px solid #ebeaf2;display:flex;gap:10px;align-items:center">
+<span style="height:48px;padding:0 18px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;gap:8px;font:700 15px 'Be Vietnam Pro','Noto Sans'"><i class="icon-mic" aria-hidden="true" style="display:inline-block;font-size:20px;line-height:1;width:20px;height:20px;text-align:center;color:#fff"></i>Speak</span>
+<span style="flex:1;height:48px;border:1.5px solid #8b8aa0;border-radius:10px;display:flex;align-items:center;padding:0 14px;font:400 16px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Message the health worker or add findings…</span>
+<span style="height:48px;padding:0 18px;border-radius:10px;background:#ebeaf2;color:#69687a;display:flex;align-items:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Send</span>
+</div>
+</div>
+<div style="background:#fff;border-left:1px solid #ebeaf2;padding:20px;display:flex;flex-direction:column;gap:16px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font:700 18px 'Be Vietnam Pro','Noto Sans'">Clinical support</div><span style="padding:4px 10px;border-radius:999px;background:#fff3d1;color:#6b3f00;border:1px dashed #c48a1a;font:600 12px 'Be Vietnam Pro','Noto Sans'">AI draft — not yet reviewed</span></div>
+<div style="display:flex;gap:8px;padding:10px 12px;border-radius:10px;background:#fdecea;color:#7a1810;font:500 14px/1.45 'Be Vietnam Pro','Noto Sans'"><i class="icon-triangle-alert" aria-hidden="true" style="display:inline-block;font-size:16px;line-height:1;width:16px;height:16px;text-align:center;flex:none;margin-top:3px"></i><div><b>Alert:</b> penicillin allergy recorded. Check before any penicillin-class antibiotic.</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Conditions to consider · not a diagnosis</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #ebeaf2;border-radius:10px;font:500 15px 'Be Vietnam Pro','Noto Sans'">Severe pneumonia<span style="font:600 12px 'Noto Sans Mono';padding:2px 6px;border-radius:4px;background:#f8f8fb">SO §5.4</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #ebeaf2;border-radius:10px;font:500 15px 'Be Vietnam Pro','Noto Sans'">Malaria with respiratory distress<span style="font:600 12px 'Noto Sans Mono';padding:2px 6px;border-radius:4px;background:#f8f8fb">SO §2.1</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Investigations</div><div style="font:400 15px/1.6 'Be Vietnam Pro','Noto Sans'">• Respiratory rate, one full minute<br>• SpO₂ if available<br>• Malaria RDT</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Medication information</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans'">Pre-referral options are listed in SO §5.4. Information only; no doses shown.</div></div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid #ebeaf2">
+<div style="height:44px;border:1.5px solid #8b8aa0;border-radius:10px;display:flex;align-items:center;padding:0 12px;font:400 15px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Note for the health worker (optional)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span style="height:48px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px 'Be Vietnam Pro','Noto Sans'">✓ Accept</span><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Dismiss</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px"><span style="height:40px;border-radius:9px;border:1px solid #ebeaf2;display:flex;align-items:center;justify-content:center;font:600 13px 'Be Vietnam Pro','Noto Sans'">PDF report</span><span style="height:40px;border-radius:9px;border:1px solid #ebeaf2;display:flex;align-items:center;justify-content:center;font:600 13px 'Be Vietnam Pro','Noto Sans'">Copy note</span><span style="height:40px;border-radius:9px;border:1px solid #ebeaf2;display:flex;align-items:center;justify-content:center;font:600 13px 'Be Vietnam Pro','Noto Sans'">WhatsApp</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const I = n => 'icon-' + n;
+const EN = {
+  meta:'5 y · F · Triage · Mixed (auto)', allergy:'Allergy',
+  introTitle:'What is wrong today?', introBody:'Speak or type in any language. You can mix languages.', audioNote:'Audio is deleted after transcription unless consent was recorded.',
+  speak:'Speak', type:'Type', send:'Send', recording:'Recording', cancel:'Cancel', stop:'Stop', transcribing:'Turning speech into text…',
+  checkText:'Check the text and fix mistakes before sending', rerecord:'Again', typePh:'Describe the symptoms…', notes:'Notes for the assistant',
+  transcribedBy:'Spoken · transcribed by Speech service A · 1.8 s',
+  question:'Question', ofAbout:'of about 3', orTypeSpeak:'Or speak or type a different answer below.',
+  q1:'How long has the child had these symptoms?', a1:['Since today','1–2 days','3–6 days','A week or more'],
+  q2:'Can the child drink or breastfeed?', a2:['Yes','No','Not sure'],
+  q3:'How hard is the breathing?', a3:['Mild','Moderate','Severe'],
+  thinking:'Checking against the Standing Orders…', stillWorking:'Still working. Slow networks can take up to 30 s.',
+  actNow:'Act now', urgentLbl:'Urgent', referWord:'Refer', referSub:'See a health worker soon', monitorWord:'Monitor', lowerUrg:'Lower urgency',
+  goTo:'Go to', destHosp:'General or district hospital', destPHC:'Primary health centre',
+  official:'Official guidance', officialText:'This may be an emergency. Go to the nearest health facility now. Do not wait.',
+  step1:'Check temperature and breathing.', step2:'Keep the child warm and give fluids if they can drink.', step3:'Take the referral note with you.',
+  m2:'Give fluids and let the child rest.', m3:'Check temperature again tomorrow morning.',
+  comeBack:'Come back today if breathing gets fast, the child cannot drink, or fever lasts more than 3 days.',
+  warnTitle:'Warning signs found', warnBreath:'Chest pulling in', warnFever:'Fever', warnDrink:'Not drinking',
+  showMore:'Show 2 more steps and details', showLess:'Show less', source:'Source', guidanceOnly:'Guidance only. Confirm with a qualified health worker.',
+  listen:'Listen', preparing:'Preparing…', stopL:'Stop', listenErr:"Couldn't play audio.", tryAgain:'Try again',
+  aiDraft:'AI draft — not yet reviewed', reportProb:'Report a problem', copyNote:'Copy note',
+  safetyRaised:'Urgency raised by safety rules',
+  nomatchTitle:'No matching standing order', nomatchBody:'We could not match these symptoms. Treat this as Refer and see a health worker soon.',
+  draftBanner:'Draft translation. Not yet checked by a native speaker.', showEnglish:'Show English',
+  reconnecting:'Reconnecting… Your messages are saved on this phone.', failed:'Not sent', retry:'Retry',
+  ended:'Consultation ended. Read-only.', newTriage:'New triage', escalated:'Escalated. Clinicians were notified 2 min ago.',
+  unavailable:'The AI assistant is not responding. This result uses the safety rules and Standing Orders only.', rulesOnly:'Rules only · AI unavailable', retryAi:'Retry AI',
+  menuEscalate:'Escalate to clinician', menuEnd:'End consultation', menuLang:'Consultation language', menuPatient:'Open patient record'
+};
+const LANGS = {
+  ha:{meta:'Shekara 5 · Mace · Tantance lafiya · Gauraye', allergy:'Rashin jituwa', introTitle:'Me ke damun mara lafiya yau?', introBody:'Yi magana ko rubuta da kowane harshe. Za ka iya haɗa harsuna.', speak:'Yi magana', type:'Rubuta', send:'Aika', recording:'Ana naɗi', cancel:'Soke', stop:'Tsaya', transcribing:'Ana mayar da magana rubutu…', checkText:'Duba rubutun ka gyara kuskure kafin aikawa', rerecord:'Sake', question:'Tambaya', ofAbout:'cikin kusan 3', q1:'Tun yaushe yaron ke da waɗannan alamomi?', a1:['Tun yau','Kwana 1–2','Kwana 3–6','Mako ɗaya ko fiye'], q2:'Yaron yana iya sha ko shan nono?', a2:['Eh',"A'a",'Ban sani ba'], q3:'Yaya wahalar numfashin take?', a3:['Kaɗan','Matsakaici','Mai tsanani'], thinking:'Ana dubawa da Dokokin Aiki…', actNow:'Yi aiki yanzu', urgentLbl:'Gaggawa', referWord:'Tura', referSub:"Ga ma'aikacin lafiya nan ba da jimawa ba", monitorWord:'Kula', lowerUrg:'Ƙaramin gaggawa', goTo:'Je zuwa', destHosp:'Babban asibiti ko asibitin gunduma', destPHC:'Cibiyar kiwon lafiya matakin farko', official:'Jagorar hukuma', officialText:'Wannan na iya zama gaggawa. Je asibiti mafi kusa yanzu. Kada ka jira.', step1:'Duba zafin jiki da numfashi.', step2:'Sa yaron ya ji ɗumi, ba shi ruwa idan yana iya sha.', step3:'Tafi da takardar turawa.', warnTitle:'Alamomin haɗari da aka samu', warnBreath:'Ƙirji yana ja ciki', warnFever:'Zazzaɓi', warnDrink:'Baya sha', showMore:'Nuna ƙarin matakai 2 da bayani', showLess:'Nuna ƙasa', source:'Tushe', listen:'Saurara', preparing:'Ana shiryawa…', stopL:'Tsaya', aiDraft:'Daftarin AI — ba a duba ba tukuna', reportProb:'Kai rahoton matsala', copyNote:'Kwafi takarda', safetyRaised:'Dokokin tsaro sun ɗaga gaggawa', draftBanner:'Fassarar daftari. Ba a duba ta ba tukuna.', showEnglish:'Nuna Turanci'},
+  yo:{meta:'Ọdún 5 · Obìnrin · Àyẹ̀wò · Àdàpọ̀', allergy:'Kò bá ara mu', introTitle:'Kí ló ń ṣe aláìsàn lónìí?', introBody:'Sọ̀rọ̀ tàbí kọ ọ́ ní èdè èyíkéyìí. O lè da èdè pọ̀.', speak:'Sọ̀rọ̀', type:'Kọ ọ́', send:'Fi ránṣẹ́', recording:'Ó ń gbà sílẹ̀', cancel:'Fagilé', stop:'Dúró', transcribing:'Ó ń yí ohùn padà sí ọ̀rọ̀…', checkText:'Ṣàyẹ̀wò ọ̀rọ̀ náà kí o sì tún àṣìṣe ṣe kí o tó fi ránṣẹ́', rerecord:'Lẹ́ẹ̀kan sí i', question:'Ìbéèrè', ofAbout:'nínú bí i 3', q1:'Láti ìgbà wo ni ọmọ náà ti ní àwọn àmì wọ̀nyí?', a1:['Láti òní','Ọjọ́ 1–2','Ọjọ́ 3–6','Ọ̀sẹ̀ kan tàbí jù bẹ́ẹ̀ lọ'], q2:'Ṣé ọmọ náà lè mu omi tàbí mu ọmú?', a2:['Bẹ́ẹ̀ ni','Rárá','Kò dá mi lójú'], q3:'Báwo ni mímí ṣe le tó?', a3:['Díẹ̀','Àárín','Ó le gan-an'], thinking:'Ó ń ṣàyẹ̀wò pẹ̀lú Àwọn Àṣẹ Ìdúró…', actNow:'Ṣe nǹkan báyìí', urgentLbl:'Pàjáwìrì', referWord:'Tọ́ka', referSub:'Rí òṣìṣẹ́ ìlera láìpẹ́', monitorWord:'Ṣàkíyèsí', lowerUrg:'Kò yára púpọ̀', goTo:'Lọ sí', destHosp:'Ilé ìwòsàn ńlá tàbí ti ìjọba ìbílẹ̀', destPHC:'Ilé ìwòsàn alábọ́dé (PHC)', official:'Ìtọ́sọ́nà oníṣẹ́', officialText:'Èyí lè jẹ́ pàjáwìrì. Lọ sí ilé ìwòsàn tí ó sún mọ́ ọ jù lọ báyìí. Má ṣe dúró.', step1:'Ṣàyẹ̀wò ìgbóná ara àti mímí.', step2:'Jẹ́ kí ara ọmọ náà gbóná, kí o sì fún un ní omi tí ó bá lè mu.', step3:'Mú ìwé ìtọ́kasí dání.', warnTitle:'Àwọn àmì ewu tí a rí', warnBreath:'Àyà ń fà wọlé', warnFever:'Ibà', warnDrink:'Kò lè mu nǹkan', showMore:'Fi ìgbésẹ̀ 2 míràn àti àlàyé hàn', showLess:'Fi díẹ̀ hàn', source:'Orísun', listen:'Gbọ́', preparing:'Ó ń múra…', stopL:'Dúró', aiDraft:'Àkọsílẹ̀ AI — a kò tíì ṣàyẹ̀wò rẹ̀', reportProb:'Ròyìn ìṣòro', copyNote:'Ṣe àdàkọ ìwé', safetyRaised:'Àwọn òfin ààbò gbé ìkánjú sókè', draftBanner:'Ìtumọ̀ àkọ́kọ́. Ẹni tí ó gbọ́ èdè náà kò tíì yẹ̀ ẹ́ wò.', showEnglish:'Fi Gẹ̀ẹ́sì hàn'},
+  ig:{meta:'Afọ 5 · Nwanyị · Nyocha · Agwakọta', allergy:'Ọ naghị adaba', introTitle:'Gịnị na-eme onye ọrịa taa?', introBody:"Kwuo ma ọ bụ dee n'asụsụ ọ bụla. Ị nwere ike ịgwakọta asụsụ.", speak:'Kwuo okwu', type:'Dee ya', send:'Zipu', recording:'Ọ na-edekọ', cancel:'Kagbuo', stop:'Kwụsị', transcribing:'Ọ na-agbanwe olu ka ọ bụrụ ederede…', checkText:'Lelee ederede ahụ ma dozie mperi tupu ịzipu', rerecord:'Ọzọ', question:'Ajụjụ', ofAbout:"n'ime ihe dị ka 3", q1:'Kemgbe ole ka nwatakịrị ahụ nwere ihe ịrịba ama ndị a?', a1:['Malite taa','Ụbọchị 1–2','Ụbọchị 3–6','Otu izu ma ọ bụ karịa'], q2:'Nwatakịrị ahụ ọ̀ nwere ike ịṅụ ihe ma ọ bụ ịṅụ ara?', a2:['Ee','Mba','Amaghị m'], q3:'Olee otú iku ume si sie ike?', a3:['Ntakịrị','Etiti','Ọ siri ike nke ukwuu'], thinking:'Ọ na-enyocha ya na Iwu Ndị Na-eguzo…', actNow:'Mee ihe ugbu a', urgentLbl:'Ihe mberede', referWord:'Zigara', referSub:"Hụ onye ọrụ ahụike n'oge na-adịghị anya", monitorWord:'Lekọta', lowerUrg:'Ọ dịghị ngwa ngwa', goTo:'Gaa na', destHosp:'Ụlọ ọgwụ izugbe ma ọ bụ nke mpaghara', destPHC:'Ụlọ ọgwụ obodo (PHC)', official:'Ntụziaka gọọmentị', officialText:"Nke a nwere ike ịbụ ihe mberede. Gaa n'ụlọ ọgwụ kacha nso ugbu a. Echela.", step1:'Lelee okpomọkụ ahụ na iku ume.', step2:'Mee ka nwatakịrị ahụ dị ọkụ, nye ya mmiri ma ọ bụrụ na ọ nwere ike ịṅụ.', step3:'Were akwụkwọ ntụaka gaa.', warnTitle:'Ihe ịrịba ama ihe egwu a hụrụ', warnBreath:"Obi na-adọba n'ime", warnFever:'Ahụ ọkụ', warnDrink:'Ọ naghị aṅụ ihe', showMore:'Gosi nzọụkwụ 2 ọzọ na nkọwa', showLess:'Gosi obere', source:'Isi mmalite', listen:'Gee ntị', preparing:'Ọ na-akwado…', stopL:'Kwụsị', aiDraft:'Ndepụta AI — a nyochabeghị ya', reportProb:'Kọọ nsogbu', copyNote:'Detuo akwụkwọ', safetyRaised:'Iwu nchekwa welitere ọsọ ọsọ', draftBanner:'Ntụgharị mbụ. Onye na-asụ asụsụ a enyochabeghị ya.', showEnglish:'Gosi Bekee'},
+  pcm:{meta:'5 years · Woman · Triage · Mix', allergy:'Allergy', introTitle:'Wetin dey do di patient today?', introBody:'Talk or write for any language. You fit mix am.', speak:'Talk', type:'Write am', send:'Send', recording:'E dey record', cancel:'Cancel', stop:'Stop', transcribing:'E dey turn your voice to writing…', checkText:'Check di writing and correct any mistake before you send', rerecord:'Again', question:'Question', ofAbout:'out of like 3', q1:'Since when di pikin get dis sickness signs?', a1:['Since today','1–2 days','3–6 days','One week or more'], q2:'Di pikin fit drink or suck breast?', a2:['Yes','No','I no sure'], q3:'How di breathing hard reach?', a3:['Small','Middle','E hard well well'], thinking:'E dey check am with di Standing Orders…', actNow:'Do am now now', urgentLbl:'E urgent', referWord:'Refer', referSub:'Make una see health worker quick', monitorWord:'Watch am', lowerUrg:'E no too urgent', goTo:'Go', destHosp:'General or district hospital', destPHC:'Primary health centre (PHC)', official:'Official guidance', officialText:'Dis one fit be emergency. Go di nearest hospital or clinic now now. No wait.', step1:'Check di body hot and di breathing.', step2:'Keep di pikin warm, give am water if e fit drink.', step3:'Carry di referral note go.', warnTitle:'Danger signs wey we see', warnBreath:'Chest dey pull inside', warnFever:'Fever', warnDrink:'E no fit drink', showMore:'Show 2 more steps and details', showLess:'Show small', source:'Where e come from', listen:'Hear am', preparing:'E dey prepare…', stopL:'Stop', aiDraft:'AI draft — person never check am', reportProb:'Report problem', copyNote:'Copy note', safetyRaised:'Safety rules raise di urgency', draftBanner:'Draft translation. Person wey sabi di language never check am.', showEnglish:'Show English'}
+};
+const ORDER = ['empty','recording','transcript','q1','q2','q3','thinking','thinkingLong','result'];
+const STEP_LABELS = {empty:'Empty thread',recording:'Voice recording',transcript:'Editable transcript',q1:'Guided · duration',q2:'Guided · yes / no',q3:'Guided · severity',thinking:'AI thinking',thinkingLong:'AI thinking (after 8 s)',result:'Result'};
+const DEF_ANS = {a1:'Since today', a2:'No', a3:'Severe'};
+
+class Component extends DCLogic {
+  state = { step:'empty', urg:'act', lang:'en', listen:'idle', sys:'none', view:'chw', expanded:false, typing:false, menu:false, secs:0, transcribing:false, pct:0, review:null, ans:{} };
+  threadRef = React.createRef(); resultRef = React.createRef();
+  clear(){ clearInterval(this.rec); clearTimeout(this.tt); clearTimeout(this.tt2); }
+  componentWillUnmount(){ this.clear(); clearInterval(this.lt); clearTimeout(this.lp); }
+  setThread = el => { if (el) this.threadEl = el; };
+  setResult = el => { this.resultEl = el; };
+  scheduleScroll(key){
+    if (this.lastKey === key) return; this.lastKey = key;
+    setTimeout(() => {
+      const th = this.threadEl; if (!th) return;
+      if (this.state.step==='result' && this.resultEl) th.scrollTop = this.resultEl.offsetTop - 6;
+      else th.scrollTop = th.scrollHeight;
+    }, 60);
+  }
+  go(step, extra){
+    this.clear();
+    const i = ORDER.indexOf(step), ans = {};
+    if (i > ORDER.indexOf('q1')) ans.a1 = this.state.ans.a1 || null;
+    if (i > ORDER.indexOf('q2')) ans.a2 = this.state.ans.a2 || null;
+    if (i > ORDER.indexOf('q3')) ans.a3 = this.state.ans.a3 || null;
+    this.setState({ step, typing:false, menu:false, transcribing:false, secs:0, expanded:false, ans, ...(extra||{}) });
+    if (step==='recording') this.rec = setInterval(() => this.setState(s => ({secs:s.secs+1})), 1000);
+    if (step==='thinking') this.tt = setTimeout(() => this.go('result'), 2600);
+  }
+  answer(q, idx){
+    const ans = {...this.state.ans, ['a'+q]: idx};
+    this.setState({ans}, () => this.go(q===1?'q2':q===2?'q3':'thinking'));
+  }
+  listenClick = () => {
+    clearInterval(this.lt); clearTimeout(this.lp);
+    const l = this.state.listen;
+    if (l==='preparing' || l==='playing') return this.setState({listen:'idle', pct:0});
+    this.setState({listen:'preparing', pct:0});
+    this.lp = setTimeout(() => {
+      this.setState({listen:'playing', pct:0});
+      this.lt = setInterval(() => this.setState(s => s.pct>=100 ? (clearInterval(this.lt), {listen:'idle', pct:0}) : {pct:s.pct+4}), 240);
+    }, 900);
+  };
+  setListen(v){ clearInterval(this.lt); clearTimeout(this.lp); this.setState({listen:v, pct: v==='playing'?40:0}); }
+  item(label, active, on){ return { label, on, bg: active?'#065f46':'#f8f8fb', fg: active?'#fff':'#232136' }; }
+
+  renderVals(){
+    const s = this.state, t = {...EN, ...(LANGS[s.lang]||{})};
+    const idx = ORDER.indexOf(s.step);
+    const failed = s.sys==='failed', ended = s.sys==='ended';
+    const isThinking = s.step==='thinking' || s.step==='thinkingLong';
+    const u = s.urg, isAct = u==='act', isMonitor = u==='monitor', isNomatch = u==='nomatch', isRefer = u==='refer'||isNomatch;
+    const ansLabel = (q, k) => { const v = s.ans['a'+q]; const arr = t['a'+q]; return v==null ? DEF_ANS[k] : arr[v]; };
+    const history = [];
+    if (idx >= ORDER.indexOf('q2') && !failed) history.push({q:t.q1, a:ansLabel(1,'a1')});
+    if (idx >= ORDER.indexOf('q3') && !failed) history.push({q:t.q2, a:ansLabel(2,'a2')});
+    if (idx >= ORDER.indexOf('thinking') && !failed) history.push({q:t.q3, a:ansLabel(3,'a3')});
+    const qn = s.step==='q1'?1:s.step==='q2'?2:s.step==='q3'?3:0;
+    const qAnswers = qn ? t['a'+qn].map((label,i) => ({label, on:() => this.answer(qn, i)})) : [];
+    const steps = isMonitor ? [t.step1, t.m2, t.m3] : [t.step1, t.step2, t.step3];
+    const visibleSteps = (s.expanded ? steps : steps.slice(0,1)).map((text,i) => ({n:i+1, text}));
+    const warnings = isAct ? [{label:t.warnBreath, icon:I('wind')},{label:t.warnDrink, icon:I('glass-water')},{label:t.warnFever, icon:I('thermometer')}] : isRefer && !isNomatch ? [{label:t.warnFever, icon:I('thermometer')}] : [];
+    const band = isAct ? {bg:'#b42318', fg:'#fff', icon:I('octagon-alert'), word:t.actNow, sub:t.urgentLbl, border:'#b42318'}
+      : isRefer ? {bg:'#f0b429', fg:'#2b1d00', icon:I('triangle-alert'), word:t.referWord, sub:t.referSub, border:'#c48a1a'}
+      : {bg:'#e2f3e8', fg:'#14532d', icon:I('circle-check'), word:t.monitorWord, sub:t.lowerUrg, border:'#1e7a4c'};
+    const destName = isAct ? t.destHosp : t.destPHC;
+    const resultAria = isMonitor ? `Urgency: ${t.monitorWord}. ${t.lowerUrg}.` : `Urgency: ${band.word}. ${band.sub}. ${t.goTo}: ${destName}.`;
+    const source = isAct ? 'CHEW National Standing Orders (2024, digitised summary) §5.4 Difficulty in breathing' : isNomatch ? 'No section matched. Safety default (Refer) applied.' : 'CHO National Standing Orders (2024, digitised summary) §3.4 Cough';
+    const urgList = [['act','Act now / Urgent'],['refer','Refer'],['monitor','Monitor'],['nomatch','No match']];
+    const langList = [['en','English'],['ha','Hausa'],['yo','Yorùbá'],['ig','Igbo'],['pcm','Pidgin']];
+    const sysList = [['none','Normal'],['unavailable','AI unavailable (rules only)'],['reconnecting','Reconnecting'],['failed','Message failed'],['ended','Consultation ended'],['escalated','Escalated']];
+    const setSys = v => { if (v==='failed') this.go('q1', {sys:v}); else if (v==='unavailable') this.go('result', {sys:v}); else this.setState({sys:v, menu:false}); };
+    return {
+      t, history,
+      stepItems: ORDER.map(k => this.item(STEP_LABELS[k], s.step===k, () => this.go(k))),
+      urgItems: urgList.map(([k,l]) => this.item(l, s.urg===k, () => this.setState({urg:k, expanded:false}))),
+      langItems: langList.map(([k,l]) => this.item(l, s.lang===k, () => this.setState({lang:k}))),
+      viewItems: [['chw','Health worker'],['clinician','Clinician']].map(([k,l]) => this.item(l, s.view===k, () => this.setState({view:k, review:null}))),
+      listenItems: [['idle','Idle'],['preparing','Preparing'],['playing','Playing'],['error','Error']].map(([k,l]) => this.item(l, s.listen===k, () => this.setListen(k))),
+      sysItems: sysList.map(([k,l]) => this.item(l, s.sys===k, () => setSys(k))),
+      restart: () => { this.setState({sys:'none', review:null, listen:'idle'}); this.go('empty'); },
+      showDraft: s.lang!=='en' && s.step!=='result', showDraftChip: s.lang!=='en' && s.step==='result', toEnglish: () => this.setState({lang:'en'}),
+      isReconnecting: s.sys==='reconnecting', isEscalated: s.sys==='escalated', isUnavailable: s.sys==='unavailable' && s.step==='result',
+      threadRef: this.setThread, resultRef: this.setResult,
+      _s: this.scheduleScroll([s.step,s.urg,s.sys,s.view,s.lang,s.typing].join('|')),
+      showIntro: idx <= 2 && !failed, showUser1: idx >= 3, user1Failed: failed, failOutline: failed ? '2px solid #b42318' : 'none',
+      retrySend: () => this.go('q1', {sys:'none'}),
+      isThinking, showLongHint: s.step==='thinkingLong', elapsedLabel: '9 s',
+      showResult: s.step==='result', resultAria,
+      cardBorder: band.border, bandBg: band.bg, bandFg: band.fg, bandIcon: band.icon, bandWord: band.word, bandSub: band.sub,
+      listenIdle: s.listen==='idle'||s.listen==='error', listenPreparing: s.listen==='preparing', listenPlaying: s.listen==='playing', listenError: s.listen==='error', listenPct: s.pct, listenClick: this.listenClick,
+      isAct, isMonitor, isNomatch, hasDest: !isMonitor, destName, destIcon: isAct ? I('hospital') : I('building-2'),
+      officialLocal: s.lang==='en' ? LANGS.pcm.officialText : t.officialText, officialEn: EN.officialText, showOfficialEn: true,
+      visibleSteps, expanded: s.expanded, expandedStr: s.expanded ? 'true':'false',
+      expandLabel: s.expanded ? t.showLess : t.showMore, expandIcon: s.expanded ? I('chevron-up') : I('chevron-down'),
+      toggleExpand: () => this.setState(x => ({expanded:!x.expanded})),
+      hasWarnings: warnings.length>0, warnings, sourceLine: source,
+      isClinician: s.view==='clinician', notReviewed: !s.review, isAccepted: s.review==='accepted', isDismissed: s.review==='dismissed',
+      accept: () => this.setState({review:'accepted'}), dismiss: () => this.setState({review:'dismissed'}),
+      showQCard: qn>0 && !failed && !ended, qNum: qn, qText: qn ? t['q'+qn] : '', qAnswers, qCols: qn===1 ? '1fr 1fr' : '1fr 1fr 1fr',
+      cDefault: !ended && !s.typing && !['recording','transcript'].includes(s.step),
+      cRecording: !ended && s.step==='recording', cTranscript: !ended && s.step==='transcript', cTyping: !ended && s.typing && !['recording','transcript'].includes(s.step), cEnded: ended,
+      notTranscribing: !s.transcribing, transcribing: s.transcribing,
+      recLabel: '0:' + String(s.secs).padStart(2,'0'),
+      speak: () => this.go('recording'), cancelRec: () => this.go('empty'),
+      stopRec: () => { clearInterval(this.rec); this.setState({transcribing:true}); this.tt2 = setTimeout(() => this.go('transcript'), 1100); },
+      send: () => this.go(s.step==='empty'||s.step==='transcript' ? 'q1' : s.step),
+      openType: () => this.setState({typing:true}), closeType: () => this.setState({typing:false}),
+      menu: s.menu, toggleMenu: () => this.setState(x => ({menu:!x.menu})),
+      stateLabel: STEP_LABELS[s.step] + (s.step==='result' ? ' · ' + band.word : '') + (s.sys!=='none' ? ' · ' + s.sys : '') + ' · ' + s.lang.toUpperCase()
+    };
+  }
+}
+</script>
+</body>
+</html>

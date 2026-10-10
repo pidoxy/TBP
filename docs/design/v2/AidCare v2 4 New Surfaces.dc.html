@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/font/lucide.css">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#eef0f5;font-family:'Be Vietnam Pro','Noto Sans',system-ui,sans-serif;color:#232136;-webkit-font-smoothing:antialiased}a{color:#065f46}a:hover{color:#047857}</style>
+</helmet>
+<div style="padding:56px;display:flex;flex-direction:column;gap:56px;width:2100px">
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+<div style="font:600 12px/1 'Noto Sans Mono';letter-spacing:.06em;color:#5c5b6e">AIDCARE CORE v2 · ROUND 4 OF 6</div>
+<div style="font:800 44px/1.15 'Be Vietnam Pro','Noto Sans'">New surfaces</div>
+<div style="font:400 18px/1.55 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Landing page, public triage, offline and sync, consent, onboarding, reviewer queue, programme dashboard and system pages.</div>
+</div>
+<div style="display:flex;gap:10px;font:500 13px 'Be Vietnam Pro','Noto Sans'"><a href="AidCare v2 3 App Screens.dc.html" style="padding:10px 14px;border:1px solid #dcdbe6;border-radius:10px;background:#fff;text-decoration:none">← 3 App screens</a><a href="AidCare v2 5 Print and Email.dc.html" style="padding:10px 14px;border:1px solid #dcdbe6;border-radius:10px;background:#fff;text-decoration:none">5 Print &amp; email →</a></div>
+</div>
+
+<div style="display:flex;align-items:center;gap:14px;padding:20px 24px;border-radius:20px;background:#fff"><div style="font:700 20px 'Be Vietnam Pro','Noto Sans'">Landing page moved</div><a href="AidCare v2 7 Landing.dc.html" style="font:600 15px 'Be Vietnam Pro','Noto Sans';color:#4f46e5">Open AidCare v2 7 Landing →</a></div>
+<!-- PUBLIC TRIAGE -->
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;gap:14px"><div style="font:700 28px 'Be Vietnam Pro','Noto Sans'">Public triage · no account</div><div style="font:400 15px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Golden path in five screens, ≤ 60 s. Grade-6 words. Three levels only. Call button is the first thing in an emergency result.</div></div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">1 · BEFORE YOU START</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:#fff;border-bottom:1px solid #ebeaf2"><span style="width:28px;height:28px;border-radius:8px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:800 15px 'Be Vietnam Pro','Noto Sans'">A</span><span style="font:800 18px 'Be Vietnam Pro','Noto Sans';color:#065f46;flex:1">AidCare</span></div>
+<div style="flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:16px">
+<div style="height:64px;border-radius:18px;background:#b42318;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font:800 19px 'Be Vietnam Pro','Noto Sans';box-shadow:0 0 0 3px #f8f8fb,0 0 0 5px #b42318"><i class="icon-phone" style="font-size:24px"></i>Emergency? Call 112</div>
+<div style="font:800 24px/1.3 'Be Vietnam Pro','Noto Sans'">Before you start</div>
+<div style="display:flex;flex-direction:column;gap:12px;font:400 17px/1.5 'Be Vietnam Pro','Noto Sans'">
+<div style="display:flex;gap:12px"><i class="icon-info" style="font-size:22px;color:#065f46;margin-top:1px"></i>This app gives advice. It is not a doctor.</div>
+<div style="display:flex;gap:12px"><i class="icon-hospital" style="font-size:22px;color:#065f46;margin-top:1px"></i>It tells you how quickly to get help and where to go.</div>
+<div style="display:flex;gap:12px"><i class="icon-eye-off" style="font-size:22px;color:#065f46;margin-top:1px"></i>We do not keep your name. Audio is deleted.</div>
+</div>
+<div style="flex:1"></div>
+<span style="height:56px;border-radius:14px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 17px 'Be Vietnam Pro','Noto Sans'">I understand, start</span>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">2 · LANGUAGE</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 16px 0 4px;background:#fff;border-bottom:1px solid #ebeaf2"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><i class="icon-chevron-left" style="font-size:22px"></i></span><span style="font:700 16px 'Be Vietnam Pro','Noto Sans';flex:1">Step 1 of 3</span></div>
+<div style="padding:20px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="font:800 24px/1.3 'Be Vietnam Pro','Noto Sans';margin-bottom:6px">Which language?</div>
+<div style="min-height:60px;padding:0 16px;border-radius:14px;background:#cfe9dc;border:2px solid #065f46;display:flex;align-items:center;gap:12px;font:700 17px 'Be Vietnam Pro','Noto Sans'"><i class="icon-circle-check" style="font-size:22px;color:#065f46"></i><div style="flex:1">Mixed (auto)<div style="font:400 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Speak any way you like</div></div></div>
+<div style="min-height:56px;padding:0 16px;border-radius:14px;background:#fff;border:1.5px solid #8b8aa0;display:flex;align-items:center;font:600 17px 'Be Vietnam Pro','Noto Sans'">English</div>
+<div style="min-height:56px;padding:0 16px;border-radius:14px;background:#fff;border:1.5px solid #8b8aa0;display:flex;align-items:center;font:600 17px 'Be Vietnam Pro','Noto Sans'">Hausa</div>
+<div style="min-height:56px;padding:0 16px;border-radius:14px;background:#fff;border:1.5px solid #8b8aa0;display:flex;align-items:center;font:600 17px 'Be Vietnam Pro','Noto Sans'">Yorùbá</div>
+<div style="min-height:56px;padding:0 16px;border-radius:14px;background:#fff;border:1.5px solid #8b8aa0;display:flex;align-items:center;font:600 17px 'Be Vietnam Pro','Noto Sans'">Igbo</div>
+<div style="min-height:56px;padding:0 16px;border-radius:14px;background:#fff;border:1.5px solid #8b8aa0;display:flex;align-items:center;font:600 17px 'Be Vietnam Pro','Noto Sans'">Pidgin</div>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">3 · SPEAK OR TYPE</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 16px 0 4px;background:#fff;border-bottom:1px solid #ebeaf2"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><i class="icon-chevron-left" style="font-size:22px"></i></span><span style="font:700 16px 'Be Vietnam Pro','Noto Sans';flex:1">Step 2 of 3</span></div>
+<div style="flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center">
+<div style="font:800 24px/1.3 'Be Vietnam Pro','Noto Sans';align-self:stretch;text-align:left">What is wrong?</div>
+<div style="font:400 17px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c;align-self:stretch;text-align:left">Say who is sick, what you see, and since when.</div>
+<div style="flex:1"></div>
+<span style="width:132px;height:132px;border-radius:50%;background:#065f46;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 18px 'Be Vietnam Pro','Noto Sans';box-shadow:0 0 0 10px #cfe9dc"><i class="icon-mic" style="font-size:40px"></i>Speak</span>
+<div style="flex:1"></div>
+<span style="height:52px;align-self:stretch;border-radius:14px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px 'Be Vietnam Pro','Noto Sans'"><i class="icon-keyboard" style="font-size:20px"></i>Type instead</span>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">4 · ONE QUESTION</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 16px 0 4px;background:#fff;border-bottom:1px solid #ebeaf2"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><i class="icon-chevron-left" style="font-size:22px"></i></span><span style="font:700 16px 'Be Vietnam Pro','Noto Sans';flex:1">Step 3 of 3</span><span style="font:600 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Question 1 of 2</span></div>
+<div style="flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="font:800 26px/1.3 'Be Vietnam Pro','Noto Sans'">Is the person breathing very fast or with a struggle?</div>
+<div style="flex:1"></div>
+<span style="height:64px;border-radius:18px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Be Vietnam Pro','Noto Sans'">Yes</span>
+<span style="height:64px;border-radius:18px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Be Vietnam Pro','Noto Sans'">No</span>
+<span style="height:64px;border-radius:18px;border:2px solid #065f46;color:#065f46;background:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Be Vietnam Pro','Noto Sans'">Not sure</span>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">5 · RESULT · EMERGENCY</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="flex:none;display:flex;align-items:center;gap:12px;padding:18px 16px;background:#b42318;color:#fff"><i class="icon-octagon-alert" style="font-size:40px"></i><div><div style="font:800 28px/1.15 'Be Vietnam Pro','Noto Sans'">Emergency</div><div style="font:600 16px 'Be Vietnam Pro','Noto Sans'">Get help now</div></div></div>
+<div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px">
+<span style="height:64px;border-radius:18px;background:#b42318;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font:800 20px 'Be Vietnam Pro','Noto Sans'"><i class="icon-phone" style="font-size:24px"></i>Call 112 now</span>
+<div style="background:#fffdf8;border:1.5px solid #232136;border-radius:4px;box-shadow:3px 3px 0 #232136"><div style="display:flex;align-items:center;gap:8px;padding:6px 12px;font:700 13px 'Be Vietnam Pro','Noto Sans';background:#232136;color:#fff"><i class="icon-shield-check" style="font-size:15px"></i>Official guidance</div><div style="padding:10px 12px;font:700 18px/1.5 'Be Vietnam Pro','Noto Sans'">Go to the nearest hospital now. Do not wait.</div></div>
+<div style="display:flex;flex-direction:column;gap:10px;font:500 16px/1.45 'Be Vietnam Pro','Noto Sans'">
+<div style="display:flex;gap:10px"><span style="width:28px;height:28px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px 'Be Vietnam Pro','Noto Sans';flex:none">1</span>Keep the person sitting up.</div>
+<div style="display:flex;gap:10px"><span style="width:28px;height:28px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px 'Be Vietnam Pro','Noto Sans';flex:none">2</span>Do not give food or drink.</div>
+</div>
+<div style="flex:1"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;font:600 14px 'Be Vietnam Pro','Noto Sans'"><i class="icon-volume-2" style="font-size:17px"></i>Listen</span><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;font:600 14px 'Be Vietnam Pro','Noto Sans'"><i class="icon-share-2" style="font-size:17px"></i>Share</span><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;font:600 14px 'Be Vietnam Pro','Noto Sans'"><i class="icon-printer" style="font-size:17px"></i>Print</span></div>
+<div style="font:400 13px/1.45 'Be Vietnam Pro','Noto Sans';color:#5c5b6e;text-align:center">Advice from AI and the Standing Orders. Not checked by a doctor.</div>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">OTHER TWO LEVELS (top of result)</div>
+<div style="width:300px;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);background:#f8f8fb"><div style="display:flex;align-items:center;gap:12px;padding:16px;background:#f0b429;color:#2b1d00"><i class="icon-triangle-alert" style="font-size:36px"></i><div><div style="font:800 26px/1.15 'Be Vietnam Pro','Noto Sans'">Urgent</div><div style="font:600 15px 'Be Vietnam Pro','Noto Sans'">See a health worker today</div></div></div><div style="padding:14px 16px;font:500 16px/1.5 'Be Vietnam Pro','Noto Sans'">Go to your nearest clinic or health centre today.</div></div>
+<div style="width:300px;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);background:#f8f8fb"><div style="display:flex;align-items:center;gap:12px;padding:16px;background:#e2f3e8;color:#14532d;border-bottom:2px solid #1e7a4c"><i class="icon-circle-check" style="font-size:36px"></i><div><div style="font:800 26px/1.15 'Be Vietnam Pro','Noto Sans'">Monitor</div><div style="font:600 15px 'Be Vietnam Pro','Noto Sans'">Care at home and watch</div></div></div><div style="padding:14px 16px;font:500 16px/1.5 'Be Vietnam Pro','Noto Sans'">Come back or get help if it gets worse, or if new danger signs appear.</div></div>
+<div style="width:300px;font:400 13px/1.5 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Public levels map to the internal five: Emergency = URGENT/EMERGENCY, Urgent = REFER, Monitor = MONITOR/ROUTINE. Print / share produce plain text with the level word first.</div>
+</div>
+</div>
+</div>
+
+<!-- OFFLINE -->
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;gap:14px"><div style="font:700 28px 'Be Vietnam Pro','Noto Sans'">Offline &amp; PWA</div><div style="font:400 15px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Emergency guidance works with no data. Captured visits queue on the phone with per-item status.</div></div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">INSTALL PROMPT</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column;position:relative">
+<div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;opacity:.5"><div style="height:56px;border-radius:14px;background:#fff"></div><div style="height:48px;border-radius:14px;background:#fff"></div><div style="height:200px;border-radius:18px;background:#fff"></div></div>
+<div style="position:absolute;inset:0;background:rgba(35,33,54,.45);display:flex;align-items:flex-end"><div style="width:100%;background:#fff;border-radius:20px 20px 0 0;padding:12px 18px 20px;display:flex;flex-direction:column;gap:14px"><span style="width:40px;height:4px;border-radius:2px;background:#dcdbe6;align-self:center"></span>
+<div style="display:flex;gap:14px;align-items:center"><span style="width:56px;height:56px;border-radius:18px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:800 26px 'Be Vietnam Pro','Noto Sans'">A</span><div><div style="font:800 19px 'Be Vietnam Pro','Noto Sans'">Add AidCare to your phone</div><div style="font:400 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">1.2 MB · no app store</div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 'Be Vietnam Pro','Noto Sans'"><div style="display:flex;gap:10px"><i class="icon-zap" style="font-size:18px;color:#065f46;margin-top:2px"></i>Opens fast on slow networks</div><div style="display:flex;gap:10px"><i class="icon-wifi-off" style="font-size:18px;color:#065f46;margin-top:2px"></i>Emergency guidance with no data</div><div style="display:flex;gap:10px"><i class="icon-refresh-cw" style="font-size:18px;color:#065f46;margin-top:2px"></i>Visits saved and sent when you're back online</div></div>
+<span style="height:56px;border-radius:14px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 17px 'Be Vietnam Pro','Noto Sans'">Add to home screen</span><span style="height:44px;display:flex;align-items:center;justify-content:center;font:600 15px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Not now</span></div></div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">OFFLINE SHELL · STATIC EMERGENCY GUIDANCE</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="flex:none;display:flex;gap:10px;align-items:center;padding:12px 16px;background:#232136;color:#fff;font:600 14px/1.4 'Be Vietnam Pro','Noto Sans'"><i class="icon-wifi-off" style="font-size:18px"></i><div style="flex:1">No connection. AI is off. This guidance is saved on your phone.</div></div>
+<div style="flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="font:800 22px/1.3 'Be Vietnam Pro','Noto Sans'">Danger signs: go to hospital now</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;font:600 14px 'Be Vietnam Pro','Noto Sans'"><span style="height:36px;padding:0 12px;border-radius:999px;background:#065f46;color:#fff;display:flex;align-items:center">English</span><span style="height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #dcdbe6;background:#fff;display:flex;align-items:center">Hausa</span><span style="height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #dcdbe6;background:#fff;display:flex;align-items:center">Yorùbá</span><span style="height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #dcdbe6;background:#fff;display:flex;align-items:center">Igbo</span><span style="height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #dcdbe6;background:#fff;display:flex;align-items:center">Pidgin</span></div>
+<div style="background:#fffdf8;border:1.5px solid #232136;border-radius:4px;box-shadow:3px 3px 0 #232136"><div style="display:flex;align-items:center;gap:8px;padding:6px 12px;font:700 13px 'Be Vietnam Pro','Noto Sans';background:#232136;color:#fff"><i class="icon-shield-check" style="font-size:15px"></i>Official guidance · reviewed 2026-09</div>
+<div style="padding:4px 12px;display:flex;flex-direction:column;font:600 16px/1.45 'Be Vietnam Pro','Noto Sans'">
+<div style="display:flex;gap:10px;padding:9px 0"><i class="icon-wind" style="font-size:20px;margin-top:1px"></i>Fast or difficult breathing, chest pulling in</div>
+<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid #ebeaf2"><i class="icon-droplet" style="font-size:20px;margin-top:1px"></i>Heavy bleeding, including in pregnancy</div>
+<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid #ebeaf2"><i class="icon-zap" style="font-size:20px;margin-top:1px"></i>Fits (convulsions) or very sleepy</div>
+<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid #ebeaf2"><i class="icon-glass-water" style="font-size:20px;margin-top:1px"></i>Child cannot drink or breastfeed</div>
+</div></div>
+<span style="height:52px;border-radius:14px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px 'Be Vietnam Pro','Noto Sans'"><i class="icon-clipboard-pen" style="font-size:19px"></i>Record a visit to send later</span>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">SYNC QUEUE</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 12px 0 4px;background:#fff;border-bottom:1px solid #ebeaf2"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><i class="icon-chevron-left" style="font-size:22px"></i></span><span style="font:700 17px 'Be Vietnam Pro','Noto Sans';flex:1">Saved on this phone</span><span style="display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:999px;background:#eef0ff;color:#3730a3;font:600 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-refresh-cw" style="font-size:14px"></i>Syncing</span></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="font:400 14px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">4 visits. They send by themselves when there is a connection. Don't clear this browser's data.</div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:18px">
+<div style="display:flex;gap:12px;align-items:center;padding:12px 14px"><span style="width:36px;height:36px;border-radius:50%;background:#eaf5ef;color:#065f46;display:flex;align-items:center;justify-content:center"><i class="icon-check" style="font-size:18px"></i></span><div style="flex:1"><div style="font:700 15px 'Be Vietnam Pro','Noto Sans'">Fatima Musa</div><div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Visit · 09:12</div></div><span style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#065f46">Sent</span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid #ebeaf2"><span style="width:36px;height:36px;border-radius:50%;background:#eef0ff;color:#3730a3;display:flex;align-items:center;justify-content:center"><i class="icon-refresh-cw" style="font-size:17px"></i></span><div style="flex:1"><div style="font:700 15px 'Be Vietnam Pro','Noto Sans'">Ibrahim Danladi</div><div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Visit · voice note 0:24</div><div style="height:4px;border-radius:2px;background:#ebeaf2;margin-top:6px;overflow:hidden"><div style="width:60%;height:100%;background:#3730a3"></div></div></div><span style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#3730a3">Sending</span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid #ebeaf2"><span style="width:36px;height:36px;border-radius:50%;background:#f1f1f6;color:#4b4a5c;display:flex;align-items:center;justify-content:center"><i class="icon-clock" style="font-size:17px"></i></span><div style="flex:1"><div style="font:700 15px 'Be Vietnam Pro','Noto Sans'">New patient</div><div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Ngozi Eze · 10:02</div></div><span style="font:600 13px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Waiting</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-top:1px solid #ebeaf2;background:#fffaf0"><div style="display:flex;gap:12px;align-items:center"><span style="width:36px;height:36px;border-radius:50%;background:#fff3d1;color:#6b3f00;display:flex;align-items:center;justify-content:center"><i class="icon-git-compare" style="font-size:17px"></i></span><div style="flex:1"><div style="font:700 15px 'Be Vietnam Pro','Noto Sans'">Amina Bello · allergies</div><div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#6b3f00">Changed on another phone too</div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><span style="height:44px;border-radius:9px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;font:600 14px 'Be Vietnam Pro','Noto Sans'">Keep mine</span><span style="height:44px;border-radius:9px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;font:600 14px 'Be Vietnam Pro','Noto Sans'">Compare</span></div></div>
+</div>
+</div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">CONSENT SHEET</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column;position:relative">
+<div style="position:absolute;inset:0;background:rgba(35,33,54,.45);display:flex;align-items:flex-end"><div style="width:100%;height:600px;box-sizing:border-box;background:#fff;border-radius:20px 20px 0 0;padding:12px 18px 18px;display:flex;flex-direction:column;gap:12px"><span style="width:40px;height:4px;border-radius:2px;background:#dcdbe6;align-self:center"></span>
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">Ask the patient</div><span style="height:36px;padding:0 10px;border-radius:9px;border:1.5px solid #dcdbe6;display:flex;align-items:center;gap:6px;font:600 13px 'Be Vietnam Pro','Noto Sans'"><i class="icon-volume-2" style="font-size:15px"></i>Read aloud</span></div>
+<div style="display:flex;gap:6px;font:600 13px 'Be Vietnam Pro','Noto Sans'"><span style="height:32px;padding:0 10px;border-radius:999px;background:#065f46;color:#fff;display:flex;align-items:center">Hausa</span><span style="height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #dcdbe6;display:flex;align-items:center">English</span><span style="height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #dcdbe6;display:flex;align-items:center">+3</span></div>
+<div style="padding:14px;border-radius:14px;background:#f8f8fb;display:flex;flex-direction:column;gap:6px"><div style="font:700 16px 'Be Vietnam Pro','Noto Sans'">1 · Saving health details</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Za mu ajiye bayanan lafiyarka a nan domin ma'aikatan lafiya su taimake ka. Ba za mu sayar ko raba su ba.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px"><span style="height:48px;border-radius:10px;background:#cfe9dc;border:2px solid #065f46;display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px 'Be Vietnam Pro','Noto Sans'"><i class="icon-check" style="font-size:16px"></i>Yes</span><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">No</span></div></div>
+<div style="padding:14px;border-radius:14px;background:#f8f8fb;display:flex;flex-direction:column;gap:6px"><div style="font:700 16px 'Be Vietnam Pro','Noto Sans'">2 · Keeping the voice recording</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Idan ka ce a'a, za mu goge muryar bayan an rubuta ta.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px"><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;background:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Yes</span><span style="height:48px;border-radius:10px;background:#cfe9dc;border:2px solid #065f46;display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px 'Be Vietnam Pro','Noto Sans'"><i class="icon-check" style="font-size:16px"></i>No</span></div></div>
+<div style="flex:1"></div>
+<div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Recorded with time and your name: 9 Oct 2026, 10:41 · Chiamaka Demo</div>
+<span style="height:56px;border-radius:14px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 17px 'Be Vietnam Pro','Noto Sans'">Save consent</span></div></div>
+</div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'Noto Sans Mono';color:#5c5b6e">ONBOARDING CHECKLIST (admin first run)</div>
+<div style="width:360px;height:640px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;background:#fff;border-bottom:1px solid #ebeaf2"><span style="width:28px;height:28px;border-radius:8px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:800 15px 'Be Vietnam Pro','Noto Sans'">A</span><span style="font:800 18px 'Be Vietnam Pro','Noto Sans';color:#065f46;flex:1">AidCare</span><span style="width:34px;height:34px;border-radius:50%;background:#232136;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Be Vietnam Pro','Noto Sans';margin-right:5px">AD</span></div>
+<div style="padding:20px 16px;display:flex;flex-direction:column;gap:14px">
+<div><div style="font:800 24px 'Be Vietnam Pro','Noto Sans'">Set up Demo Clinic</div><div style="font:500 15px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c;margin-top:4px">1 of 4 done · about 5 minutes left</div></div>
+<div style="display:flex;gap:6px"><span style="flex:1;height:6px;border-radius:3px;background:#065f46"></span><span style="flex:1;height:6px;border-radius:3px;background:#dcdbe6"></span><span style="flex:1;height:6px;border-radius:3px;background:#dcdbe6"></span><span style="flex:1;height:6px;border-radius:3px;background:#dcdbe6"></span></div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:18px">
+<div style="display:flex;gap:12px;align-items:center;padding:14px"><span style="width:32px;height:32px;border-radius:50%;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center"><i class="icon-check" style="font-size:17px"></i></span><div style="flex:1;font:600 16px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c;text-decoration:line-through">Confirm your email</div></div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-top:1px solid #ebeaf2;background:#eaf5ef"><div style="display:flex;gap:12px;align-items:center"><span style="width:32px;height:32px;border-radius:50%;border:2px solid #065f46;color:#065f46;display:flex;align-items:center;justify-content:center;font:700 14px 'Be Vietnam Pro','Noto Sans';box-sizing:border-box">2</span><div style="flex:1;font:700 16px 'Be Vietnam Pro','Noto Sans'">Invite your team</div></div><div style="font:400 14px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c;padding-left:44px">At least one clinician, so AI results can be reviewed.</div><span style="margin-left:44px;height:48px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Invite people</span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:14px;border-top:1px solid #ebeaf2"><span style="width:32px;height:32px;border-radius:50%;border:2px solid #dcdbe6;color:#5c5b6e;display:flex;align-items:center;justify-content:center;font:700 14px 'Be Vietnam Pro','Noto Sans';box-sizing:border-box">3</span><div style="flex:1;font:600 16px 'Be Vietnam Pro','Noto Sans'">Read how consent works</div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:14px;border-top:1px solid #ebeaf2"><span style="width:32px;height:32px;border-radius:50%;border:2px solid #dcdbe6;color:#5c5b6e;display:flex;align-items:center;justify-content:center;font:700 14px 'Be Vietnam Pro','Noto Sans';box-sizing:border-box">4</span><div style="flex:1;font:600 16px 'Be Vietnam Pro','Noto Sans'">Add a test patient and try a triage</div></div>
+</div>
+</div>
+</div></div>
+</div>
+</div>
+
+<!-- REVIEWER + DASHBOARD -->
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;gap:14px"><div style="font:700 28px 'Be Vietnam Pro','Noto Sans'">Reviewer queue and programme dashboard</div><div style="font:400 15px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Internal governance tools. Dashboard shows de-identified aggregates only.</div></div>
+<div style="display:flex;gap:32px;align-items:flex-start">
+
+<div style="width:1280px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15)">
+<div style="height:64px;display:flex;align-items:center;gap:24px;padding:0 24px;background:#232136;color:#fff"><span style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:8px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:800 16px 'Be Vietnam Pro','Noto Sans'">A</span><span style="font:800 19px 'Be Vietnam Pro','Noto Sans'">AidCare Governance</span></span><span style="display:flex;gap:4px;font:600 15px 'Be Vietnam Pro','Noto Sans'"><span style="padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.12)">Review queue <span style="margin-left:6px;padding:1px 7px;border-radius:9px;background:#b42318;font-size:12px">12</span></span><span style="padding:10px 14px;color:#dcdbe6">Eval sets</span></span></div>
+<div style="display:grid;grid-template-columns:380px minmax(0,1fr);min-height:640px">
+<div style="background:#fff;border-right:1px solid #ebeaf2;display:flex;flex-direction:column">
+<div style="padding:16px;display:flex;gap:6px;font:600 13px 'Be Vietnam Pro','Noto Sans';border-bottom:1px solid #ebeaf2"><span style="height:34px;padding:0 12px;border-radius:999px;background:#065f46;color:#fff;display:flex;align-items:center">All 12</span><span style="height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #dcdbe6;display:flex;align-items:center">Under-triage 3</span><span style="height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #dcdbe6;display:flex;align-items:center">Translation 5</span></div>
+<div style="padding:14px 16px;background:#eaf5ef;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font:700 15px 'Be Vietnam Pro','Noto Sans'">Possible under-triage<span style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">2 h</span></div><div style="font:400 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Flagged by Chidi Demo (clinician) · Refer → should be Act now</div></div>
+<div style="padding:14px 16px;border-top:1px solid #ebeaf2;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font:700 15px 'Be Vietnam Pro','Noto Sans'">Translation wrong<span style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">5 h</span></div><div style="font:400 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Reported by CHW · Yorùbá · step 2 unclear</div></div>
+<div style="padding:14px 16px;border-top:1px solid #ebeaf2;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font:700 15px 'Be Vietnam Pro','Noto Sans'">Wrong source cited<span style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">1 d</span></div><div style="font:400 14px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Auto-flag · §3.4 cited for breathing difficulty</div></div>
+</div>
+<div style="padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><div style="font:800 24px 'Be Vietnam Pro','Noto Sans';flex:1">Possible under-triage</div><span style="font:500 13px 'Noto Sans Mono';color:#5c5b6e">case 7f21 · de-identified</span></div>
+<div style="padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #ebeaf2;font:400 15px/1.5 'Be Vietnam Pro','Noto Sans'"><b>Reason:</b> “Child under 2 with chest indrawing should be red per §5.4.” · Chidi Demo</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font:600 13px 'Noto Sans Mono';color:#5c5b6e">ORIGINAL INPUT</div><div style="font:400 15px/1.55 'Be Vietnam Pro','Noto Sans'">“pikin dey breathe fast, chest dey go inside, e be 18 months”</div><div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Pidgin · voice · 2 guided answers</div></div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font:600 13px 'Noto Sans Mono';color:#5c5b6e">AI OUTPUT</div><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff3d1;color:#6b3f00;font:700 13px 'Be Vietnam Pro','Noto Sans';width:max-content"><i class="icon-triangle-alert" style="font-size:14px"></i>Refer</span><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans'">Go to: Primary health centre. Cited §3.4 Cough.</div><div style="font:500 13px 'Be Vietnam Pro','Noto Sans';color:#8a1c12">Safety rules did not fire (age field empty)</div></div>
+<div style="background:#fff;border:2px solid #065f46;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font:600 13px 'Noto Sans Mono';color:#065f46">CORRECTION</div><div style="display:flex;gap:6px;font:600 13px 'Be Vietnam Pro','Noto Sans'"><span style="padding:5px 10px;border-radius:999px;background:#b42318;color:#fff">Act now</span><span style="padding:5px 10px;border-radius:999px;border:1.5px solid #dcdbe6">Refer</span><span style="padding:5px 10px;border-radius:999px;border:1.5px solid #dcdbe6">Monitor</span></div><div style="height:72px;border:1.5px solid #8b8aa0;border-radius:10px;padding:8px 10px;font:400 14px/1.5 'Be Vietnam Pro','Noto Sans'">Parse age from free text; §5.4 applies.</div></div>
+</div>
+<div style="display:flex;gap:10px;align-items:center"><span style="display:flex;gap:8px;align-items:center;font:600 15px 'Be Vietnam Pro','Noto Sans'"><span style="width:22px;height:22px;border-radius:5px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center"><i class="icon-check" style="font-size:15px"></i></span>Add to eval set</span><span style="flex:1"></span><span style="height:48px;padding:0 18px;border-radius:10px;border:1.5px solid #8b8aa0;display:flex;align-items:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Not a problem</span><span style="height:48px;padding:0 18px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Save correction</span></div>
+</div>
+</div>
+</div>
+
+<div style="width:760px;background:#f8f8fb;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(35,33,54,.15);padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font:800 24px 'Be Vietnam Pro','Noto Sans'">Programme overview</div><div style="font:500 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Ọ̀yọ́ pilot · last 30 days · de-identified, groups under 5 hidden</div></div><span style="height:40px;padding:0 12px;border-radius:9px;border:1.5px solid #dcdbe6;background:#fff;display:flex;align-items:center;gap:6px;font:600 14px 'Be Vietnam Pro','Noto Sans'">30 days<i class="icon-chevron-down" style="font-size:15px"></i></span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:14px"><div style="font:500 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Triages</div><div style="font:800 30px 'Be Vietnam Pro','Noto Sans'">1,284</div></div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:14px"><div style="font:500 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Reviewed by clinician</div><div style="font:800 30px 'Be Vietnam Pro','Noto Sans'">61%</div></div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:14px"><div style="font:500 14px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Raised by safety rules</div><div style="font:800 30px 'Be Vietnam Pro','Noto Sans'">4.2%</div></div>
+</div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="font:700 16px 'Be Vietnam Pro','Noto Sans'">Urgency mix</div>
+<div style="display:flex;height:36px;border-radius:8px;overflow:hidden;font:700 13px 'Be Vietnam Pro','Noto Sans'"><div style="width:18%;background:#b42318;color:#fff;display:flex;align-items:center;padding-left:8px;gap:4px"><i class="icon-octagon-alert" style="font-size:14px"></i>18%</div><div style="width:37%;background:#f0b429;color:#2b1d00;display:flex;align-items:center;padding-left:8px;gap:4px"><i class="icon-triangle-alert" style="font-size:14px"></i>37%</div><div style="width:45%;background:#e2f3e8;color:#14532d;display:flex;align-items:center;padding-left:8px;gap:4px"><i class="icon-circle-check" style="font-size:14px"></i>45%</div></div>
+<div style="display:flex;gap:16px;font:500 13px 'Be Vietnam Pro','Noto Sans';color:#4b4a5c"><span>Act now 231</span><span>Refer 475</span><span>Monitor 578</span></div>
+</div>
+<div style="background:#fff;border:1px solid #ebeaf2;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="font:700 16px 'Be Vietnam Pro','Noto Sans'">Input language</div>
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px 12px;align-items:center;font:500 14px 'Be Vietnam Pro','Noto Sans'">
+<span>Mixed</span><span style="height:12px;border-radius:6px;background:#065f46;width:82%"></span><span>41%</span>
+<span>Yorùbá</span><span style="height:12px;border-radius:6px;background:#065f46;width:48%"></span><span>24%</span>
+<span>English</span><span style="height:12px;border-radius:6px;background:#065f46;width:36%"></span><span>18%</span>
+<span>Pidgin</span><span style="height:12px;border-radius:6px;background:#065f46;width:22%"></span><span>11%</span>
+<span>Hausa · Igbo</span><span style="height:12px;border-radius:6px;background:#065f46;width:12%"></span><span>6%</span>
+</div></div>
+</div>
+</div>
+</div>
+
+<!-- SYSTEM PAGES -->
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;gap:14px"><div style="font:700 28px 'Be Vietnam Pro','Noto Sans'">System pages</div><div style="font:400 15px 'Be Vietnam Pro','Noto Sans';color:#5c5b6e">Every one says what happened, what is safe, and one next action. Emergency line on each.</div></div>
+<div style="display:grid;grid-template-columns:repeat(6,300px);gap:20px">
+<div style="background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(35,33,54,.1)"><span style="font:800 40px 'Be Vietnam Pro','Noto Sans';color:#dcdbe6">404</span><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">Page not found</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">The link may be old. Your patients and visits are safe.</div><span style="height:48px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Go to patients</span></div>
+<div style="background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(35,33,54,.1)"><i class="icon-lock" style="font-size:36px;color:#5c5b6e"></i><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">You don't have access</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">This page is for admins. Ask Ada Demo if you need it.</div><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Go back</span></div>
+<div style="background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(35,33,54,.1)"><i class="icon-timer-off" style="font-size:36px;color:#5c5b6e"></i><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">Signed out to keep data safe</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">No activity for 15 minutes. Your unsent message was saved.</div><span style="height:48px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Sign in again</span></div>
+<div style="background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(35,33,54,.1)"><i class="icon-wrench" style="font-size:36px;color:#5c5b6e"></i><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">Down for maintenance</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Back by 02:00 WAT. Emergency guidance still works offline.</div><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Open emergency guidance</span></div>
+<div style="background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(35,33,54,.1)"><i class="icon-cloud-off" style="font-size:36px;color:#3730a3"></i><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">AI assistant unavailable</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Triage still runs on safety rules and the Standing Orders. Results will say “Rules only”.</div><span style="height:48px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Continue with rules only</span></div>
+<div style="background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(35,33,54,.1)"><i class="icon-monitor-x" style="font-size:36px;color:#5c5b6e"></i><div style="font:800 20px 'Be Vietnam Pro','Noto Sans'">Browser too old</div><div style="font:400 15px/1.5 'Be Vietnam Pro','Noto Sans';color:#4b4a5c">Update Chrome from the Play Store, then open this link again.</div><span style="height:48px;border-radius:10px;border:1.5px solid #8b8aa0;display:flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro','Noto Sans'">Copy link</span></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+</body>
+</html>
