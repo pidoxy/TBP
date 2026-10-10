@@ -123,6 +123,8 @@ model Patient {
   consentDataUse        Boolean      @default(false)
   consentAudioRetention Boolean      @default(false)
   consentRecordedAt     DateTime?
+  consentRecordedById   String?      @db.Uuid
+  consentRecordedByName String?
   isActive              Boolean      @default(true)
   createdAt             DateTime     @default(now())
   updatedAt             DateTime     @updatedAt

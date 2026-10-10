@@ -9,7 +9,7 @@ export interface Me { user: User; organization: { id: string; name: string; plan
 export interface Patient {
   id: string; firstName: string; lastName: string; dateOfBirth: string; gender: 'MALE' | 'FEMALE' | 'OTHER' | 'PREFER_NOT_TO_SAY';
   phoneNumber: string | null; address: string | null; medicalHistory: string | null; allergies: string | null; currentMedications: string | null;
-  consentDataUse: boolean; consentAudioRetention: boolean; createdAt: string;
+  consentDataUse: boolean; consentAudioRetention: boolean; consentRecordedAt?: string | null; consentRecordedByName?: string | null; createdAt: string;
   lastConsultation?: { id: string; at: string; urgencyLevel: Urgency | null } | null; warnings?: { code: string; patientIds: string[] }[];
 }
 export interface Consultation { id: string; patientId: string; mode: 'TRIAGE' | 'CLINICAL'; languageSetting: LanguageSetting; status: 'ACTIVE' | 'ESCALATED' | 'COMPLETED'; title: string; createdAt: string; updatedAt: string; patient?: { id: string; firstName: string; lastName: string }; lastUrgency?: Urgency | null; preview?: string | null; awaitingAnswer?: boolean }

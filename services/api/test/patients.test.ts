@@ -8,6 +8,25 @@ beforeEach(async () => { await resetDb(h); h.engine.calls.length = 0; });
 
 const PDF = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(200, 1)]);
 
+describe("consent recording (FR-VOI-05)", () => {
+  it("stamps who and when, can be withdrawn, is audited, and is role-gated and tenant-scoped", async () => {
+    const { client } = await signupAndLogin(h);
+    const id = (await client.post("/patients", patientBody())).json.id;
+    expect((await client.get(`/patients/${id}`)).json.consentDataUse).toBe(false);
+    const on = await client.put(`/patients/${id}/consent`, { dataUse: true });
+    expect(on.status).toBe(200);
+    expect(on.json).toMatchObject({ consentDataUse: true, consentRecordedByName: expect.stringMatching(/\S+ \S+/) });
+    expect(on.json.consentRecordedAt).toBeTruthy();
+    const off = await client.put(`/patients/${id}/consent`, { dataUse: false });
+    expect(off.json).toMatchObject({ consentDataUse: false, consentRecordedAt: null, consentRecordedByName: null });
+    expect((await client.put(`/patients/${id}/consent`, { dataUse: true, audio: true })).status).toBe(422);   // strict: no audio-retention switch
+    const other = (await signupAndLogin(h, "Other")).client;
+    expect((await other.put(`/patients/${id}/consent`, { dataUse: true })).status).toBe(404);
+    const audit = (await client.get("/admin/audit?limit=50")).json.items.map((x: { action: string }) => x.action);
+    expect(audit).toEqual(expect.arrayContaining(["patient.consent.record", "patient.consent.withdraw"]));
+  });
+});
+
 describe("patients (TC-PAT-01…05)", () => {
   it("creates, validates, searches, updates; audit holds field names only (no PHI)", async () => {
     const { client } = await signupAndLogin(h);

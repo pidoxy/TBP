@@ -36,11 +36,27 @@ export function patientRoutes(d: Deps): Router {
       where: { organizationId: req.auth!.orgId, lastName: { equals: b.lastName, mode: "insensitive" }, firstName: { equals: b.firstName, mode: "insensitive" }, dateOfBirth: b.dateOfBirth },
       select: { id: true }, take: 3,
     });
+    const who = b.consentDataUse ? await db.user.findFirst({ where: { id: req.auth!.userId, organizationId: req.auth!.orgId }, select: { firstName: true, lastName: true } }) : null;
     const p = await db.patient.create({
-      data: { ...b, organizationId: req.auth!.orgId, consentRecordedAt: b.consentDataUse || b.consentAudioRetention ? new Date() : null },
+      data: { ...b, organizationId: req.auth!.orgId, consentRecordedAt: b.consentDataUse ? new Date() : null, consentRecordedById: b.consentDataUse ? req.auth!.userId : null, consentRecordedByName: who ? `${who.firstName} ${who.lastName}` : null },
     });
     await audit(req, { action: "patient.create", entityType: "patient", entityId: p.id });
     res.status(201).json({ ...view(p), warnings: dup.length ? [{ code: "POSSIBLE_DUPLICATE", patientIds: dup.map((x) => x.id) }] : [] });
+  }));
+
+  /** FR-VOI-05: record (or withdraw) consent to data use, stamped with who and when. Audio is never retained, so there is no audio toggle:
+   *  voice is transcribed and discarded (docs/08). Withdrawal clears the stamp but keeps the audit trail. */
+  r.put("/patients/:id/consent", a, mw.csrf, mw.requirePerm("patients.update"), validate({ params: idParam, body: z.object({ dataUse: z.boolean() }).strict() }), asyncHandler(async (req, res) => {
+    const existing = await db.patient.findFirst({ where: { id: (req.params.id as string), organizationId: req.auth!.orgId }, select: { id: true } });
+    if (!existing) throw notFound("Patient");
+    const { dataUse } = req.body as { dataUse: boolean };
+    const who = dataUse ? await db.user.findFirst({ where: { id: req.auth!.userId, organizationId: req.auth!.orgId }, select: { firstName: true, lastName: true } }) : null;
+    const p = await db.patient.update({
+      where: { id: existing.id, organizationId: req.auth!.orgId },
+      data: { consentDataUse: dataUse, consentRecordedAt: dataUse ? new Date() : null, consentRecordedById: dataUse ? req.auth!.userId : null, consentRecordedByName: who ? `${who.firstName} ${who.lastName}` : null },
+    });
+    await audit(req, { action: dataUse ? "patient.consent.record" : "patient.consent.withdraw", entityType: "patient", entityId: p.id });
+    res.json(view(p));
   }));
 
   r.get("/patients", a, mw.requirePerm("patients.read"),

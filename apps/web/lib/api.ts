@@ -26,7 +26,7 @@ export function readCookie(name: string, source: string = typeof document !== 'u
   return undefined;
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface RequestOpts { method?: Method; body?: unknown; form?: FormData; signal?: AbortSignal; noRefresh?: boolean }
 
 let refreshing: Promise<boolean> | null = null;
@@ -101,6 +101,7 @@ export const api = {
   get: <T>(p: string, signal?: AbortSignal) => request<T>(p, { signal }),
   post: <T>(p: string, body: unknown = {}) => request<T>(p, { method: 'POST', body }),
   patch: <T>(p: string, body: unknown) => request<T>(p, { method: 'PATCH', body }),
+  put: <T>(p: string, body: unknown) => request<T>(p, { method: 'PUT', body }),
   del: <T = void>(p: string) => request<T>(p, { method: 'DELETE' }),
   upload: <T>(p: string, form: FormData) => request<T>(p, { method: 'POST', form }),
   blob: (p: string) => fetchBody(p, 'blob') as Promise<Blob>,

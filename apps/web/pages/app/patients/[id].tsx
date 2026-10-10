@@ -23,7 +23,7 @@ export default function PatientPage() {
   const patient = useAsync((s) => (enabled ? api.get<Patient>(`/patients/${id}`, s) : Promise.resolve(null as never)), [id, !!me]);
   const consults = useAsync((s) => (enabled ? api.get<{ items: Consultation[] }>(`/patients/${id}/consultations`, s) : Promise.resolve({ items: [] })), [id, !!me]);
   const docs = useAsync((s) => (enabled ? api.get<{ items: DocumentRow[] }>(`/patients/${id}/documents`, s) : Promise.resolve({ items: [] })), [id, !!me]);
-  const [editing, setEditing] = useState(false); const [starting, setStarting] = useState<null | 'TRIAGE' | 'CLINICAL'>(null);
+  const [editing, setEditing] = useState(false); const [consenting, setConsenting] = useState(false); const [consentErr, setConsentErr] = useState<ApiError | null>(null); const [consentBusy, setConsentBusy] = useState(false); const [starting, setStarting] = useState<null | 'TRIAGE' | 'CLINICAL'>(null);
   const [lang, setLang] = useState<LanguageSetting>('EN'); const [startErr, setStartErr] = useState<ApiError | null>(null); const [upErr, setUpErr] = useState<string | null>(null); const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null); const camRef = useRef<HTMLInputElement>(null); const [showContact, setShowContact] = useState(false);
 
@@ -39,6 +39,11 @@ export default function PatientPage() {
     if (!starting || !id) return; setStartErr(null);
     try { const c = await api.post<Consultation>('/consultations', { patientId: id, mode: starting, languageSetting: lang }); await router.push(`/app/consultations/${c.id}`); }
     catch (x) { setStartErr(x as ApiError); }
+  }
+  async function setConsent(dataUse: boolean) {
+    setConsentBusy(true); setConsentErr(null);
+    try { await api.put(`/patients/${id}/consent`, { dataUse }); await patient.reload(); setConsenting(false); }
+    catch (x) { setConsentErr(x as ApiError); } finally { setConsentBusy(false); }
   }
   async function upload(file: File) {
     setUploading(true); setUpErr(null);
@@ -68,7 +73,10 @@ export default function PatientPage() {
               {canTriage && <Button size="cta" className="sm:flex-1" onClick={() => setStarting('TRIAGE')}>{t('patient.startTriage')}</Button>}
               {canClinical && <Button size="cta" variant="secondary" className="sm:flex-1" onClick={() => setStarting('CLINICAL')}>{t('patient.startClinical')}</Button>}
             </div>
-            <p className="text-sm text-muted">{t(p.consentDataUse ? 'patient.consentYes' : 'patient.consentNo')} · {t(p.consentAudioRetention ? 'patient.audioKept' : 'patient.audioDeleted')}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted">{t(p.consentDataUse ? 'patient.consentYes' : 'patient.consentNo')}{p.consentDataUse && p.consentRecordedAt ? ` · ${t('patient.consentBy', { name: p.consentRecordedByName ?? '—', date: new Date(p.consentRecordedAt).toLocaleDateString() })}` : ''} · {t('patient.audioDeleted')}</p>
+              {can('patients.update') && <button type="button" onClick={() => { setConsentErr(null); setConsenting(true); }} className="min-h-11 px-2 text-[15px] font-semibold text-brand-800 underline">{t(p.consentDataUse ? 'patient.consentWithdraw' : 'patient.consentRecord')}</button>}
+            </div>
           </Card>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -120,6 +128,19 @@ export default function PatientPage() {
             <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setStarting(null)}>{t('common.cancel')}</Button><Button onClick={start}>{t('common.create')}</Button></div>
           </div>
         </Modal>)}
+      {consenting && p && (
+        <Modal title={t('patient.consentTitle')} onClose={() => setConsenting(false)}>
+          <div className="flex flex-col gap-4">
+            <p className="text-base text-ink-2">{p.consentDataUse ? t('patient.consentWithdrawBody') : t('patient.consentBody')}</p>
+            {!p.consentDataUse && <p className="font-semibold">{t('patient.consentAsk')}</p>}
+            <ErrorAlert error={consentErr} />
+            <div className="flex flex-col gap-2 sm:flex-row-reverse">
+              <Button size="cta" variant={p.consentDataUse ? 'danger' : 'primary'} loading={consentBusy} onClick={() => void setConsent(!p.consentDataUse)}>{t(p.consentDataUse ? 'patient.consentWithdraw' : 'patient.consentRecord')}</Button>
+              <Button size="cta" variant="secondary" onClick={() => setConsenting(false)}>{t('common.cancel')}</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </AppShell>
   );
 }

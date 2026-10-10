@@ -113,6 +113,7 @@ export class Client {
   get = (p: string, o?: Parameters<Client["req"]>[3]) => this.req("GET", `/api/v1${p}`, undefined, o);
   post = (p: string, b?: unknown, o?: Parameters<Client["req"]>[3]) => this.req("POST", `/api/v1${p}`, b ?? {}, o);
   patch = (p: string, b?: unknown) => this.req("PATCH", `/api/v1${p}`, b ?? {});
+  put = (p: string, b?: unknown) => this.req("PUT", `/api/v1${p}`, b ?? {});
   del = (p: string) => this.req("DELETE", `/api/v1${p}`);
   async upload(p: string, field: string, data: Buffer, filename: string, type: string, extra: Record<string, string> = {}) {
     const fd = new FormData(); fd.set(field, new Blob([new Uint8Array(data)], { type }), filename); for (const [k, v] of Object.entries(extra)) fd.set(k, v);
