@@ -40,4 +40,10 @@ export const ig: Record<string, string> = {
   'draft.showEnglish': 'Gosi Bekee',
   'nav.more': 'Ọzọ',
   'voice.blockedHelp': 'Pịa akara mkpọchi nke dị n\'akụkụ adreesị weebụsaịtị, họrọ Igwe okwu, wee kwe ka ọ rụọ. Laghachi pịa Kwuo okwu.', 'voice.typeInstead': 'Dee kama',
+  'result.safetyRaised': 'Iwu nchekwa mere ka ọ dị ngwa karị',
+  'result.showMore': 'Gosi ọtụtụ nzọụkwụ na nkọwa',
+  'result.showLess': 'Gosi obere',
+  'result.warnTitle': 'Ihe mgbaàmà ize ndụ achọtara',
+  'result.source': 'Isi mmalite',
+  'result.guidanceOnly': 'Ntuziaka naanị. Jide n\'aka na onye ọrụ ahụike nwere ọgụgụ isi.',
 };

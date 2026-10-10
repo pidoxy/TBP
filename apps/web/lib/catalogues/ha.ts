@@ -40,4 +40,10 @@ export const ha: Record<string, string> = {
   'draft.showEnglish': 'Nuna Turanci',
   'nav.more': 'Ƙari',
   'voice.blockedHelp': 'Danna alamar kulle kusa da adireshin gidan yanar gizo, zaɓi Makirufo, sannan Ba da izini. Sai ka dawo ka danna Yi magana.', 'voice.typeInstead': 'Rubuta maimakon',
+  'result.safetyRaised': 'Dokokin tsaro sun ƙara gaggawa',
+  'result.showMore': 'Nuna ƙarin matakai da bayani',
+  'result.showLess': 'Nuna kaɗan',
+  'result.warnTitle': 'Alamomin haɗari da aka samu',
+  'result.source': 'Tushe',
+  'result.guidanceOnly': 'Jagora ne kawai. Ka tabbatar da ma\'aikacin lafiya.',
 };

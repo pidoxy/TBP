@@ -40,4 +40,10 @@ export const yo: Record<string, string> = {
   'draft.showEnglish': 'Fi Gẹ̀ẹ́sì hàn',
   'nav.more': 'Àwọn mìíràn',
   'voice.blockedHelp': 'Tẹ àmì àpò tó wà lẹ́gbẹ̀ẹ́ àdírẹ́sì ojú-ìwé, yan Gbohùngbohùn, lẹ́yìn náà Gbà láàyè. Padà wá kí o tẹ Sọ̀rọ̀.', 'voice.typeInstead': 'Kọ dípò',
+  'result.safetyRaised': 'Àwọn òfin ààbò mú kí ó yára sí i',
+  'result.showMore': 'Fi àwọn ìgbésẹ̀ àti ìwífún sí i hàn',
+  'result.showLess': 'Fi díẹ̀ hàn',
+  'result.warnTitle': 'Àwọn àmì ewu tí a rí',
+  'result.source': 'Orísun',
+  'result.guidanceOnly': 'Ìtọ́sọ́nà nìkan ni. Jẹ́rìí sí pẹ̀lú òṣìṣẹ́ ìlera tó kúnjú ìwọ̀n.',
 };

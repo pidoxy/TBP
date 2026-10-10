@@ -67,7 +67,7 @@ export function consultationRoutes(d: Deps): Router {
       const page = rows.slice(0, q.limit).map(({ messages, ...c }: any) => {
         if (!messages) return c;
         const lastUrgency = messages.find((m: any) => m.urgencyLevel)?.urgencyLevel ?? null;
-        const um = messages.find((m: any) => m.sender === "USER")?.userMessage as string | null | undefined;
+        const um = [...messages].reverse().find((m: any) => m.sender === "USER")?.userMessage as string | null | undefined;   // earliest of the recent messages = the complaint, not the last answer
         const asking = messages[0]?.sender === "SYSTEM" && messages[0]?.triageData?.status === "ASKING";
         return { ...c, lastUrgency, preview: um ? um.slice(0, 90) : null, awaitingAnswer: !!asking };
       });

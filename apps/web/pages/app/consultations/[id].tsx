@@ -2,7 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, Link2, MoreVertical, TriangleAlert, WifiOff } from 'lucide-react';
+import { ChevronLeft, MoreVertical, TriangleAlert, WifiOff } from 'lucide-react';
 import { DraftBanner, Splash } from '@/components/core/AppShell';
 import { Composer } from '@/components/core/Composer';
 import { GuidedStep } from '@/components/core/GuidedStep';
@@ -89,7 +89,7 @@ export default function ConsultationPage() {
           <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-bold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : 'bg-refer'}`} />}</div>
           <div className="truncate text-[13px] leading-tight text-muted">{meta}</div>
         </div>
-        {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-bold text-act-fg min-[360px]:inline-flex"><Link2 size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
+        {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-bold text-act-fg min-[360px]:inline-flex"><TriangleAlert size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
         <button type="button" onClick={() => setMenu(true)} aria-label={t('consult.menu')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><MoreVertical size={22} aria-hidden="true" /></button>
       </header>
       <DraftBanner />
@@ -99,7 +99,7 @@ export default function ConsultationPage() {
       <ErrorAlert error={loadErr} />
       {!c || !patient ? (!loadErr && <div className="flex flex-1 items-center justify-center text-brand-800"><Spinner /></div>) : (
         <>
-          <div ref={thread} aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
+          <div ref={thread} className="flex-1 overflow-y-auto"><div aria-live="polite" className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-3 px-3 py-3">
             {chats.length === 0 && !busy && (
               <div className="m-auto flex max-w-xs flex-col items-center gap-2 py-8 text-center">
                 <h1 className="text-2xl font-extrabold">{t('consult.introTitle')}</h1>
@@ -121,9 +121,9 @@ export default function ConsultationPage() {
                 <Button size="sm" variant="secondary" className="ml-2" onClick={() => void send(failed.p)}>{t('common.retry')}</Button>
               </div>)}
             <div aria-hidden="true" className="h-[120px] shrink-0" />
-          </div>
+          </div></div>
 
-          <footer className="z-10 shrink-0 border-t border-line bg-surface shadow-[0_-4px_14px_rgba(35,33,54,.08)]">
+          <footer className="z-10 shrink-0 border-t border-line bg-surface shadow-[0_-4px_14px_rgba(35,33,54,.08)]"><div className="mx-auto w-full max-w-2xl">
             {done ? (
               <div className="flex flex-col gap-2 p-3"><Alert kind="info">{t('consult.completed')}</Alert>{can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}</div>
             ) : canChat ? (
@@ -132,7 +132,7 @@ export default function ConsultationPage() {
                 <Composer consultationId={c.id} disabled={!!busy} notes={notes} onNotes={setNotes} onSend={(text, voice) => void send({ clientMsgId: newId(), text, manualContext: notes.trim(), voice })} />
               </>
             ) : null}
-          </footer>
+          </div></footer>
 
           {menu && (
             <Modal title={t('consult.menu')} onClose={() => setMenu(false)}>

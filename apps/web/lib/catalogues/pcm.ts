@@ -40,4 +40,10 @@ export const pcm: Record<string, string> = {
   'draft.showEnglish': 'Show English',
   'nav.more': 'More',
   'voice.blockedHelp': 'Press di lock sign wey dey beside di web address, choose Microphone, den Allow. Come back press Talk.', 'voice.typeInstead': 'Type instead',
+  'result.safetyRaised': 'Safety rules make am more urgent',
+  'result.showMore': 'Show more steps and details',
+  'result.showLess': 'Show less',
+  'result.warnTitle': 'Danger signs wey we see',
+  'result.source': 'Where e come from',
+  'result.guidanceOnly': 'Na guidance only. Confirm with qualified health worker.',
 };
