@@ -39,6 +39,12 @@ def _hit_contract(h) -> dict:
     return {"id": h.id, "matched": h.matched, "lang": h.lang, "severity": h.severity, "negated": h.negated}
 
 
+def _retrieval_age(ctx: dict):
+    """Fractional years when months are known (a 1-month-old is not a 0-day-old neonate and not a 9-month-old)."""
+    m = ctx.get("age_months")
+    return m / 12 if m is not None else ctx.get("age_years")
+
+
 def _words(s: str) -> int:
     return len([w for w in s.split() if w.strip()])
 
@@ -82,7 +88,8 @@ class TriageEngine:
         user_texts = [m["text"] for m in history if m["role"] == "user"]
         all_user = " . ".join(user_texts + [text])
 
-        hits = self.s.matcher.check(text, manual or "", *user_texts)
+        pc = req.get("patient_context") or {}
+        hits = self.s.matcher.check(text, manual or "", *user_texts, age_years=pc.get("age_years"), age_months=pc.get("age_months"))
         live = [h for h in hits if not h.negated]
         floor = floor_for_flags(hits)
         lang, detected = self._lang_for_reply(setting, text, all_user)
@@ -106,7 +113,7 @@ class TriageEngine:
         t = time.perf_counter()
         queries = symptoms + [h.id.replace("RF-", "").replace("-", " ").lower() for h in live]
         ctx0 = req.get("patient_context") or {}
-        raw_entries = self.s.retriever.retrieve(queries, top_k=3, age_years=ctx0.get("age_years"), sex=ctx0.get("gender"))
+        raw_entries = self.s.retriever.retrieve(queries, top_k=3, age_years=_retrieval_age(ctx0), sex=ctx0.get("gender"))
         mx, mr = self.s.settings.retrieval_max_distance, self.s.settings.retrieval_min_relevance
         # Dense hits are filtered by distance; lexical hits by relevance (weak matches become "no matching standing order").
         entries = [e for e in raw_entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]

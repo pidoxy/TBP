@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..safety import RedFlagMatcher, floor_for_flags
+from ..safety import RedFlagMatcher, RuleEngine, SafetyLayer, floor_for_flags
 from ..safety.redflags import RedFlagHit
 from .tts_service import TtsFailed, TtsService
 from .asr_service import AsrAllFailed, AsrEmpty, AsrService
@@ -45,6 +45,7 @@ class HistoryItem(_Strict):
 
 class PatientCtx(_Strict):
     age_years: int | None = None
+    age_months: int | None = Field(default=None, ge=0, le=1560)   # exact for infants: 0 whole years spans 0-11 months
     gender: str | None = None
     medical_history: str | None = Field(default=None, max_length=4000)
     allergies: str | None = Field(default=None, max_length=1000)
@@ -68,6 +69,8 @@ class TurnRequest(_Strict):
 
 class SafetyRequest(_Strict):
     text: str = Field(max_length=20000)
+    age_months: int | None = Field(default=None, ge=0, le=1560)
+    age_years: int | None = Field(default=None, ge=0, le=130)
     language_setting: Lang = "en"
 
 
@@ -86,7 +89,9 @@ class Container:
 
 
 def build_container(settings: Settings) -> Container:
-    matcher = RedFlagMatcher(json.loads(settings.lexicon_path.read_text(encoding="utf-8")))
+    lex = json.loads(settings.lexicon_path.read_text(encoding="utf-8"))
+    rules = RuleEngine.load(settings.rules_path, lex.get("negators")) if settings.rules_path.exists() else None
+    matcher = SafetyLayer(RedFlagMatcher(lex), rules)
     phrases = PhraseBank.load(settings.phrasebank_path, settings.require_reviewed_phrases)
     llm = build_llm(settings)
     retrievers = build_retrievers(settings)
@@ -119,6 +124,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         for k, r in c.retrievers.items():
             ok, detail = r.check(); checks[f"kb_{k}"] = {"ok": ok, "detail": detail}
         checks["lexicon"] = {"ok": True, "version": c.matcher.version, "status": c.matcher.status}
+        checks["rules"] = {"ok": c.matcher.rules is not None, "version": getattr(c.matcher.rules, "version", None), "status": c.matcher.rules_status, "count": len(c.matcher.rules.rules) if c.matcher.rules else 0}
         checks["phrasebank"] = {"ok": True, "version": c.phrases.version}
         if settings.provider_mode == "real":
             have = bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
@@ -130,7 +136,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
 
     @app.post("/v1/safety/check", dependencies=auth)
     def safety_check(r: SafetyRequest):
-        hits = c.matcher.check(r.text)
+        hits = c.matcher.check(r.text, age_years=r.age_years, age_months=r.age_months)
         live = [h for h in hits if not h.negated]
         sev = max((h.severity for h in live), key=["WATCH", "URGENT", "EMERGENCY"].index, default=None)
         return {"red_flags": [h.as_contract() for h in hits], "max_severity": sev, "floor": floor_for_flags(hits), "emergency_instruction": c.phrases.all_emergency()}

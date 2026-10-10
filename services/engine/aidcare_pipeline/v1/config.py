@@ -30,6 +30,7 @@ class Settings:
     require_reviewed_phrases: bool = False      # production: only phrase-bank languages marked reviewed
     max_audio_bytes: int = 10 * 1024 * 1024
     lexicon_path: Path = field(default_factory=lambda: _repo_root() / "packages/i18n/redflags/lexicon.json")
+    rules_path: Path = field(default_factory=lambda: _repo_root() / "packages/i18n/redflags/rules.json")
     phrasebank_path: Path = field(default_factory=lambda: _repo_root() / "packages/i18n/redflags/phrasebank.json")
     kb_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parents[2] / "data")
     kb_expected_version: str | None = None
@@ -57,6 +58,7 @@ class Settings:
         allowed = e.get("ALLOWED_PROVIDERS")
         s.allowed_providers = {x.strip() for x in allowed.split(",") if x.strip()} if allowed else None
         if e.get("REDFLAG_LEXICON_PATH"): s.lexicon_path = Path(e["REDFLAG_LEXICON_PATH"])
+        if e.get("RULES_PATH"): s.rules_path = Path(e["RULES_PATH"])
         if e.get("PHRASEBANK_PATH"): s.phrasebank_path = Path(e["PHRASEBANK_PATH"])
         if e.get("KB_INDEX_DIR"): s.kb_dir = Path(e["KB_INDEX_DIR"])
         if e.get("KB_LEXICAL_DIR"): s.kb_lexical_dir = Path(e["KB_LEXICAL_DIR"])

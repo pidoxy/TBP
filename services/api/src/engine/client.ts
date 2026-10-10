@@ -5,7 +5,8 @@ import {
 } from "@aidcare/contracts";
 import { AppError } from "../lib/errors";
 
-export interface PatientContext { age_years: number | null; gender: string | null; medical_history: string | null; allergies: string | null; current_medications: string | null }
+export interface AgeInfo { age_years?: number; age_months?: number }
+export interface PatientContext { age_years: number | null; age_months?: number | null; gender: string | null; medical_history: string | null; allergies: string | null; current_medications: string | null }
 export interface TurnRequest {
   text: string;
   language_setting: LanguageSetting;
@@ -21,7 +22,7 @@ export interface EngineClient {
   triageTurn(r: TurnRequest, requestId?: string): Promise<TriageTurnResponse>;
   clinicalTurn(r: TurnRequest, requestId?: string): Promise<ClinicalSupportResponseV1>;
   asr(audio: Buffer, filename: string, mime: string, language: string, requestId?: string): Promise<ASRResponse>;
-  safetyCheck(text: string, languageSetting: LanguageSetting, requestId?: string): Promise<SafetyCheckResult>;
+  safetyCheck(text: string, languageSetting: LanguageSetting, requestId?: string, age?: AgeInfo): Promise<SafetyCheckResult>;
   ocr(data: Buffer, filename: string, mime: string, requestId?: string): Promise<OcrResult>;
   tts(text: string, language: string, requestId?: string): Promise<{ audio: Buffer; mime: string; provider: string }>;
   ready(): Promise<{ ok: boolean; detail?: unknown }>;
@@ -96,8 +97,8 @@ export class HttpEngineClient implements EngineClient {
     return (await this.call("/v1/tts", { json: { text, language }, binary: true }, id)) as { audio: Buffer; mime: string; provider: string };
   }
 
-  async safetyCheck(text: string, languageSetting: LanguageSetting, id?: string) {
-    return (await this.call("/v1/safety/check", { json: { text, language_setting: languageSetting } }, id)) as SafetyCheckResult;
+  async safetyCheck(text: string, languageSetting: LanguageSetting, id?: string, age?: AgeInfo) {
+    return (await this.call("/v1/safety/check", { json: { text, language_setting: languageSetting, ...age } }, id)) as SafetyCheckResult;
   }
 
   async ocr(data: Buffer, filename: string, mime: string, id?: string) {

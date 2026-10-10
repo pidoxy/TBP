@@ -45,7 +45,7 @@ class ClinicalEngine:
 
         queries = list(info["presenting_symptoms"]) + [w for w in (manual or "").lower().split() if len(w) > 2]
         ctx0 = req.get("patient_context") or {}
-        entries = self.retriever.retrieve(queries, top_k=5, age_years=ctx0.get("age_years"), sex=ctx0.get("gender"))
+        entries = self.retriever.retrieve(queries, top_k=5, age_years=(ctx0["age_months"] / 12 if ctx0.get("age_months") is not None else ctx0.get("age_years")), sex=ctx0.get("gender"))
         mx, mr = self.settings.retrieval_max_distance, self.settings.retrieval_min_relevance
         entries = [e for e in entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]
         by_id = {e.id: e for e in entries}

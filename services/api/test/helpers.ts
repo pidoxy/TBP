@@ -17,7 +17,7 @@ export const PASSWORD = "Correct-Horse-9!";
 
 /** Programmable in-memory engine. Records every request so tests can assert on what the API sends. */
 export class FakeEngine implements EngineClient {
-  calls: { fn: string; req: unknown }[] = [];
+  calls: { fn: string; req: unknown; age?: unknown }[] = [];
   triage: (r: TurnRequest) => TriageTurnResponse | Promise<TriageTurnResponse> = (r) => completeResult(r.text, "ROUTINE");
   clinical: (r: TurnRequest) => ClinicalSupportResponseV1 = (r) => clinicalResult(r.text);
   safety: (text: string) => SafetyCheckResult = (t) => (/chest pain|can'?t breathe/i.test(t)
@@ -31,7 +31,7 @@ export class FakeEngine implements EngineClient {
   async triageTurn(r: TurnRequest) { this.guard("triage", r); return this.triage(r); }
   async clinicalTurn(r: TurnRequest) { this.guard("clinical", r); return this.clinical(r); }
   async asr() { this.guard("asr", null); return this.asrImpl(); }
-  async safetyCheck(text: string) { this.calls.push({ fn: "safety", req: text }); if (this.down) throw new AppError("ENGINE_UNAVAILABLE", "down"); return this.safety(text); }
+  async safetyCheck(text: string, _l?: unknown, _id?: string, age?: unknown) { this.calls.push({ fn: "safety", req: text, age }); if (this.down) throw new AppError("ENGINE_UNAVAILABLE", "down"); return this.safety(text); }
   async ocr() { this.guard("ocr", null); return this.ocrImpl(); }
   async tts(text: string, language: string) { this.guard("tts", { text, language }); return { audio: Buffer.from("RIFF-fake-wav"), mime: "audio/wav", provider: "fake" }; }
   async ready() { return { ok: !this.down }; }

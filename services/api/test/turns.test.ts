@@ -98,6 +98,16 @@ describe("safety floor (TC-SAF-03/04/05, HZ-01)", () => {
     expect(r.json.response.triageData.result.triage_recommendation.emergency_instruction).toBeTruthy();
   });
 
+  it("passes the patient's age in months to the second check (infant rules need months, not whole years)", async () => {
+    const dob = new Date(Date.now() - 40 * 86400_000).toISOString().slice(0, 10);       // about 1 month old
+    const baby = (await chw.post("/patients", patientBody({ dateOfBirth: dob }))).json.id;
+    const c = (await chw.post("/consultations", { patientId: baby, mode: "TRIAGE", languageSetting: "EN" })).json;
+    h.engine.calls.length = 0;
+    await turn(chw, c.id, "baby has fever");
+    const safety = h.engine.calls.find((x) => x.fn === "safety") as { age?: { age_years: number; age_months: number } } | undefined;
+    expect(safety?.age).toEqual({ age_years: 0, age_months: 1 });
+  });
+
   it("never lowers an LLM answer that is already higher", async () => {
     h.engine.triage = (r) => completeResult(r.text, "EMERGENCY");
     const c = await start(chw);

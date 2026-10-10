@@ -8,10 +8,16 @@ export function ageYears(dob: Date, now = new Date()): number {
   return Math.max(0, a);
 }
 
+export function ageMonths(dob: Date, now = new Date()): number {
+  let m = (now.getUTCFullYear() - dob.getUTCFullYear()) * 12 + (now.getUTCMonth() - dob.getUTCMonth());
+  if (now.getUTCDate() < dob.getUTCDate()) m--;
+  return Math.max(0, m);
+}
+
 /** The engine is stateless (ADR-04): everything it needs about the patient travels in the request. No name/phone/address. */
 export function toEngineContext(p: Patient): PatientContext {
   return {
-    age_years: ageYears(p.dateOfBirth), gender: p.gender, medical_history: p.medicalHistory,
+    age_years: ageYears(p.dateOfBirth), age_months: ageMonths(p.dateOfBirth), gender: p.gender, medical_history: p.medicalHistory,
     allergies: p.allergies, current_medications: p.currentMedications,
   };
 }

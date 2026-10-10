@@ -1,0 +1,65 @@
+{
+  "version": "0.1.0-draft",
+  "status": "DRAFT — engineer-authored from WHO IMCI 2014 and the National Standing Orders; every rule needs clinician sign-off before pilot (docs/08, docs/14)",
+  "notice": "Combination rules: a rule fires only when EVERY group has a non-negated phrase and the patient's age (when the rule has an age limit) fits. Unknown age never satisfies an age-limited rule. A rule can only RAISE urgency (floor), never lower it. Phrases use the same normalisation, negation and fuzzy matching as lexicon.json.",
+  "entries": [
+    {
+      "id": "RF-YOUNG-INFANT-ILLNESS", "floor": "URGENT", "age": { "months_lt": 2 },
+      "source": "WHO IMCI 2014, sick young infant: any sign of illness in a baby under 2 months needs urgent assessment",
+      "groups": [ {
+        "en": ["fever", "hot body", "high temperature", "not feeding", "not feeding well", "will not feed", "cannot suckle", "cant suckle", "refuses the breast", "not sucking", "convulsion", "convulsions", "fits", "fast breathing", "breathing fast", "difficulty breathing", "cannot breathe", "very sleepy", "floppy", "not moving", "vomiting everything", "cold to touch"],
+        "pcm": ["hot body", "body dey hot", "e no dey chop", "e no dey suck", "e no wan chop", "fit dey catch am", "e dey breathe fast", "breath dey hard", "e dey sleep too much"],
+        "ha": ["zazzabi", "ba ya shan nono", "farfadiya"]
+      } ]
+    },
+    {
+      "id": "RF-CHILD-DANGER-SIGN", "floor": "URGENT", "age": { "years_lt": 5 },
+      "source": "WHO IMCI 2014, general danger signs: unable to drink or breastfeed, vomits everything",
+      "groups": [ {
+        "en": ["cannot drink", "unable to drink", "not able to drink", "cannot breastfeed", "not able to breastfeed", "will not drink", "refuses to drink", "vomits everything", "vomiting everything", "vomits all", "throws up everything"],
+        "pcm": ["e no fit drink", "e no fit suck", "e dey vomit everything", "everything wey e drink e dey vomit"],
+        "ha": ["ba ya iya sha", "yana amai duka"]
+      } ]
+    },
+    {
+      "id": "RF-FEVER-STIFF-NECK", "floor": "URGENT",
+      "source": "Fever with neck stiffness suggests meningitis (National Standing Orders; WHO IMCI)",
+      "groups": [
+        { "en": ["fever", "hot body", "high temperature"], "pcm": ["hot body", "body dey hot"], "ha": ["zazzabi"] },
+        { "en": ["stiff neck", "neck stiffness", "neck is stiff", "cannot bend neck", "cant bend neck"], "pcm": ["neck dey stiff", "neck don hard", "neck no dey bend"] }
+      ]
+    },
+    {
+      "id": "RF-PREGNANCY-WARNING-SIGN", "floor": "URGENT",
+      "source": "Pre-eclampsia warning signs in pregnancy (National Standing Orders, maternal health)",
+      "groups": [
+        { "en": ["pregnant", "pregnancy", "expecting a baby"], "pcm": ["pregnant woman", "belle woman", "woman wey get belle"], "ha": ["juna biyu"] },
+        { "en": ["severe headache", "bad headache", "strong headache", "blurred vision", "blurry vision", "swollen face", "swollen hands", "swelling of the face", "swelling of the hands"], "pcm": ["head dey pain well well", "eye dey dim", "face don swell", "hand don swell"] }
+      ]
+    },
+    {
+      "id": "RF-CHILD-MALNUTRITION-SIGN", "floor": "URGENT", "age": { "years_lt": 5 },
+      "source": "WHO IMCI 2014: oedema of both feet or visible severe wasting = refer urgently",
+      "groups": [ {
+        "en": ["swollen feet", "swelling of both feet", "swollen both feet", "very thin", "skin and bones", "wasted", "wasting"],
+        "pcm": ["foot don swell", "both leg don swell", "e don dry reach bone"]
+      } ]
+    },
+    {
+      "id": "RF-HEAD-INJURY-DETERIORATING", "floor": "URGENT",
+      "source": "Head injury with vomiting, drowsiness, confusion or fits needs urgent assessment (National Standing Orders, head injuries)",
+      "groups": [
+        { "en": ["hit his head", "hit her head", "hit head", "fell on his head", "fell on her head", "head injury", "knocked his head", "knocked her head", "hit the ground with his head"], "pcm": ["hit head", "head knock ground", "head hit ground", "e knock head"] },
+        { "en": ["vomit", "vomiting", "vomited", "drowsy", "very sleepy", "confused", "fits", "convulsion", "unconscious", "bleeding from the ear", "bleeding from the nose"], "pcm": ["e dey vomit", "e dey sleep", "e dey confuse", "fit dey catch am"] }
+      ]
+    },
+    {
+      "id": "RF-CHILD-DIARRHOEA-DEHYDRATION", "floor": "REFER", "age": { "years_lt": 5 },
+      "source": "WHO IMCI 2014: diarrhoea with sunken eyes, very sleepy, no urine or intense thirst = dehydration, needs a health worker",
+      "groups": [
+        { "en": ["diarrhoea", "diarrhea", "watery stool", "loose stool", "running stomach", "purging"], "pcm": ["running belle", "e dey stool water", "e dey purge"], "ha": ["gudawa"] },
+        { "en": ["sunken eyes", "very thirsty", "drinks eagerly", "no urine", "not passed urine", "has not passed urine", "very sleepy", "lethargic"], "pcm": ["eye don enter inside", "e no don piss", "e dey sleep too much"] }
+      ]
+    }
+  ]
+}

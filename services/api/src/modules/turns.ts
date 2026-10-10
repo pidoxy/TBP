@@ -8,7 +8,9 @@ import {
 import type { Deps } from "../deps";
 import type { TurnRequest } from "../engine/client";
 import { AppError } from "../lib/errors";
-import { toEngineContext, toSnippets } from "../lib/patient-context";
+import { ageMonths, ageYears, toEngineContext, toSnippets } from "../lib/patient-context";
+import type { AgeInfo } from "../engine/client";
+const ageOf = (p: { dateOfBirth: Date }): AgeInfo => ({ age_years: ageYears(p.dateOfBirth), age_months: ageMonths(p.dateOfBirth) });
 
 export interface TurnInput {
   clientMsgId: string;
@@ -41,9 +43,9 @@ export function makeTurnService(d: Deps) {
   }
 
   /** Defence in depth (docs/08 §3 rule 2): re-run the deterministic check and enforce the floor again. */
-  async function enforceFloor(result: TriageRecommendationResponseV1, texts: string, lang: LanguageSetting, reqId: string): Promise<TriageRecommendationResponseV1> {
+  async function enforceFloor(result: TriageRecommendationResponseV1, texts: string, lang: LanguageSetting, reqId: string, age?: AgeInfo): Promise<TriageRecommendationResponseV1> {
     try {
-      const s = await engine.safetyCheck(texts, lang, reqId);
+      const s = await engine.safetyCheck(texts, lang, reqId, age);
       if (!s.floor) return result;
       const rec = result.triage_recommendation;
       const out = applyUrgencyFloor(rec.urgency_level, s.floor as UrgencyLevel);
@@ -58,9 +60,9 @@ export function makeTurnService(d: Deps) {
   }
 
   /** Engine down but a deterministic red flag fired: still return an emergency result (TC-SAF-04). */
-  async function ruleOnly(text: string, lang: LanguageSetting, reqId: string): Promise<TriageRecommendationResponseV1 | null> {
+  async function ruleOnly(text: string, lang: LanguageSetting, reqId: string, age?: AgeInfo): Promise<TriageRecommendationResponseV1 | null> {
     try {
-      const s = await engine.safetyCheck(text, lang, reqId);
+      const s = await engine.safetyCheck(text, lang, reqId, age);
       if (!s.floor) return null;
       const u = s.floor as UrgencyLevel;
       const code = (lang === "mixed" ? "en" : lang) as TriageRecommendationResponseV1["language"];
@@ -132,7 +134,7 @@ export function makeTurnService(d: Deps) {
         if (out.status === "ASKING") {
           data = { triageData: json(out) };
         } else {
-          const result = await enforceFloor(out.result, allText, lang, reqId);
+          const result = await enforceFloor(out.result, allText, lang, reqId, ageOf(consultation.patient));
           const rec = result.triage_recommendation;
           data = { triageData: json({ status: "COMPLETE", result }) };
           denorm = { urgencyLevel: rec.urgency_level, trafficLight: rec.traffic_light, urgencySource: rec.urgency_source, dominantLanguage: result.language };
@@ -146,7 +148,7 @@ export function makeTurnService(d: Deps) {
         meta = { llmModel: m?.models?.support, promptVersion: m?.promptVersion, kbVersion: m?.kbVersion };
       }
     } catch (e) {
-      const degraded = consultation.mode === "TRIAGE" ? await ruleOnly([input.text, input.manualContext ?? ""].join(" . "), lang, reqId) : null;
+      const degraded = consultation.mode === "TRIAGE" ? await ruleOnly([input.text, input.manualContext ?? ""].join(" . "), lang, reqId, ageOf(consultation.patient)) : null;
       if (!degraded) {
         await audit(req, { action: "ai.turn.failed", organizationId: orgId, entityType: "consultation", entityId: consultation.id, metadata: { mode: consultation.mode, code: (e as AppError).code ?? "UNKNOWN" } });
         throw e;
