@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+/* AidCare Core v2 design tokens (docs/design, "AidCare v2 1 Foundations"). Urgency colours are semantic and never re-themed. */
+@theme {
+  --font-sans: "Be Vietnam Pro", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+  --color-brand-950: #032b20; --color-brand-800: #065f46; --color-brand-700: #047857;
+  --color-brand-600: #059669; --color-brand-200: #cfe9dc; --color-brand-50: #eaf5ef;
+  --color-ink: #232136; --color-ink-2: #4b4a5c; --color-muted: #5c5b6e;
+  --color-line: #ebeaf2; --color-line-strong: #8b8aa0;
+  --color-canvas: #f8f8fb; --color-surface: #ffffff;
+  --color-info-bg: #eef0ff; --color-info-fg: #3730a3;
+  --color-accent: #4f46e5; --color-accent-tint: #eef0ff;
+  --color-draft-bg: #f3eefc; --color-draft-fg: #3b2a6b;
+  --color-act: #b42318; --color-act-tint: #fdecea; --color-act-fg: #8a1c12;
+  --color-refer: #f0b429; --color-refer-on: #2b1d00; --color-refer-tint: #fff3d1; --color-refer-fg: #6b3f00;
+  --color-ok-tint: #e2f3e8; --color-ok-fg: #14532d; --color-ok-line: #1e7a4c;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -15,7 +33,6 @@
 }
 
 body {
-  background-color: #ffffff;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -56,5 +73,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 * {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
 }
+
+body { background-color: var(--color-canvas); color: var(--color-ink); }
+:focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: 2px; }
+@keyframes acspin { to { transform: rotate(360deg); } }
+@keyframes acpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, .45); } 50% { box-shadow: 0 0 0 10px rgba(180, 35, 24, 0); } }
+@keyframes acdot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

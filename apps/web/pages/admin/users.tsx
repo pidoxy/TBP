@@ -25,7 +25,7 @@ export default function Team() {
 
   return (
     <AppShell title={t('team.title')} wide>
-      <h1 className="mb-4 text-2xl font-semibold">{t('team.title')}</h1>
+      <h1 className="mb-4 text-2xl font-bold">{t('team.title')}</h1>
       <Card className="mb-5">
         <form onSubmit={invite} className="flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>
           <div className="flex-1"><Field label={t('team.email')} htmlFor="ie" error={err?.fieldError('email')}><Input id="ie" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field></div>
@@ -36,14 +36,17 @@ export default function Team() {
         {err && !err.details.length && <div className="mt-3"><Alert>{err.message}</Alert></div>}
       </Card>
 
-      {invites.data && invites.data.items.length > 0 && <Card className="mb-5"><h2 className="mb-2 font-semibold">{t('team.pending')}</h2><ul className="divide-y divide-slate-100">
+      <Card className="mb-5"><h2 className="mb-2 font-bold">{t('team.roleHelp')}</h2>
+        <dl className="grid gap-3 sm:grid-cols-3">{ROLES.map((r) => <div key={r}><dt className="font-semibold">{t(`role.${r}` as never)}</dt><dd className="text-[15px] text-ink-2">{t(`team.roleHelp.${r}` as never)}</dd></div>)}</dl></Card>
+
+      {invites.data && invites.data.items.length > 0 && <Card className="mb-5"><h2 className="mb-2 font-semibold">{t('team.pending')}</h2><ul className="divide-y divide-line">
         {invites.data.items.map((i) => <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm"><span>{i.email} · {t(`role.${i.role}` as never)}</span><Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={async () => { await api.del(`/users/invites/${i.id}`); await invites.reload(); }}>{t('team.revoke')}</Button></li>)}</ul></Card>}
 
       <ErrorAlert error={users.error} />
-      {users.loading && !users.data ? <div className="flex justify-center py-10 text-emerald-800"><Spinner /></div> : (
+      {users.loading && !users.data ? <div className="flex justify-center py-10 text-brand-800"><Spinner /></div> : (
         <Card className="overflow-x-auto p-0"><table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600"><tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">{t('auth.email')}</th><th className="px-4 py-2">{t('team.role')}</th><th className="px-4 py-2">{t('team.status')}</th><th className="px-4 py-2" /></tr></thead>
-          <tbody className="divide-y divide-slate-100">{users.data?.items.map((u) => (
+          <thead className="bg-canvas text-muted"><tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">{t('auth.email')}</th><th className="px-4 py-2">{t('team.role')}</th><th className="px-4 py-2">{t('team.status')}</th><th className="px-4 py-2" /></tr></thead>
+          <tbody className="divide-y divide-line">{users.data?.items.map((u) => (
             <tr key={u.id}><td className="px-4 py-2 font-medium">{u.firstName} {u.lastName}</td><td className="px-4 py-2">{u.email}</td>
               <td className="px-4 py-2">{u.id === me.user.id ? t(`role.${u.role}` as never) : <Select aria-label={t('team.role')} value={u.role} onChange={(e) => void patch(u.id, { role: e.target.value })} className="min-h-9 py-1">{ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}` as never)}</option>)}</Select>}</td>
               <td className="px-4 py-2"><Badge tone={u.status === 'ACTIVE' ? 'green' : u.status === 'PENDING' ? 'amber' : 'slate'}>{u.status.toLowerCase()}</Badge></td>

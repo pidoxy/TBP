@@ -11,10 +11,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aidcare/contracts": "*",
     "@tailwindcss/postcss": "^4.1.7",
     "gtag": "^1.0.1",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.2",
+    "lucide-react": "^0.460.0",
     "next": "16.1.4",
     "postcss": "^8.5.3",
     "radix-ui": "^1.4.2",
@@ -22,13 +24,12 @@
     "react-dom": "^19.0.0",
     "react-icons": "^5.5.0",
     "socket.io-client": "^4.8.1",
-    "tailwindcss": "^4.1.7",
-    "@aidcare/contracts": "*"
+    "tailwindcss": "^4.1.7"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
-    "@types/react": "^19",
     "@types/node": "^22",
+    "@types/react": "^19",
+    "typescript": "^5.8.0",
     "vitest": "^3.0.0"
   }
 }

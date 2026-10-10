@@ -58,9 +58,19 @@ export function consultationRoutes(d: Deps): Router {
       const rows = await db.consultation.findMany({
         where: { organizationId: req.auth!.orgId, ...(q.status ? { status: q.status } : {}), ...(mineOnly ? { consultantId: req.auth!.userId } : {}) },
         orderBy: [{ updatedAt: "desc" }, { id: "asc" }], take: q.limit + 1, ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
-        include: { patient: { select: { id: true, firstName: true, lastName: true } } },
+        include: {
+          patient: { select: { id: true, firstName: true, lastName: true } },
+          // Message-derived hints (urgency, preview) only for roles that may read messages — org admins stay metadata-only.
+          ...(can(req.auth!.role, "consultations.read.messages") ? { messages: { orderBy: { createdAt: "desc" as const }, take: 8, select: { sender: true, urgencyLevel: true, userMessage: true, triageData: true, authorId: true } } } : {}),
+        },
       });
-      const page = rows.slice(0, q.limit);
+      const page = rows.slice(0, q.limit).map(({ messages, ...c }: any) => {
+        if (!messages) return c;
+        const lastUrgency = messages.find((m: any) => m.urgencyLevel)?.urgencyLevel ?? null;
+        const um = messages.find((m: any) => m.sender === "USER")?.userMessage as string | null | undefined;
+        const asking = messages[0]?.sender === "SYSTEM" && messages[0]?.triageData?.status === "ASKING";
+        return { ...c, lastUrgency, preview: um ? um.slice(0, 90) : null, awaitingAnswer: !!asking };
+      });
       res.json({ items: page, nextCursor: rows.length > q.limit ? page[page.length - 1]!.id : null });
     }));
 

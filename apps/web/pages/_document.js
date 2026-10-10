@@ -4,6 +4,10 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
+        {/* Fonts: Be Vietnam Pro + Noto Sans cover Yorùbá/Igbo/Hausa glyphs (design system v1) */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
         {/* Favicons */}
         <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

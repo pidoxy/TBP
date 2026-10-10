@@ -12,7 +12,7 @@ export interface Patient {
   consentDataUse: boolean; consentAudioRetention: boolean; createdAt: string;
   lastConsultation?: { id: string; at: string; urgencyLevel: Urgency | null } | null; warnings?: { code: string; patientIds: string[] }[];
 }
-export interface Consultation { id: string; patientId: string; mode: 'TRIAGE' | 'CLINICAL'; languageSetting: LanguageSetting; status: 'ACTIVE' | 'ESCALATED' | 'COMPLETED'; title: string; createdAt: string; updatedAt: string; patient?: { id: string; firstName: string; lastName: string } }
+export interface Consultation { id: string; patientId: string; mode: 'TRIAGE' | 'CLINICAL'; languageSetting: LanguageSetting; status: 'ACTIVE' | 'ESCALATED' | 'COMPLETED'; title: string; createdAt: string; updatedAt: string; patient?: { id: string; firstName: string; lastName: string }; lastUrgency?: Urgency | null; preview?: string | null; awaitingAnswer?: boolean }
 export interface Chat {
   id: string; consultationId: string; sender: 'USER' | 'SYSTEM'; inputType: 'TEXT' | 'VOICE'; userMessage: string | null; manualContext: string | null;
   triageData: ({ status: 'COMPLETE'; result: TriageRecommendationResponseV1 } | { status: 'ASKING'; next_question: string; language: string; red_flags: unknown[] }) | null;

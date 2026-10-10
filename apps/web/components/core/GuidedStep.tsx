@@ -1,19 +1,29 @@
+import { useRef } from 'react';
 import { useT } from '@/lib/lang';
 import { quickAnswers } from '@/lib/guided';
-import { Button } from './ui';
+import { cx } from './ui';
 
-/** One question, big tap targets (FR-TRI-11). Falls back to the normal text box when the question is open-ended. */
-export function GuidedStep({ question, busy, onAnswer }: { question: string; busy: boolean; onAnswer: (text: string) => void }) {
-  const t = useT(); const choices = quickAnswers(question);
+/** One question, large answers (FR-TRI-11). A radiogroup: arrows move, Enter/Space/tap sends. Open-ended questions fall back to the composer. */
+export function GuidedStep({ question, number, busy, onAnswer }: { question: string; number: number; busy: boolean; onAnswer: (text: string) => void }) {
+  const t = useT(); const choices = quickAnswers(question); const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (i: number, d: number) => { const n = (i + d + choices.length) % choices.length; refs.current[n]?.focus(); };
+  const cols = choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
   return (
-    <section aria-live="polite" className="mb-3 rounded-2xl border-2 border-emerald-700 bg-white p-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-emerald-800">{t('guided.next')}</div>
-      <p className="mt-1 text-xl font-semibold text-slate-900">{question}</p>
+    <section aria-labelledby="guided-q" className="rounded-t-[20px] border-t border-line bg-surface px-3 pb-1 pt-3">
+      <div className="text-sm font-semibold text-muted">{t('consult.questionOf', { n: number })}</div>
+      <p id="guided-q" className="mt-0.5 text-xl font-bold leading-snug text-ink">{question}</p>
       {choices.length > 0 ? (
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {choices.map((c) => <Button key={c.key} className="min-h-14 text-lg" onClick={() => onAnswer(c.text)} disabled={busy}>{c.label}</Button>)}
-        </div>) : <p className="mt-2 text-sm text-slate-600">{t('guided.typeOrSpeak')}</p>}
-      {choices.length > 0 && <p className="mt-2 text-sm text-slate-600">{t('guided.orType')}</p>}
+        <>
+          <div role="radiogroup" aria-labelledby="guided-q" className={cx('mt-3 grid gap-2', cols)}>
+            {choices.map((c, i) => (
+              <button key={c.key} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={false} tabIndex={i === 0 ? 0 : -1} disabled={busy}
+                onClick={() => onAnswer(c.text)}
+                onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); } }}
+                className="min-h-14 rounded-md border-[1.5px] border-brand-800 bg-surface px-2 text-lg font-bold text-brand-800 hover:bg-brand-50 active:bg-brand-200 disabled:opacity-50">{c.label}</button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted">{t('guided.orType')}</p>
+        </>) : <p className="mt-1 text-sm text-muted">{t('guided.typeOrSpeak')}</p>}
     </section>
   );
 }

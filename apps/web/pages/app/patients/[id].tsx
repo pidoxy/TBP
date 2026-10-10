@@ -3,7 +3,10 @@ import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { AppShell, Splash } from '@/components/core/AppShell';
 import { PatientForm } from '@/components/core/PatientForm';
-import { Alert, Badge, Button, Card, ErrorAlert, Field, Modal, Select, Spinner, urgencyTone } from '@/components/core/ui';
+import { Camera, ChevronLeft, FileUp, Pencil, Phone, TriangleAlert } from 'lucide-react';
+import { Avatar } from '@/components/core/Avatar';
+import { Alert, Badge, Button, Card, EmptyState, ErrorAlert, Field, Modal, Select, Skeleton, cx } from '@/components/core/ui';
+import { ageYM } from '@/lib/format';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { useT } from '@/lib/lang';
@@ -22,7 +25,7 @@ export default function PatientPage() {
   const docs = useAsync((s) => (enabled ? api.get<{ items: DocumentRow[] }>(`/patients/${id}/documents`, s) : Promise.resolve({ items: [] })), [id, !!me]);
   const [editing, setEditing] = useState(false); const [starting, setStarting] = useState<null | 'TRIAGE' | 'CLINICAL'>(null);
   const [lang, setLang] = useState<LanguageSetting>('EN'); const [startErr, setStartErr] = useState<ApiError | null>(null); const [upErr, setUpErr] = useState<string | null>(null); const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null); const camRef = useRef<HTMLInputElement>(null); const [showContact, setShowContact] = useState(false);
 
   // Poll while any document is still being read.
   const pending = docs.data?.items.some((d) => d.status === 'QUEUED' || d.status === 'PROCESSING');
@@ -45,49 +48,65 @@ export default function PatientPage() {
 
   return (
     <AppShell title={p ? `${p.firstName} ${p.lastName}` : t('patients.title')}>
-      <Link href="/app" className="mb-3 inline-block text-sm text-emerald-800 underline">← {t('nav.patients')}</Link>
+      <div className="mb-3 flex items-center justify-between">
+        <Link href="/app" className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand-800"><ChevronLeft size={20} aria-hidden="true" />{t('patient.backToList')}</Link>
+        {p && can('patients.update') && <Button variant="secondary" size="sm" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden="true" />{t('common.edit')}</Button>}
+      </div>
       <ErrorAlert error={patient.error} />
-      {!p ? <div className="flex justify-center py-10 text-emerald-800"><Spinner /></div> : (
-        <div className="flex flex-col gap-5">
-          <Card>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h1 className="text-2xl font-semibold text-slate-900">{p.firstName} {p.lastName}</h1>
-                <p className="text-slate-600">{new Date(p.dateOfBirth).toLocaleDateString()} · {t(`patient.gender.${p.gender}` as never)}{p.phoneNumber ? ` · ${p.phoneNumber}` : ''}</p></div>
-              <div className="flex flex-wrap gap-2">
-                {can('patients.update') && <Button variant="secondary" onClick={() => setEditing(true)}>{t('common.edit')}</Button>}
-                {canTriage && <Button onClick={() => setStarting('TRIAGE')}>{t('patient.startTriage')}</Button>}
-                {canClinical && <Button variant="secondary" onClick={() => setStarting('CLINICAL')}>{t('patient.startClinical')}</Button>}
-              </div>
+      {!p ? <div aria-busy="true" className="flex flex-col gap-3"><Skeleton className="h-24" /><Skeleton className="h-16" /><Skeleton className="h-40" /></div> : (
+        <div className="flex flex-col gap-4">
+          <Card className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <Avatar first={p.firstName} last={p.lastName} size={56} />
+              <div className="min-w-0"><h1 className="text-[22px] font-extrabold leading-tight">{p.firstName} {p.lastName}</h1>
+                <p className="text-[15px] text-muted">{ageYM(p.dateOfBirth)} · {t(`patient.gender.${p.gender}` as never)} · {t('patient.born')} {new Date(p.dateOfBirth).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
             </div>
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-              <div><dt className="font-medium text-slate-500">{t('patient.allergies')}</dt><dd className="text-slate-900">{p.allergies || t('common.none')}</dd></div>
-              <div><dt className="font-medium text-slate-500">{t('patient.history')}</dt><dd className="text-slate-900">{p.medicalHistory || t('common.none')}</dd></div>
-              <div><dt className="font-medium text-slate-500">{t('patient.meds')}</dt><dd className="text-slate-900">{p.currentMedications || t('common.none')}</dd></div>
-            </dl>
+            {p.allergies
+              ? <div role="alert" className="flex items-start gap-2.5 rounded-md border-2 border-act bg-act-tint px-3 py-2.5 text-act-fg"><TriangleAlert size={22} aria-hidden="true" className="mt-0.5 shrink-0" /><div><div className="text-sm font-bold">{t('patient.allergyLabel')}</div><div className="text-lg font-extrabold leading-snug">{p.allergies}</div></div></div>
+              : <p className="text-sm text-muted">{t('patient.noAllergies')}</p>}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {canTriage && <Button size="cta" className="sm:flex-1" onClick={() => setStarting('TRIAGE')}>{t('patient.startTriage')}</Button>}
+              {canClinical && <Button size="cta" variant="secondary" className="sm:flex-1" onClick={() => setStarting('CLINICAL')}>{t('patient.startClinical')}</Button>}
+            </div>
+            <p className="text-sm text-muted">{t(p.consentDataUse ? 'patient.consentYes' : 'patient.consentNo')} · {t(p.consentAudioRetention ? 'patient.audioKept' : 'patient.audioDeleted')}</p>
+          </Card>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card><h2 className="text-sm font-semibold text-muted">{t('patient.history')}</h2><p className="mt-1 text-base">{p.medicalHistory || t('patient.recordedNone')}</p></Card>
+            <Card><h2 className="text-sm font-semibold text-muted">{t('patient.meds')}</h2><p className="mt-1 text-base">{p.currentMedications || t('patient.recordedNone')}</p></Card>
+          </div>
+          <Card>
+            <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 text-sm font-semibold text-muted"><Phone size={16} aria-hidden="true" />{t('patient.contact')}</h2>
+              <button type="button" aria-expanded={showContact} onClick={() => setShowContact((s) => !s)} className="min-h-11 px-2 text-[15px] font-semibold text-brand-800 underline">{t(showContact ? 'patient.hide' : 'patient.show')}</button></div>
+            {showContact && <p className="mt-1 text-base">{p.phoneNumber || '—'}{p.address ? ` · ${p.address}` : ''}</p>}
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-lg font-semibold">{t('patient.consultations')}</h2>
+            <h2 className="mb-2 text-lg font-bold">{t('patient.consultations')}</h2>
             <ErrorAlert error={consults.error} />
-            {enabled && !consults.loading && consults.data?.items.length === 0 && <p className="text-slate-500">{t('patients.noVisits')}</p>}
-            <ul className="divide-y divide-slate-100">
+            {enabled && !consults.loading && consults.data?.items.length === 0 && <p className="text-muted">{t('patients.noVisits')}</p>}
+            <ul className="divide-y divide-line">
               {consults.data?.items.map((c) => (
-                <li key={c.id}><Link href={`/app/consultations/${c.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
-                  <span><span className="font-medium">{t(`consult.mode.${c.mode}` as never)}</span> <span className="text-sm text-slate-500">· {t(`lang.${c.languageSetting}` as never)} · {new Date(c.createdAt).toLocaleString()}</span></span>
-                  <Badge tone={c.status === 'ESCALATED' ? 'red' : c.status === 'COMPLETED' ? 'slate' : 'blue'}>{t(`consult.status.${c.status}` as never)}</Badge></Link></li>
-              ))}
+                <li key={c.id}><Link href={`/app/consultations/${c.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2.5 hover:bg-canvas">
+                  <span><span className="font-semibold">{t(`consult.mode.${c.mode}` as never)}</span><span className="block text-sm text-muted">{t(`lang.${c.languageSetting}` as never)} · {new Date(c.createdAt).toLocaleString()}</span></span>
+                  <Badge tone={c.status === 'ESCALATED' ? 'red' : c.status === 'COMPLETED' ? 'slate' : 'green'}>{t(`consult.status.${c.status}` as never)}</Badge></Link></li>))}
             </ul>
           </Card>
 
           <Card>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">{t('patient.documents')}</h2>
-              {can('documents.upload') && <><input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" id="doc" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
-                <Button variant="secondary" loading={uploading} onClick={() => fileRef.current?.click()}>{t('patient.upload')}</Button></>}</div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{t('patient.documents')}</h2>
+              {can('documents.upload') && (
+                <div className="flex gap-2">
+                  <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
+                  <input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" id="doc" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
+                  <Button variant="secondary" size="sm" onClick={() => camRef.current?.click()}><Camera size={16} aria-hidden="true" />{t('patient.takePhoto')}</Button>
+                  <Button variant="secondary" size="sm" loading={uploading} onClick={() => fileRef.current?.click()}><FileUp size={16} aria-hidden="true" />{t('patient.chooseFile')}</Button>
+                </div>)}</div>
             {upErr && <Alert>{upErr}</Alert>}
             <ErrorAlert error={docs.error} />
-            <ul className="divide-y divide-slate-100">
-              {docs.data?.items.map((d) => (<li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm"><span className="truncate">{d.originalFilename}</span><Badge tone={docTone(d.status)}>{t(`doc.status.${d.status}` as never)}</Badge></li>))}
-              {enabled && !docs.loading && docs.data?.items.length === 0 && <li className="py-2 text-slate-500">{t('common.none')}</li>}
+            <ul className="divide-y divide-line">
+              {docs.data?.items.map((d) => (<li key={d.id} className="flex min-h-12 items-center justify-between gap-3 py-2 text-[15px]"><span className="truncate">{d.originalFilename}</span><Badge tone={docTone(d.status)}>{t(`doc.status.${d.status}` as never)}</Badge></li>))}
+              {enabled && !docs.loading && docs.data?.items.length === 0 && <li className="py-2 text-muted">{t('common.none')}</li>}
             </ul>
           </Card>
         </div>

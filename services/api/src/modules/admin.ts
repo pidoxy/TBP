@@ -16,7 +16,11 @@ export function adminRoutes(d: Deps): Router {
         orderBy: [{ createdAt: "desc" }, { id: "asc" }], take: q.limit + 1, ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
       });
       const page = rows.slice(0, q.limit);
-      res.json({ items: page, nextCursor: rows.length > q.limit ? page[page.length - 1]!.id : null });
+      // Names help an admin read the log; they come from the same organisation only.
+      const ids = [...new Set(page.map((x) => x.actorId).filter((x): x is string => !!x))];
+      const users = ids.length ? await db.user.findMany({ where: { organizationId: req.auth!.orgId, id: { in: ids } }, select: { id: true, firstName: true, lastName: true } }) : [];
+      const names = new Map(users.map((u) => [u.id, `${u.firstName} ${u.lastName}`]));
+      res.json({ items: page.map((x) => ({ ...x, actorName: x.actorId ? (names.get(x.actorId) ?? null) : null })), nextCursor: rows.length > q.limit ? page[page.length - 1]!.id : null });
     }));
 
   /** Aggregates only — no patient identifiers (TC-ADM-03). */

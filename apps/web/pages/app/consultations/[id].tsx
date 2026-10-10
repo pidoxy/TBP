@@ -1,20 +1,24 @@
+import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { AppShell, Splash } from '@/components/core/AppShell';
-import { ClinicalResult, TriageResult } from '@/components/core/results';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, Link2, MoreVertical, TriangleAlert, WifiOff } from 'lucide-react';
+import { DraftBanner, Splash } from '@/components/core/AppShell';
+import { Composer } from '@/components/core/Composer';
 import { GuidedStep } from '@/components/core/GuidedStep';
-import { VoiceInput, type VoiceResult } from '@/components/core/VoiceInput';
 import { ReportActions } from '@/components/core/ReportActions';
-import { Alert, Badge, Button, ErrorAlert, Field, Select, Spinner, Textarea } from '@/components/core/ui';
+import { ClinicalResult, TriageResult } from '@/components/core/results';
+import { Alert, Button, ErrorAlert, Field, Modal, Select, Spinner } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { useT } from '@/lib/lang';
 import type { Chat, Consultation, LanguageSetting, Page, Patient } from '@/lib/types';
 import { useRoom } from '@/lib/useRoom';
+import type { VoiceResult } from '@/components/core/VoiceInput';
 
 const LANGS: LanguageSetting[] = ['EN', 'PCM', 'HA', 'YO', 'IG', 'MIXED'];
 const newId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+const ageLabel = (dob: string) => { const d = new Date(dob); const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return `${Math.max(0, a)} y`; };
 
 interface Pending { clientMsgId: string; text: string; manualContext: string; voice?: VoiceResult['asr'] }
 
@@ -23,10 +27,9 @@ export default function ConsultationPage() {
   const { me, loading: authLoading, can } = useRequireAuth();
   const [c, setC] = useState<Consultation | null>(null); const [patient, setPatient] = useState<Patient | null>(null);
   const [chats, setChats] = useState<Chat[]>([]); const [loadErr, setLoadErr] = useState<ApiError | null>(null);
-  const [voiceMeta, setVoiceMeta] = useState<VoiceResult['asr'] | null>(null);
-  const [text, setText] = useState(''); const [notes, setNotes] = useState(''); const [showNotes, setShowNotes] = useState(false);
-  const [busy, setBusy] = useState<Pending | null>(null); const [failed, setFailed] = useState<{ p: Pending; msg: string } | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const [notes, setNotes] = useState(''); const [menu, setMenu] = useState(false); const [confirmEnd, setConfirmEnd] = useState(false);
+  const [busy, setBusy] = useState<Pending | null>(null); const [failed, setFailed] = useState<{ p: Pending; msg: string } | null>(null); const [slow, setSlow] = useState(false);
+  const thread = useRef<HTMLDivElement>(null);
 
   const addChat = useCallback((chat: Chat) => setChats((prev) => {
     const i = prev.findIndex((x) => x.id === chat.id);
@@ -48,10 +51,20 @@ export default function ConsultationPage() {
   }, [id, me]);
 
   const { connected } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [chats.length, busy]);
 
+  // A new result scrolls its top edge to 12 px below the header (so it is never under the composer); anything else scrolls to the end.
   const last = chats[chats.length - 1];
+  useEffect(() => {
+    const el = thread.current; if (!el) return;
+    const isResult = !busy && last && last.sender !== 'USER' && ((last.triageData && last.triageData.status === 'COMPLETE') || last.clinicalData);
+    if (isResult) document.getElementById(`msg-${last.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [chats.length, busy, last]);
+  useEffect(() => { if (!busy) { setSlow(false); return; } const h = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(h); }, [busy]);
+
   const pendingQuestion = last && last.sender !== 'USER' && last.triageData && last.triageData.status === 'ASKING' && !busy ? last.triageData.next_question : null;
+  const questionNo = chats.filter((m) => m.sender !== 'USER' && m.triageData?.status === 'ASKING').length;
+
   async function send(p: Pending) {
     setBusy(p); setFailed(null);
     try {
@@ -60,65 +73,98 @@ export default function ConsultationPage() {
     } catch (e) { setFailed({ p, msg: e instanceof ApiError ? e.message : t('consult.sendFailed') }); }
     finally { setBusy(null); }
   }
-  function submit() {
-    const v = text.trim(); if (!v || busy || !c || c.status === 'COMPLETED') return;
-    const voice = voiceMeta ?? undefined; setText(''); setVoiceMeta(null); void send({ clientMsgId: newId(), text: v, manualContext: notes.trim(), voice });
-  }
-  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } };
-
   async function changeLang(l: LanguageSetting) { if (!c) return; const u = await api.patch<Consultation>(`/consultations/${c.id}`, { languageSetting: l }); setC({ ...c, ...u }); }
-  async function escalate() { if (!c) return; setC({ ...c, ...(await api.post<Consultation>(`/consultations/${c.id}/escalate`)) }); }
-  async function complete() { if (!c) return; setC({ ...c, ...(await api.post<Consultation>(`/consultations/${c.id}/complete`)) }); }
+  async function escalate() { if (!c) return; setC({ ...c, ...(await api.post<Consultation>(`/consultations/${c.id}/escalate`)) }); setMenu(false); }
+  async function complete() { if (!c) return; setC({ ...c, ...(await api.post<Consultation>(`/consultations/${c.id}/complete`)) }); setConfirmEnd(false); setMenu(false); }
 
   if (authLoading || !me) return <Splash />;
-  const done = c?.status === 'COMPLETED';
+  const done = c?.status === 'COMPLETED'; const canChat = can('consultations.read.messages');
+  const meta = c && patient ? `${ageLabel(patient.dateOfBirth)} · ${patient.gender === 'FEMALE' ? 'F' : patient.gender === 'MALE' ? 'M' : '—'} · ${t(`consult.mode.${c.mode}` as never)} · ${t(`lang.${c.languageSetting}` as never)}` : '';
   return (
-    <AppShell title={patient ? `${patient.firstName} ${patient.lastName}` : t('nav.consultations')}>
+    <div className="flex h-dvh flex-col bg-canvas text-ink">
+      <Head><title>{`${patient ? `${patient.firstName} ${patient.lastName}` : t('nav.consultations')} · ${t('app.name')}`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /></Head>
+      <header className="z-20 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-1.5">
+        <Link href={patient ? `/app/patients/${patient.id}` : '/app'} aria-label={t('common.back')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><ChevronLeft size={26} aria-hidden="true" /></Link>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-bold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : 'bg-refer'}`} />}</div>
+          <div className="truncate text-[13px] leading-tight text-muted">{meta}</div>
+        </div>
+        {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-bold text-act-fg min-[360px]:inline-flex"><Link2 size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
+        <button type="button" onClick={() => setMenu(true)} aria-label={t('consult.menu')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><MoreVertical size={22} aria-hidden="true" /></button>
+      </header>
+      <DraftBanner />
+      {c && canChat && !connected && <div role="status" className="flex shrink-0 items-center gap-2 bg-info-bg px-4 py-2 text-sm font-medium text-info-fg"><WifiOff size={16} aria-hidden="true" />{t('consult.offline')}</div>}
+      {c?.status === 'ESCALATED' && <div role="status" className="flex shrink-0 items-center gap-2 bg-refer-tint px-4 py-2 text-sm font-semibold text-refer-fg"><TriangleAlert size={16} aria-hidden="true" />{t('consult.escalated')}</div>}
+
       <ErrorAlert error={loadErr} />
-      {!c || !patient ? (!loadErr && <div className="flex justify-center py-10 text-emerald-800"><Spinner /></div>) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex-1"><Link href={`/app/patients/${patient.id}`} className="text-xl font-semibold text-slate-900 hover:underline">{patient.firstName} {patient.lastName}</Link>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><Badge tone="blue">{t(`consult.mode.${c.mode}` as never)}</Badge><Badge tone={c.status === 'ESCALATED' ? 'red' : c.status === 'COMPLETED' ? 'slate' : 'green'}>{t(`consult.status.${c.status}` as never)}</Badge>
-                {can('consultations.read.messages') && <span className={connected ? 'text-emerald-700' : 'text-amber-700'}>● {t(connected ? 'consult.live' : 'consult.offline')}</span>}</div></div>
-            {!done && can('consultations.read.messages') && <div className="w-44"><Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{LANGS.map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field></div>}
-            {!done && can('consultations.escalate') && c.status === 'ACTIVE' && <Button variant="secondary" onClick={() => void escalate()}>{t('consult.escalate')}</Button>}
-            {!done && can('consultations.read.messages') && <Button variant="ghost" onClick={() => void complete()}>{t('consult.complete')}</Button>}
-          </div>
-          {can('reports.generate') && can('consultations.read.messages') && <ReportActions consultationId={c.id} />}
-          {c.status === 'ESCALATED' && <Alert kind="warning">{t('consult.escalated')}</Alert>}
-          {done && <Alert kind="info">{t('consult.completed')}</Alert>}
-
-          <div aria-live="polite" className="flex flex-col gap-3">
+      {!c || !patient ? (!loadErr && <div className="flex flex-1 items-center justify-center text-brand-800"><Spinner /></div>) : (
+        <>
+          <div ref={thread} aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
+            {chats.length === 0 && !busy && (
+              <div className="m-auto flex max-w-xs flex-col items-center gap-2 py-8 text-center">
+                <h1 className="text-2xl font-extrabold">{t('consult.introTitle')}</h1>
+                <p className="text-lg text-ink-2">{t('consult.introBody')}</p>
+                <p className="mt-2 text-sm text-muted">{t('consult.audioNote')}</p>
+              </div>)}
             {chats.map((m) => <Bubble key={m.id} m={m} />)}
-            {busy && <><div className="ml-auto max-w-[85%] rounded-2xl bg-emerald-800 px-4 py-2 text-white">{busy.text}</div><div className="flex items-center gap-2 text-slate-500"><Spinner small /> {t('common.loading')}</div></>}
-            {failed && <Alert>{failed.msg} <button className="ml-2 font-semibold underline" onClick={() => void send(failed.p)}>{t('common.retry')}</button></Alert>}
-            <div ref={endRef} />
+            {busy && (
+              <>
+                <div className="ml-auto max-w-[85%] rounded-[20px_16px_4px_20px] bg-brand-800 px-4 py-2 text-white">{busy.text}</div>
+                <div role="status" className="max-w-[90%] self-start rounded-[20px] border border-line bg-surface px-4 py-3">
+                  <div className="flex items-center gap-2.5 text-[15px] font-semibold"><span className="flex gap-1" aria-hidden="true">{[0, 0.2, 0.4].map((d) => <span key={d} style={{ animation: `acdot 1.2s ${d}s infinite` }} className="h-[7px] w-[7px] rounded-full bg-brand-800" />)}</span>{t('consult.thinking')}</div>
+                  {slow && <p className="mt-1 text-sm text-ink-2">{t('consult.stillWorking')}</p>}
+                </div>
+              </>)}
+            {failed && (
+              <div role="alert" className="self-end rounded-md border border-act/40 bg-act-tint px-3 py-2 text-[15px] text-act-fg">
+                <b>{t('consult.notSent')}</b> — {failed.msg}
+                <Button size="sm" variant="secondary" className="ml-2" onClick={() => void send(failed.p)}>{t('common.retry')}</Button>
+              </div>)}
+            <div aria-hidden="true" className="h-[120px] shrink-0" />
           </div>
 
-          {!done && can('consultations.read.messages') && (
-            <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur">
-              {showNotes && <div className="mb-2"><Field label={t('consult.notes')} hint={t('consult.notesHint')} htmlFor="notes"><Textarea id="notes" className="min-h-16" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field></div>}
-              {pendingQuestion && <GuidedStep question={pendingQuestion} busy={!!busy} onAnswer={(a) => void send({ clientMsgId: newId(), text: a, manualContext: notes.trim() })} />}
-              {voiceMeta && <p className="mb-1 text-sm font-medium text-amber-800" role="status">🎤 {t('voice.review')}</p>}
-              <div className="mb-2"><VoiceInput consultationId={c.id} disabled={!!busy} onTranscript={(r) => { setText((x) => (x.trim() ? `${x.trim()} ${r.transcript}` : r.transcript)); setVoiceMeta(r.asr); }} /></div>
-              <div className="flex items-end gap-2">
-                <Textarea aria-label={t('consult.placeholder')} placeholder={t('consult.placeholder')} className="min-h-12 flex-1" rows={2} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
-                <Button onClick={submit} disabled={!text.trim() || !!busy}>{t('common.send')}</Button>
+          <footer className="z-10 shrink-0 border-t border-line bg-surface shadow-[0_-4px_14px_rgba(35,33,54,.08)]">
+            {done ? (
+              <div className="flex flex-col gap-2 p-3"><Alert kind="info">{t('consult.completed')}</Alert>{can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}</div>
+            ) : canChat ? (
+              <>
+                {pendingQuestion && <GuidedStep question={pendingQuestion} number={questionNo} busy={!!busy} onAnswer={(a) => void send({ clientMsgId: newId(), text: a, manualContext: notes.trim() })} />}
+                <Composer consultationId={c.id} disabled={!!busy} notes={notes} onNotes={setNotes} onSend={(text, voice) => void send({ clientMsgId: newId(), text, manualContext: notes.trim(), voice })} />
+              </>
+            ) : null}
+          </footer>
+
+          {menu && (
+            <Modal title={t('consult.menu')} onClose={() => setMenu(false)}>
+              <div className="flex flex-col gap-4">
+                <Link href={`/app/patients/${patient.id}`} className="inline-flex min-h-12 items-center rounded-md border-[1.5px] border-line-strong px-4 font-semibold text-brand-800">{t('consult.patientRecord')}</Link>
+                {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{LANGS.map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
+                {can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}
+                {!done && can('consultations.escalate') && c.status === 'ACTIVE' && <Button variant="secondary" onClick={() => void escalate()}>{t('consult.escalate')}</Button>}
+                {!done && canChat && <Button variant="ghost" onClick={() => { setMenu(false); setConfirmEnd(true); }}>{t('consult.complete')}</Button>}
               </div>
-              <button className="mt-1 text-sm text-slate-600 underline" onClick={() => setShowNotes((s) => !s)}>{t('consult.notes')}</button>
-            </div>)}
-        </div>)}
-    </AppShell>
+            </Modal>)}
+          {confirmEnd && (
+            <Modal title={t('consult.endConfirmTitle')} onClose={() => setConfirmEnd(false)}>
+              <div role="alertdialog" aria-label={t('consult.endConfirmTitle')} className="flex flex-col gap-4"><p className="text-base text-ink-2">{t('consult.endConfirmBody')}</p>
+                <div className="flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setConfirmEnd(false)}>{t('consult.keepOpen')}</Button><Button className="flex-1" onClick={() => void complete()}>{t('consult.end')}</Button></div></div>
+            </Modal>)}
+        </>)}
+    </div>
   );
 }
 
 function Bubble({ m }: { m: Chat }) {
   const t = useT();
-  if (m.sender === 'USER') return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl bg-emerald-800 px-4 py-2 text-white">{m.userMessage}{m.manualContext && <div className="mt-1 border-t border-white/30 pt-1 text-sm opacity-80">{m.manualContext}</div>}{m.inputType === 'VOICE' && <div className="mt-1 text-xs opacity-75">🎤 {t('voice.via')}{m.asrProvider ? ` ${m.asrProvider}` : ''}{m.asrLatencyMs ? ` · ${(m.asrLatencyMs / 1000).toFixed(1)}s` : ''}{m.asrFallbackUsed ? ` · ${t('voice.fallback')}` : ''}</div>}</div>;
+  if (m.sender === 'USER') return (
+    <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-[20px_16px_4px_20px] bg-brand-800 px-4 py-2 text-[17px] leading-snug text-white">
+      {m.userMessage}
+      {m.manualContext && <div className="mt-1 border-t border-white/30 pt-1 text-sm opacity-90">{m.manualContext}</div>}
+      {m.inputType === 'VOICE' && <div className="mt-1 text-[13px] opacity-90">{t('voice.via')}{m.asrProvider ? ` ${m.asrProvider}` : ''}{m.asrLatencyMs ? ` · ${(m.asrLatencyMs / 1000).toFixed(1)} s` : ''}{m.asrFallbackUsed ? ` · ${t('voice.fallback')}` : ''}</div>}
+    </div>);
   const td = m.triageData;
-  if (td && td.status === 'ASKING') return <div className="max-w-[85%] rounded-2xl border border-slate-200 bg-white px-4 py-2 text-slate-900"><span className="mr-2 text-xs font-semibold uppercase text-slate-500">{t('result.question')}</span>{td.next_question}</div>;
-  if (td && td.status === 'COMPLETE') return <TriageResult r={td.result} chat={m} />;
-  if (m.clinicalData) return <ClinicalResult r={m.clinicalData} chat={m} />;
+  if (td && td.status === 'ASKING') return <div className="max-w-[88%] self-start rounded-[14px] border border-line bg-surface px-3 py-2 text-[15px] font-medium leading-snug text-ink-2">{td.next_question}</div>;
+  if (td && td.status === 'COMPLETE') return <div id={`msg-${m.id}`} className="scroll-mt-3"><TriageResult r={td.result} chat={m} /></div>;
+  if (m.clinicalData) return <div id={`msg-${m.id}`} className="scroll-mt-3"><ClinicalResult r={m.clinicalData} chat={m} /></div>;
   return null;
 }

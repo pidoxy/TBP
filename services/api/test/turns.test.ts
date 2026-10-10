@@ -217,3 +217,13 @@ describe("visibility and lifecycle", () => {
     expect(JSON.stringify(s)).not.toMatch(/Amina|id"/);
   });
 });
+
+describe("queue hints", () => {
+  it("list carries urgency + preview for message readers, but never for org admins", async () => {
+    const c = await start(chw); await turn(chw, c.id, "child has a very long fever and cough since monday and now breathing fast");
+    const own = (await chw.get("/consultations")).json.items.find((x: any) => x.id === c.id);
+    expect(own.lastUrgency).toBe("ROUTINE"); expect(own.preview).toMatch(/^child has a very long fever/); expect(own.awaitingAnswer).toBe(false);
+    const asAdmin = (await admin.get("/consultations")).json.items.find((x: any) => x.id === c.id);
+    expect(asAdmin).toBeDefined(); expect(asAdmin.preview).toBeUndefined(); expect(asAdmin.lastUrgency).toBeUndefined(); expect(JSON.stringify(asAdmin)).not.toMatch(/long fever/);
+  });
+});
