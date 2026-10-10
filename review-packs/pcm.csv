@@ -190,3 +190,12 @@ red-flag-phrase,RF-OBSTETRIC,obstetric danger,baby no dey move,,,Would a patient
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,belle no dey move,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,bleeding after she born,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,she dey bleed after delivery,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,snake bite am,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,snake don bite,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,snake bite me,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,snake don bite am,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,snake bite pikin,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,belle dey hard like stone,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,belle hard like stone,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,belle dey pain me pass,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,vomit blood,,,Would a patient/CHW really say this? Is it an emergency?

@@ -515,6 +515,66 @@
           "nwanyi di ime na-agba obara"
         ]
       }
+    },
+    {
+      "id": "RF-SNAKEBITE",
+      "category": "envenomation",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "snake bite",
+          "snakebite",
+          "bitten by a snake",
+          "bitten by snake",
+          "snake bit",
+          "snake bit him",
+          "snake bit her",
+          "bitten by a viper",
+          "viper bite"
+        ],
+        "pcm": [
+          "snake bite am",
+          "snake don bite",
+          "snake bite me",
+          "snake don bite am",
+          "snake bite pikin"
+        ],
+        "ha": [],
+        "yo": [],
+        "ig": []
+      }
+    },
+    {
+      "id": "RF-ACUTE-ABDOMEN",
+      "category": "acute_abdomen",
+      "severity": "URGENT",
+      "negatable": true,
+      "phrases": {
+        "en": [
+          "belly is hard as a board",
+          "hard as a board belly",
+          "rigid abdomen",
+          "stomach is rock hard",
+          "belly is rock hard",
+          "abdomen is rigid",
+          "severe abdominal pain",
+          "severe stomach pain",
+          "severe belly pain",
+          "vomiting blood",
+          "vomiting bile and cannot pass stool",
+          "cannot pass wind or stool"
+        ],
+        "pcm": [
+          "belle dey hard like stone",
+          "belle hard like stone",
+          "belle dey pain me pass",
+          "vomit blood"
+        ],
+        "ha": [],
+        "yo": [],
+        "ig": []
+      }
     }
   ]
 }
