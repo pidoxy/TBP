@@ -4,7 +4,7 @@
 
 | Piece | Where | State |
 |---|---|---|
-| Web (`apps/web`) | Vercel project **`aidcare-core-web`** (team `pidoxy's projects`) | **Deployed** — https://aidcare-core-web.vercel.app (first deploys of a new project are production; no custom domain yet) |
+| Web (`apps/web`) | Vercel project **`aidcare-core-web`** (team `pidoxy's projects`) | **Deployed** — https://aidcare.pidoxy.com (alias of https://aidcare-core-web.vercel.app); redeployed 2026-10-10 with public triage, offline guidance and the latest UI. Sign-in and AI triage return errors until the API exists |
 | API (`services/api`) | Railway service, Dockerfile `services/api/Dockerfile` | Config ready (`services/api/railway.json`), not created |
 | Engine (`services/engine`) | Railway service, **private** (no public domain) | Config ready (`services/engine/railway.json`), not created |
 | Postgres | Railway Postgres or Neon | Not created |
@@ -35,11 +35,8 @@ Redeploy from your machine: `vercel deploy --prod --scope pidoxys-projects` from
 6. Object storage: create a private bucket (R2/S3) and set the `STORAGE_*` variables. Production refuses local-disk storage.
 7. Email: set `EMAIL_*` (the API refuses the console driver in production).
 
-### 3.2 Domain for the web app
-```
-vercel domains add aidcare.pidoxy.com aidcare-core-web --scope pidoxys-projects
-```
-Add the DNS record Vercel prints (normally `CNAME aidcare → cname.vercel-dns.com`) where `pidoxy.com` DNS is managed. Then redeploy production so the app is served on the new domain.
+### 3.2 Domain for the web app — done
+`aidcare.pidoxy.com` is attached to the project (verified) and serves the production deployment. It was added with `vercel api /v10/projects/<id>/domains -X POST -F name=aidcare.pidoxy.com` (the `vercel domains add` form rejects the project argument when the directory is already linked).
 
 ### 3.3 Smoke test
 ```
