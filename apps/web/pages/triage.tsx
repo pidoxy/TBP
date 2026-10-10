@@ -85,7 +85,7 @@ export default function PublicTriage() {
         </>)}
         {busy && <div className="flex justify-center"><Spinner /></div>}
       </main>
-      <footer className="px-4 pb-6 text-center text-sm text-muted">{t('pub.footer')}</footer>
+      <footer className="px-4 pb-6 text-center text-sm text-muted">{t('pub.footer')} · <Link href="/emergency" className="font-semibold text-brand-800 underline">{lang === 'en' ? 'Emergency guidance' : 'Emergency · Gaggawa · Pàjáwìrì'}</Link></footer>
     </div>
   );
 }

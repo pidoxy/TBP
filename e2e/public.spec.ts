@@ -28,3 +28,20 @@ test("public triage works in Hausa and reports a friendly error when the service
   await page.getByRole("button", { name: "Ci gaba" }).click();
   await expect(page.getByTestId("pub-error")).toContainText("112");
 });
+
+test("offline: the emergency guidance (all five languages) and a fallback for every other page work with no connection", async ({ page, context, request }) => {
+  const head = (await request.get("/emergency")).headers();
+  test.skip(!head["content-security-policy"], "the service worker is only registered by production builds");
+  await page.goto("/emergency");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();                                               // now controlled by the worker
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.goto("/emergency");
+  await expect(page.getByRole("heading", { name: "Emergency guidance", level: 1 })).toBeVisible();
+  for (const l of ["Hausa", "Yorùbá", "Igbo", "Nigerian Pidgin"]) await expect(page.getByRole("link", { name: l, exact: true })).toBeVisible();
+  await expect(page.getByText("Jagorar gaggawa")).toBeVisible();
+  await page.goto("/login");                                          // any other page falls back to the guidance, not a browser error page
+  await expect(page.getByRole("heading", { name: "Emergency guidance", level: 1 })).toBeVisible();
+  await context.setOffline(false);
+});

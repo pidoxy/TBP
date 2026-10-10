@@ -46,7 +46,10 @@ const nextConfig = {
   // Workspace packages are consumed as TypeScript source (types only in the browser).
   transpilePackages: ['@aidcare/contracts'],
   async headers() {
-    return isProd ? [{ source: '/:path*', headers: securityHeaders }] : [];
+    return isProd ? [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Content-Type', value: 'application/javascript; charset=utf-8' }] },
+    ] : [];
   },
 };
 

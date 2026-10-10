@@ -7,7 +7,7 @@ import { cx } from '@/components/core/ui';
 
 const FAQ = [
   ['Who is AidCare for?', 'Community health workers (CHW, CHEW, CHO), the clinicians who support them, and clinic admins. A no-account public version is planned.'],
-  ['Does it work offline?', 'Not yet. AI triage needs a connection. Offline emergency guidance and saving visits on the phone are planned and are not available today.'],
+  ['Does it work offline?', 'AI triage needs a connection. Emergency guidance in all five languages is saved on your phone after your first visit and works with no signal (open /emergency). Saving visits on the phone while offline is planned and is not available yet.'],
   ['Is it a diagnosis?', 'No. It shows how urgent a case looks and where to send the patient, based on the National Standing Orders. It never names a diagnosis or a dose.'],
   ['Are the translations checked?', 'Not yet. Non-English screens are marked “Draft translation” until a native speaker reviews them. Emergency text always shows English too.'],
 ] as const;
