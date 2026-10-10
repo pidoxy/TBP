@@ -84,3 +84,20 @@ def test_reply_in_the_wrong_language_is_flagged(api):
     with patched(english):
         r = api.post("/v1/triage/turn", json=req("ina da zazzabi da tari tun jiya, yaro na ba ya cin abinci", "ha", history=PRIOR)).json()["result"]
     assert r["meta"]["languageMismatch"] is True
+
+
+def test_allergy_mentioned_in_advice_raises_a_deterministic_warning(api):
+    from tests.v1.conftest import req
+    from tests.v1.test_engine_v1 import PRIOR
+    def advice(orig, self, task, system, prompt, payload):
+        out = orig(self, task, system, prompt, payload)
+        if task == "recommend": out["recommended_actions_for_chw"] = ["1. Give paracetamol for fever.", "2. Refer if worse."]
+        return out
+    ctx = {"age_years": 30, "age_months": 360, "gender": "FEMALE", "medical_history": None, "allergies": "Paracetamol, penicillin", "current_medications": None}
+    with patched(advice):
+        r = api.post("/v1/triage/turn", json=req("headache and cough for two days", "en", history=PRIOR, patient_context=ctx)).json()["result"]
+    rec = r["triage_recommendation"]
+    assert rec["important_notes_for_chw"][0].startswith("ALLERGY WARNING") and "paracetamol" in rec["important_notes_for_chw"][0].lower()
+    assert r["meta"]["allergyConflicts"] == ["paracetamol"]
+    clean = api.post("/v1/triage/turn", json=req("headache and cough for two days", "en", history=PRIOR, patient_context={**ctx, "allergies": "latex"})).json()["result"]
+    assert clean["meta"]["allergyConflicts"] == [] and not any(n.startswith("ALLERGY") for n in clean["triage_recommendation"]["important_notes_for_chw"])

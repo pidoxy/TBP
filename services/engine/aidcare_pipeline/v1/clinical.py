@@ -14,6 +14,14 @@ from .rag import Retriever
 _SPLIT = re.compile(r"[,;/\n]+|\band\b", re.I)
 
 
+def allergy_terms_in(allergies: str | None, *texts: str) -> list[str]:
+    """Allergy words from the patient record that appear in generated text (triage side of FR-CLN-06 / FR-TRI-05)."""
+    if not allergies: return []
+    hay = " ".join(texts).lower()
+    toks = [t.strip().lower().split("(")[0].strip() for t in _SPLIT.split(allergies)]
+    return list(dict.fromkeys(a for a in toks if len(a) >= 4 and a in hay))
+
+
 def allergy_conflicts(allergies: str | None, meds: list[dict]) -> list[str]:
     """Deterministic allergy ↔ medication cross-check (FR-CLN-06). Substring match on drug-ish tokens."""
     if not allergies:

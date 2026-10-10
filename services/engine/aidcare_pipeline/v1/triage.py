@@ -12,6 +12,7 @@ from .langdetect import detect
 from .referral import referral_for
 from .spoken import spoken_text
 from .dose_guard import guard, guard_text
+from .clinical import allergy_terms_in
 from .guard_io import clean_patient_text, coerce_recommendation, well_formed
 from .llm import LLM
 from .phrasebank import PhraseBank
@@ -176,6 +177,10 @@ class TriageEngine:
         summary, n3 = guard_text(summary, src_text, pointer)
         dose_replaced = n1 + n2 + n3
 
+        # Deterministic allergy cross-check (FR-TRI-05): never relies on the model noticing. Raises a visible warning, never changes urgency.
+        clash = allergy_terms_in(pc.get("allergies"), summary, *actions, *notes)
+        if clash:
+            notes = [f"ALLERGY WARNING: the patient record lists an allergy to {', '.join(clash)}, which is mentioned in this advice. Do not give it; refer for assessment."] + notes
         recommendation: dict = {
             "summary_of_findings": summary, "recommended_actions_for_chw": actions,
             "key_guideline_references": [e.ref for e in used], "important_notes_for_chw": notes,
@@ -199,7 +204,7 @@ class TriageEngine:
             "retrieved_guidelines_summary": [e.summary() for e in entries], "triage_recommendation": recommendation, "care_note_en": care_note,
             "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
             "meta": {"models": {"extract": self.s.llm.model, "recommend": self.s.llm.model}, "promptVersion": self.s.settings.prompt_version,
-                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "llmRepaired": repaired, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
+                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "allergyConflicts": clash, "llmRepaired": repaired, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
         }
         if req.get("public"): result["public_view"] = self._public_view(final, lang, recommendation)
         if detected: result["languages_detected"] = detected
