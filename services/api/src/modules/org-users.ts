@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Deps } from "../deps";
 import { randomToken, sha256 } from "../lib/crypto";
 import { asyncHandler, conflict, forbidden, notFound } from "../lib/errors";
+import { inviteEmail } from "../lib/emails";
 import { validate } from "../lib/validate";
 import { publicUser } from "../auth/service";
 
@@ -55,7 +56,8 @@ export function orgUserRoutes(d: Deps): Router {
       const invite = await db.invite.create({
         data: { organizationId: req.auth!.orgId, email, role: req.body.role, tokenHash: sha256(token), invitedById: req.auth!.userId, expiresAt: new Date(Date.now() + 7 * 86_400_000) },
       });
-      await mailer.send({ to: email, subject: "You're invited to AidCare", text: `You have been invited to join AidCare as ${req.body.role}.\nAccept: ${cfg.APP_BASE_URL}/accept-invite?token=${encodeURIComponent(token)}\nThis link expires in 7 days.` });
+      const [inviter, orgRow] = await Promise.all([db.user.findFirst({ where: { id: req.auth!.userId, organizationId: req.auth!.orgId } }), db.organization.findFirst({ where: { id: req.auth!.orgId } })]);
+      await mailer.send({ to: email, ...inviteEmail({ inviter: inviter ? `${inviter.firstName} ${inviter.lastName}` : undefined, org: orgRow?.name, role: req.body.role, link: `${cfg.APP_BASE_URL}/accept-invite?token=${encodeURIComponent(token)}`, days: 7 }) });
       await audit(req, { action: "user.invite", entityType: "invite", entityId: invite.id, metadata: { role: req.body.role } });
       res.status(201).json({ inviteId: invite.id });
     }));

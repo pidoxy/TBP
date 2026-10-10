@@ -34,7 +34,7 @@ export function reportRoutes(d: Deps): Router {
       consultation: { id: c.id, mode: c.mode, status: c.status, startedAt: c.startedAt, language: c.languageSetting, title: c.title },
       patient: { name: `${c.patient.firstName} ${c.patient.lastName}`, ageYears: ageYears(c.patient.dateOfBirth), gender: c.patient.gender, allergies: c.patient.allergies, medications: c.patient.currentMedications, history: c.patient.medicalHistory },
       author: author ? `${author.firstName} ${author.lastName}` : "—",
-      transcript: rows.map((x) => ({ role: x.sender === "SYSTEM" ? "AIDCARE" as const : "PATIENT_OR_CHW" as const, text: text(x), at: x.createdAt })).filter((x) => x.text),
+      transcript: rows.map((x) => ({ role: x.sender === "SYSTEM" ? "AIDCARE" as const : "PATIENT_OR_CHW" as const, text: text(x), at: x.createdAt, voice: x.inputType === "VOICE" })).filter((x) => x.text),
       triage: lastTriage ? { data: unwrap(lastTriage)!, reviewState: lastTriage.reviewState, at: lastTriage.createdAt } : null,
       clinical: lastClin ? { data: lastClin.clinicalData as unknown as ClinicalSupportResponseV1, reviewState: lastClin.reviewState, at: lastClin.createdAt } : null,
     };

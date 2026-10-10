@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@aidcare/contracts": "*",
+    "@expo-google-fonts/noto-sans": "^0.2.3",
     "@prisma/client": "^5.22.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

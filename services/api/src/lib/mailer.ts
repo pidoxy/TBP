@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import type { Config } from "../config";
 import type { Logger } from "./logger";
 
-export interface Mail { to: string; subject: string; text: string }
+export interface Mail { to: string; subject: string; text: string; html?: string }
 export interface Mailer { send(m: Mail): Promise<void>; outbox?: Mail[] }
 
 export function makeMailer(cfg: Config, log: Logger): Mailer {

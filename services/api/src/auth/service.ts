@@ -5,6 +5,7 @@ import type { Config } from "../config";
 import type { Audit } from "../lib/audit";
 import { hashId, hashPassword, randomToken, sha256, signToken, verifyPassword } from "../lib/crypto";
 import { authRequired, conflict, forbidden, invalid } from "../lib/errors";
+import { resetEmail, verifyEmail } from "../lib/emails";
 import type { Mailer } from "../lib/mailer";
 import type { UnscopedDb } from "../lib/prisma";
 import type { IssuedTokens } from "./cookies";
@@ -81,7 +82,7 @@ export function makeAuthService(deps: { cfg: Config; db: UnscopedDb; audit: Audi
         });
       });
       const token = await newEmailToken(user.id, "VERIFY_EMAIL", 2 * DAY);
-      await mailer.send({ to: email, subject: "Verify your AidCare account", text: `Welcome to AidCare.\nVerify your email: ${link("/verify-email", token)}\nThis link expires in 48 hours.` });
+      await mailer.send({ to: email, ...verifyEmail({ firstName: b.adminFirstName.trim(), org: b.orgName.trim(), link: link("/verify-email", token), hours: 48 }) });
       await audit(req, { action: "auth.signup", organizationId: user.organizationId, actorId: user.id, entityType: "organization", entityId: user.organizationId });
       return { pendingVerification: true };
     },
@@ -150,7 +151,7 @@ export function makeAuthService(deps: { cfg: Config; db: UnscopedDb; audit: Audi
       const user = await db.user.findUnique({ where: { email: emailRaw.trim().toLowerCase() } });
       if (user && user.status === "ACTIVE") {
         const token = await newEmailToken(user.id, "RESET_PASSWORD", 60 * 60_000);
-        await mailer.send({ to: user.email, subject: "Reset your AidCare password", text: `Reset your password: ${link("/reset-password", token)}\nThis link expires in 1 hour. If you did not ask for this, ignore this email.` });
+        await mailer.send({ to: user.email, ...resetEmail({ email: user.email, link: link("/reset-password", token), minutes: 60 }) });
         await audit(req, { action: "auth.password.reset_requested", organizationId: user.organizationId, actorId: user.id });
       }
     },
