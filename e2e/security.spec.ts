@@ -13,7 +13,7 @@ test("no screen violates the Content-Security-Policy (production build)", async 
   page.on("pageerror", (e) => { if (/Content Security Policy/i.test(e.message)) violations.push(e.message); });
   await page.goto("/app");
   const id = await emergencyConsultation(page);
-  for (const path of ["/", "/login", "/app", "/app/consultations", `/app/consultations/${id}`]) { await page.goto(path); await page.waitForLoadState("networkidle"); }
+  for (const path of ["/", "/triage", "/login", "/app", "/app/consultations", `/app/consultations/${id}`]) { await page.goto(path); await page.waitForLoadState("networkidle"); }
   await page.getByRole("button", { name: "Listen to this result" }).click();   // blob: audio must be allowed by media-src
   await page.waitForTimeout(1500);
   expect(violations).toEqual([]);

@@ -54,6 +54,12 @@ export const TriageRecommendationLegacy = TriageRecommendationBase.extend({
   urgency_level: z.string(),
 });
 
+/** Anonymous public triage view (FR-PUB-06): three levels, one instruction, at most three steps, all from static reviewed phrases. */
+export const PublicView = z.object({
+  level: z.enum(["EMERGENCY", "URGENT", "MONITOR"]), instruction: z.string(), steps: z.array(z.string()).max(3), language: z.string(),
+});
+export type PublicView = z.infer<typeof PublicView>;
+
 export const TriageRecommendationResponseV1 = z.object({
   schemaVersion: z.literal(1),
   mode: z.string(),
@@ -67,6 +73,7 @@ export const TriageRecommendationResponseV1 = z.object({
   care_note_en: z.string(),
   patient_context_used: PatientContextUsed.optional(),
   documents_used: z.array(z.object({ documentId: z.string(), filename: z.string() })).optional(),
+  public_view: PublicView.optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 });
 export type TriageRecommendationResponseV1 = z.infer<typeof TriageRecommendationResponseV1>;

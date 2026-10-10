@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ClinicalSupportResponseV1, ReferralLevel, TriageRecommendationResponseV1 } from '@aidcare/contracts';
-import { ArrowRight, BookOpen, Building2, Check, ChevronDown, ChevronUp, CircleAlert, CircleCheck, Flag, Hospital, House, OctagonAlert, ShieldCheck, Stethoscope, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, FileText, Building2, Check, ChevronDown, ChevronUp, CircleAlert, CircleCheck, Flag, Hospital, House, OctagonAlert, ShieldCheck, Stethoscope, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/lang';
@@ -18,6 +18,17 @@ const BAND: Record<Level, { icon: LucideIcon; wrap: string; band: string; border
   OK: { icon: CircleCheck, wrap: 'border-ok-line', band: 'bg-ok-tint text-ok-fg', border: 'border-ok-line' },
 };
 const DEST_ICON: Record<ReferralLevel, LucideIcon> = { HOME: House, LOCAL_CLINIC: Stethoscope, DISTRICT_HOSPITAL: Hospital, SPECIALISED_FACILITY: Building2 };
+
+/** What the assessment was based on besides the words spoken: patient record fields and uploaded documents (never hidden from the worker). */
+function ContextUsed({ r }: { r: { patient_context_used?: { has_medical_history?: boolean; has_allergies?: boolean; has_current_medications?: boolean }; documents_used?: { documentId: string; filename: string }[] } }) {
+  const t = useT(); const c = r.patient_context_used; const docs = r.documents_used ?? [];
+  const parts = [c?.has_allergies && t('result.ctx.allergies'), c?.has_medical_history && t('result.ctx.history'), c?.has_current_medications && t('result.ctx.meds')].filter(Boolean) as string[];
+  if (!parts.length && !docs.length) return null;
+  return (
+    <div className="flex items-start gap-2 text-sm leading-snug text-ink-2" data-testid="context-used"><FileText size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+      <div><b>{t('result.ctx.title')}:</b> {[...parts, ...docs.map((d) => d.filename)].join(' · ')}</div></div>
+  );
+}
 
 export function TriageResult({ r, chat }: { r: TriageRecommendationResponseV1; chat: Chat }) {
   const t = useT(); const rec = r.triage_recommendation; const lvl = levelOf(rec.urgency_level); const B = BAND[lvl]; const Icon = B.icon;
@@ -76,6 +87,7 @@ export function TriageResult({ r, chat }: { r: TriageRecommendationResponseV1; c
                 <div className="flex flex-wrap gap-1.5">{flags.map((f) => <span key={f} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-act px-3 py-1.5 text-sm font-semibold text-act-fg"><CircleAlert size={15} aria-hidden="true" />{f}</span>)}</div></div>)}
             {rec.important_notes_for_chw && rec.important_notes_for_chw.length > 0 && <ul className="list-disc space-y-1 pl-5 text-[15px] text-ink-2">{rec.important_notes_for_chw.map((n, i) => <li key={i}>{n}</li>)}</ul>}
             {rec.key_guideline_references.length > 0 && <div className="flex items-start gap-2 text-sm leading-snug text-ink-2"><BookOpen size={16} aria-hidden="true" className="mt-0.5 shrink-0" /><div><b>{t('result.source')}:</b> <span className="font-mono text-[13px]">{rec.key_guideline_references.join(' · ')}</span></div></div>}
+            <ContextUsed r={r} />
             <div className="text-sm text-ink-2">{t('result.guidanceOnly')}</div>
             <details className="text-sm"><summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink-2">{t('result.careNote')}</summary><p className="whitespace-pre-line rounded-md bg-canvas p-2 text-ink">{r.care_note_en}</p></details>
           </div>)}
@@ -101,6 +113,7 @@ export function ClinicalResult({ r, chat }: { r: ClinicalSupportResponseV1; chat
       {d.potential_conditions.length > 0 && <Section title={t('clin.conditions')}>{d.potential_conditions.map((c, i) => <li key={i}><b>{c.name}</b> — {c.reasoning}<Sources s={c.source_ref} /></li>)}</Section>}
       {d.suggested_investigations.length > 0 && <Section title={t('clin.investigations')}>{d.suggested_investigations.map((c, i) => <li key={i}><b>{c.test}</b> — {c.rationale}<Sources s={c.source_ref} /></li>)}</Section>}
       {d.medication_considerations_info.length > 0 && <Section title={t('clin.meds')}>{d.medication_considerations_info.map((c, i) => <li key={i}><b>{c.drug_class_or_info}</b> — {c.details}<Sources s={c.source_ref} /></li>)}</Section>}
+      <ContextUsed r={r} />
       <div><div className="text-sm font-semibold text-muted">{t('clin.summary')}</div><p className="text-base">{d.differential_summary_for_doctor}</p></div>
       <ReviewBar chat={chat} />
     </section>

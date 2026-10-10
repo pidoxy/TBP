@@ -1,0 +1,74 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { completeResult, startHarness, Client, type Harness } from "./helpers";
+import type { TriageTurnResponse } from "@aidcare/contracts";
+
+let h: Harness; let c: Client;
+beforeAll(async () => { h = await startHarness({ PUBLIC_TRIAGE_PER_IP_10MIN: "50" }); });
+afterAll(async () => { await h.close(); });
+
+const view = (level: "EMERGENCY" | "URGENT" | "MONITOR", steps = ["Rest."]): TriageTurnResponse => {
+  const r = completeResult("x", level === "MONITOR" ? "MONITOR" : level);
+  if (r.status === "COMPLETE") r.result.public_view = { level, instruction: `static ${level}`, steps, language: "en" };
+  return r;
+};
+const post = (b: unknown) => c.post("/public/triage", b, { csrf: false });
+beforeEach(() => { c = new Client(h.url); h.engine.calls.length = 0; h.engine.down = false; h.engine.llmDown = false; h.engine.triage = () => view("MONITOR"); });
+
+describe("public triage (FR-PUB-01/02/04/06)", () => {
+  it("needs no account or CSRF, sets no cookie, and returns only the static three-level view", async () => {
+    const r = await post({ text: "mild headache for two days", language: "EN" });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ status: "COMPLETE", level: "MONITOR", instruction: "static MONITOR", steps: ["Rest."], callNumber: "112" });
+    expect(JSON.stringify(r.json)).not.toMatch(/summary_of_findings|care_note|guideline/);          // no model prose, no clinical references
+    expect(c.cookieHeader).toBe("");
+    expect((h.engine.of("triage")[0]!.req as { public?: boolean; patient_context: unknown }).public).toBe(true);
+    expect((h.engine.of("triage")[0]!.req as { patient_context: unknown }).patient_context).toBeNull();
+  });
+
+  it("the independent safety check can only raise the level, never lower it", async () => {
+    const raised = await post({ text: "he has chest pain since morning", language: "EN" });       // engine said MONITOR, rules say URGENT
+    expect(raised.json).toMatchObject({ level: "URGENT", instruction: "Go to the nearest health facility now." });
+    h.engine.triage = () => view("EMERGENCY");
+    expect((await post({ text: "chest pain", language: "EN" })).json.level).toBe("EMERGENCY");
+  });
+
+  it("asks a follow-up question when the engine does", async () => {
+    h.engine.triage = () => ({ status: "ASKING", next_question: "How long?", language: "en", red_flags: [] }) as TriageTurnResponse;
+    expect((await post({ text: "tired", language: "EN" })).json).toMatchObject({ status: "ASKING", nextQuestion: "How long?" });
+  });
+
+  it("AI down but a red flag present: still answers (rule-only); no red flag: retryable error", async () => {
+    h.engine.llmDown = true;
+    const r = await post({ text: "I can't breathe", language: "EN" });
+    expect(r.json).toMatchObject({ level: "URGENT", degraded: true });
+    expect((await post({ text: "mild headache", language: "EN" })).status).toBe(503);
+  });
+
+  it("validates input strictly (size, language, unknown fields, history length)", async () => {
+    expect((await post({ text: "x".repeat(1001), language: "EN" })).status).toBe(422);
+    expect((await post({ text: "hi", language: "FR" })).status).toBe(422);
+    expect((await post({ text: "hi", language: "EN", patientId: "abc" })).status).toBe(422);
+    expect((await post({ text: "hi", language: "EN", history: Array.from({ length: 13 }, () => ({ role: "user", text: "a" })) })).status).toBe(422);
+  });
+
+  it("daily spend cap stops AI calls but emergencies are still answered by the rules", async () => {
+    const capped = await startHarness({ PUBLIC_TRIAGE_DAILY_CAP: "2", PUBLIC_TRIAGE_PER_IP_10MIN: "50" });
+    try {
+      capped.engine.triage = () => view("MONITOR"); const cc = new Client(capped.url); const p = (text: string) => cc.post("/public/triage", { text, language: "EN" }, { csrf: false });
+      for (let i = 0; i < 2; i++) expect((await p("mild headache")).status).toBe(200);
+      capped.engine.calls.length = 0;
+      expect((await p("mild headache")).status).toBe(429); expect(capped.engine.of("triage")).toHaveLength(0);
+      expect((await p("chest pain now")).json).toMatchObject({ level: "URGENT", degraded: true });
+    } finally { await capped.close(); }
+  });
+
+  it("per-IP rate limit answers 429 with a call-112 message", async () => {
+    const lim = await startHarness({ PUBLIC_TRIAGE_PER_IP_10MIN: "3", RATE_LIMIT_ENABLED: "true" });
+    try {
+      lim.engine.triage = () => view("MONITOR"); const cc = new Client(lim.url);
+      const codes: number[] = []; let last: { error?: { message?: string } } = {};
+      for (let i = 0; i < 5; i++) { const r = await cc.post("/public/triage", { text: "headache", language: "EN" }, { csrf: false }); codes.push(r.status); last = r.json; }
+      expect(codes).toEqual([200, 200, 200, 429, 429]); expect(last.error?.message).toMatch(/112/);
+    } finally { await lim.close(); }
+  });
+});

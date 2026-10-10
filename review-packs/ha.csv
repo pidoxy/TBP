@@ -106,6 +106,8 @@ safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,A iya 
 safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Ku je cibiyar lafiya ta kusa ko asibitin da ya fi kusa.,,,STATIC safety text — highest priority
 safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Ku je babban asibiti ko asibitin gunduma.,,,STATIC safety text — highest priority
 safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Ku je asibitin kwararru ko asibitin koyarwa.,,,STATIC safety text — highest priority
+safety-phrase,PUB_CALL_112,"Call 112, or ask someone to take you to a hospital now.","Kira 112, ko ka nemi wani ya kai ka asibiti yanzu.",,,STATIC safety text — highest priority
+safety-phrase,PUB_HOME_CARE,Rest and drink clean water. See a health worker if it gets worse or does not clear in 2 days.,"Ka huta, ka sha ruwa mai tsabta. Ka je wurin ma'aikacin lafiya idan ya ƙara tsananta ko bai tafi cikin kwana 2 ba.",,,STATIC safety text — highest priority
 red-flag-phrase,RF-BREATHING,breathing difficulty,ba zan iya numfashi ba,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,matsalar numfashi,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,wahalar numfashi,,,Would a patient/CHW really say this? Is it an emergency?

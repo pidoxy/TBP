@@ -20,6 +20,7 @@
             "ENGINE_TIMEOUT",
             "ASR_FAILED",
             "ASR_EMPTY",
+            "TTS_FAILED",
             "LLM_FAILED",
             "KB_UNAVAILABLE"
           ]

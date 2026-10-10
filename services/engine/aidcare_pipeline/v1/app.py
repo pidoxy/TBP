@@ -65,6 +65,7 @@ class TurnRequest(_Strict):
     patient_context: PatientCtx | None = None
     document_snippets: list[Snippet] = Field(default_factory=list, max_length=10)
     manual_context: str | None = Field(default=None, max_length=4000)
+    public: bool = False          # anonymous public triage: adds a deterministic `public_view` (FR-PUB-06)
 
 
 class SafetyRequest(_Strict):

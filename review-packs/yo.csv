@@ -106,6 +106,8 @@ safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,A lè 
 safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Lọ sí ilé-ìwòsàn alákọ̀ọ́bẹ̀rẹ̀ tàbí ilé-ìwòsàn tó sún mọ́ ọ jù.,,,STATIC safety text — highest priority
 safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Lọ sí ilé-ìwòsàn gbogbogbò tàbí ti ìjọba ìbílẹ̀.,,,STATIC safety text — highest priority
 safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Lọ sí ilé-ìwòsàn àwọn amọ̀ṣẹ́mọṣẹ́ tàbí ilé-ìwòsàn ẹ̀kọ́.,,,STATIC safety text — highest priority
+safety-phrase,PUB_CALL_112,"Call 112, or ask someone to take you to a hospital now.","Pe 112, tabi beere lọwọ ẹnikan lati gbe ọ lọ si ile-iwosan nisinsinyi.",,,STATIC safety text — highest priority
+safety-phrase,PUB_HOME_CARE,Rest and drink clean water. See a health worker if it gets worse or does not clear in 2 days.,"Sinmi, kí o sì mu omi mímọ́. Lọ rí oníṣẹ́ ìlera tí ó bá burú sí i tàbí tí kò bá lọ láàárín ọjọ́ méjì.",,,STATIC safety text — highest priority
 red-flag-phrase,RF-BREATHING,breathing difficulty,mi ko le jade,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,ko le mi,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,aya n fo,,,Would a patient/CHW really say this? Is it an emergency?

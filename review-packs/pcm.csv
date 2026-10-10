@@ -107,6 +107,8 @@ safety-phrase,GOTO_HOME,Care at home is fine. Come back if it gets worse.,Di pat
 safety-phrase,GOTO_LOCAL_CLINIC,Go to the nearest primary health centre or clinic.,Go di nearest primary health centre or clinic.,,,STATIC safety text — highest priority
 safety-phrase,GOTO_DISTRICT_HOSPITAL,Go to a general or district hospital.,Go general hospital or district hospital.,,,STATIC safety text — highest priority
 safety-phrase,GOTO_SPECIALISED_FACILITY,Go to a specialist or teaching hospital.,Go specialist hospital or teaching hospital.,,,STATIC safety text — highest priority
+safety-phrase,PUB_CALL_112,"Call 112, or ask someone to take you to a hospital now.","Call 112, or beg person make e carry you go hospital now now.",,,STATIC safety text — highest priority
+safety-phrase,PUB_HOME_CARE,Rest and drink clean water. See a health worker if it gets worse or does not clear in 2 days.,Rest and drink clean water. See health worker if e worse or e no clear after 2 days.,,,STATIC safety text — highest priority
 red-flag-phrase,RF-BREATHING,breathing difficulty,i no fit breathe,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,no fit breathe,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,breath no dey come,,,Would a patient/CHW really say this? Is it an emergency?

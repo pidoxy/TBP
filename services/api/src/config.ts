@@ -32,6 +32,9 @@ const Schema = z.object({
   EMAIL_PASSWORD: z.string().optional(),
   LOG_LEVEL: z.string().default("info"),
   RATE_LIMIT_ENABLED: bool.default("true"),
+  PUBLIC_TRIAGE_ENABLED: bool.default("true"),
+  PUBLIC_TRIAGE_PER_IP_10MIN: z.coerce.number().int().default(20),
+  PUBLIC_TRIAGE_DAILY_CAP: z.coerce.number().int().default(3000),   // spend cap: total anonymous AI turns per UTC day, all callers
   FEATURE_PUBLIC_PERSISTENCE: bool.default("false"),
   FEATURE_CROSS_LANGUAGE: bool.default("false"),
   MAX_UPLOAD_BYTES: z.coerce.number().int().default(10 * 1024 * 1024),

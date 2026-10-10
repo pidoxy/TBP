@@ -1,65 +1,91 @@
-// pages/triage.tsx — Multilingual triage, embedded in the core AidCare web app.
-// Ported from apps/lang (now retired). Served at /triage on the single product
-// domain (one-product-feel, PRD §3.1, §13.1). All backend calls go through
-// services/api (/api/v1/naija/*, /api/v1/tts) — the Engine is never called directly.
-import { useState } from 'react';
-import type { LanguageCode, NaijaPhase, NaijaTriageResult } from '@/lib/triage/types';
-import LanguageSelector from '@/components/triage/LanguageSelector';
-import NaijaConversation from '@/components/triage/NaijaConversation';
-import NaijaResults from '@/components/triage/NaijaResults';
-import { stopCurrentAudio } from '@/lib/triage/tts';
+import Head from 'next/head';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { OctagonAlert, Phone, RotateCcw, Share2, TriangleAlert, CircleCheck } from 'lucide-react';
+import { Logo } from '@/components/core/AppShell';
+import { Alert, Button, Spinner, Textarea, cx } from '@/components/core/ui';
+import { useLang } from '@/lib/lang';
+import { UI_LANGS, type UiLang } from '@/lib/i18n';
+import { publicTriage, readAck, shareText, writeAck, type PubLang, type PubReply, type PubTurn } from '@/lib/publicTriage';
 
-export default function TriagePage() {
-  const [phase, setPhase] = useState<NaijaPhase>('language_select');
-  const [language, setLanguage] = useState<LanguageCode>('en');
-  const [triageResult, setTriageResult] = useState<NaijaTriageResult | null>(null);
+type Step = 'disclaimer' | 'language' | 'ask' | 'answer' | 'result';
+const toPub = (l: UiLang): PubLang => l.toUpperCase() as PubLang;
+const MAX = 1000;
 
-  const handleLanguageSelect = (lang: LanguageCode) => {
-    stopCurrentAudio();
-    setLanguage(lang);
-    setTriageResult(null);
-    setPhase('conversation');
-  };
+/** Public, no-account triage (FR-PUB-01/02/04/06): one decision per screen, three levels, a call button, steps from static reviewed text. */
+export default function PublicTriage() {
+  const { lang, setLang, t } = useLang();
+  const [step, setStep] = useState<Step>('disclaimer'); const [mixed, setMixed] = useState(false);
+  const [text, setText] = useState(''); const [history, setHistory] = useState<PubTurn[]>([]); const [question, setQuestion] = useState('');
+  const [reply, setReply] = useState<Extract<PubReply, { status: 'COMPLETE' }> | null>(null);
+  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [shared, setShared] = useState(false);
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (readAck()) setStep('language'); }, []);
+  useEffect(() => { head.current?.focus(); }, [step]);
 
-  const handleConversationComplete = (result: NaijaTriageResult) => {
-    setTriageResult(result);
-    setPhase('results');
-    // Persist the completed assessment so it's not a dead-end (PRD §10.9).
-    // Fire-and-forget — never block showing the result.
-    void fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/v1/naija/sessions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language, result }),
-    }).catch(() => {});
-  };
-
-  const handleCancel = () => {
-    stopCurrentAudio();
-    setPhase('language_select');
-    setTriageResult(null);
-  };
-
-  const handleReset = () => {
-    stopCurrentAudio();
-    setPhase('language_select');
-    setTriageResult(null);
-  };
-
-  if (phase === 'conversation') {
-    return (
-      <NaijaConversation
-        language={language}
-        onCancel={handleCancel}
-        onComplete={handleConversationComplete}
-      />
-    );
+  async function send(msg: string, past: PubTurn[]) {
+    setBusy(true); setFailed(false);
+    try {
+      const r = await publicTriage({ text: msg.slice(0, MAX), language: mixed ? 'MIXED' : toPub(lang), history: past });
+      const h: PubTurn[] = [...past, { role: 'user', text: msg }];
+      if (r.status === 'ASKING') { setHistory([...h, { role: 'assistant', text: r.nextQuestion }]); setQuestion(r.nextQuestion); setText(''); setStep('answer'); }
+      else { setReply(r); setHistory(h); setStep('result'); }
+    } catch { setFailed(true); } finally { setBusy(false); }
+  }
+  function restart() { setText(''); setHistory([]); setQuestion(''); setReply(null); setFailed(false); setStep('language'); }
+  async function share() {
+    if (!reply) return; const body = shareText(t(`pub.level.${reply.level}` as never), reply.instruction, reply.steps);
+    try { if (navigator.share) await navigator.share({ text: body }); else { await navigator.clipboard.writeText(body); setShared(true); } } catch { /* cancelled */ }
   }
 
-  if (phase === 'results' && triageResult) {
-    return (
-      <NaijaResults result={triageResult} language={language} onReset={handleReset} />
-    );
-  }
+  const level = reply?.level; const urgent = level === 'EMERGENCY' || level === 'URGENT';
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <Head><title>{`${t('pub.title')} · AidCare`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /></Head>
+      <header className="flex items-center justify-between px-4 py-3"><Link href="/" aria-label="AidCare"><Logo className="text-xl" /></Link>
+        <a href="tel:112" className="inline-flex min-h-11 items-center gap-1.5 rounded-md border-[1.5px] border-act px-3 font-bold text-act-fg"><Phone size={18} aria-hidden="true" />{t('pub.call')}</a></header>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-8 pt-2">
+        {step === 'disclaimer' && (<>
+          <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{t('pub.disclaimer.title')}</h1>
+          <p className="text-lg leading-relaxed text-ink-2">{t('pub.disclaimer.body')}</p>
+          <Button size="cta" onClick={() => { writeAck(); setStep('language'); }}>{t('pub.disclaimer.ok')}</Button>
+        </>)}
 
-  return <LanguageSelector onSelect={handleLanguageSelect} />;
+        {step === 'language' && (<>
+          <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{t('pub.lang.title')}</h1>
+          <div className="flex flex-col gap-2.5" role="group" aria-label={t('pub.lang.title')}>
+            {UI_LANGS.map((l) => <Button key={l.code} size="cta" variant="secondary" onClick={() => { setLang(l.code); setMixed(false); setStep('ask'); }}>{l.label}</Button>)}
+            <Button size="cta" variant="secondary" onClick={() => { setMixed(true); setStep('ask'); }}>{t('pub.lang.mixed')}</Button>
+          </div>
+        </>)}
+
+        {(step === 'ask' || step === 'answer') && (<>
+          <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{step === 'ask' ? t('pub.ask.title') : t('pub.answer.title')}</h1>
+          {step === 'answer' ? <p className="text-xl font-semibold leading-snug">{question}</p> : <p className="text-base text-ink-2">{t('pub.ask.hint')}</p>}
+          <Textarea aria-label={step === 'ask' ? t('pub.ask.title') : question} value={text} maxLength={MAX} onChange={(e) => setText(e.target.value)} autoFocus className="min-h-32 text-lg" />
+          {failed && <div data-testid="pub-error"><Alert>{t('pub.error')}</Alert></div>}
+          <Button size="cta" loading={busy} disabled={!text.trim()} onClick={() => void send(text.trim(), step === 'ask' ? [] : history)}>{t('pub.continue')}</Button>
+          <p className="text-sm text-muted">{t('pub.privacy')}</p>
+        </>)}
+
+        {step === 'result' && reply && level && (<>
+          <div data-testid="pub-result" className={cx('flex flex-col gap-3 rounded-lg border-2 p-5', level === 'EMERGENCY' ? 'border-act bg-act-tint' : level === 'URGENT' ? 'border-refer bg-refer-tint' : 'border-ok-line bg-ok-tint')}>
+            <h1 ref={head} tabIndex={-1} className="flex items-center gap-2 text-2xl font-extrabold outline-none">
+              {level === 'EMERGENCY' ? <OctagonAlert size={30} aria-hidden="true" /> : level === 'URGENT' ? <TriangleAlert size={30} aria-hidden="true" /> : <CircleCheck size={30} aria-hidden="true" />}
+              {t(`pub.level.${level}` as never)}
+            </h1>
+            <p className="whitespace-pre-line text-xl font-semibold leading-snug">{reply.instruction}</p>
+            <ol className="flex flex-col gap-2">{reply.steps.slice(0, 3).map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span><span className="pt-0.5 text-lg leading-snug">{s}</span></li>)}</ol>
+          </div>
+          {urgent && <a href="tel:112" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md bg-act text-lg font-bold text-white hover:bg-act-fg"><Phone size={22} aria-hidden="true" />{t('pub.call')}</a>}
+          <div className="flex gap-2.5">
+            <Button variant="secondary" className="flex-1" onClick={() => void share()}><Share2 size={18} aria-hidden="true" />{shared ? '✓' : t('pub.share')}</Button>
+            <Button variant="secondary" className="flex-1" onClick={restart}><RotateCcw size={18} aria-hidden="true" />{t('pub.again')}</Button>
+          </div>
+        </>)}
+        {busy && <div className="flex justify-center"><Spinner /></div>}
+      </main>
+      <footer className="px-4 pb-6 text-center text-sm text-muted">{t('pub.footer')}</footer>
+    </div>
+  );
 }

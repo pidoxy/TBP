@@ -45,3 +45,12 @@ def test_ready_reports_the_rules(api):
 def test_a_zero_year_old_with_unknown_months_is_not_treated_as_a_neonate(api):
     r = api.post("/v1/triage/turn", json=req("baby has fever since yesterday and cries", "en", history=PRIOR, patient_context={"age_years": 0, "gender": "MALE", "medical_history": None, "allergies": None, "current_medications": None})).json()
     assert not any(f["id"] == "RF-YOUNG-INFANT-ILLNESS" for f in r["result"]["red_flags"])      # cannot say "under 2 months" from "0 years"
+
+
+def test_public_view_is_three_levels_from_static_phrases(api):
+    em = api.post("/v1/triage/turn", json={**req("he cannot breathe and has chest pain", "ha", history=PRIOR), "public": True}).json()["result"]["public_view"]
+    assert em["level"] in ("EMERGENCY", "URGENT") and em["language"] == "ha" and 1 <= len(em["steps"]) <= 3 and "112" in " ".join(em["steps"])
+    ok = api.post("/v1/triage/turn", json={**req("headache and mild cough for two days", "en", history=PRIOR), "public": True}).json()["result"]["public_view"]
+    assert ok["level"] in ("MONITOR", "URGENT") and ok["steps"]
+    nopub = api.post("/v1/triage/turn", json=req("headache and mild cough for two days", "en", history=PRIOR)).json()["result"]
+    assert "public_view" not in nopub

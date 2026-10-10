@@ -14,6 +14,7 @@ export interface TurnRequest {
   patient_context: PatientContext | null;
   document_snippets: { document_id: string; filename: string; text: string }[];
   manual_context: string | null;
+  public?: boolean;
 }
 export interface SafetyCheckResult { red_flags: RedFlag[]; max_severity: "WATCH" | "URGENT" | "EMERGENCY" | null; floor: string | null; emergency_instruction: Record<string, string> }
 export interface OcrResult { text: string; status: "COMPLETED" | "COMPLETED_EMPTY" | "FAILED"; provider: string; error?: string }

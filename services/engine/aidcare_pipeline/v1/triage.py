@@ -80,6 +80,21 @@ class TriageEngine:
         return user_turns >= MIN_USER_TURNS or words >= MIN_WORDS_SUFFICIENT
 
     # -- main entry -----------------------------------------------------------------------
+    def _public_view(self, final: str, lang: str, rec: dict) -> dict:
+        """FR-PUB-06: three levels, one instruction, at most three steps, ALL from reviewed static phrases (never model text)."""
+        ph = self.s.phrases
+        level = "EMERGENCY" if final == "EMERGENCY" else ("MONITOR" if final in ("ROUTINE", "MONITOR") else "URGENT")
+        if level == "EMERGENCY":
+            instruction, steps = ph.get("EMERGENCY_GENERIC", lang), [ph.get("PUB_CALL_112", lang)]
+        elif level == "URGENT":
+            instruction = ph.get("URGENCY_SPOKEN_URGENT", lang) if final == "URGENT" else ph.get("URGENCY_SPOKEN_REFER", lang)
+            lv = rec.get("referral_level")
+            steps = [ph.get(f"GOTO_{lv}", lang)] if lv and f"GOTO_{lv}" in ph.entries else []
+            steps.append(ph.get("PUB_CALL_112", lang))
+        else:
+            instruction, steps = ph.get("URGENCY_SPOKEN_MONITOR", lang), [ph.get("PUB_HOME_CARE", lang)]
+        return {"level": level, "instruction": instruction, "steps": steps[:3], "language": lang}
+
     @staticmethod
     def _language_mismatch(lang: str, summary: str) -> bool:
         """The reply was requested in a non-English language but came back confidently English (model ignored the instruction)."""
@@ -186,6 +201,7 @@ class TriageEngine:
             "meta": {"models": {"extract": self.s.llm.model, "recommend": self.s.llm.model}, "promptVersion": self.s.settings.prompt_version,
                      "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "llmRepaired": repaired, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
         }
+        if req.get("public"): result["public_view"] = self._public_view(final, lang, recommendation)
         if detected: result["languages_detected"] = detected
         ctx = req.get("patient_context")
         if ctx is not None:

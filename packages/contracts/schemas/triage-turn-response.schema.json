@@ -327,6 +327,39 @@
                 "additionalProperties": false
               }
             },
+            "public_view": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "EMERGENCY",
+                    "URGENT",
+                    "MONITOR"
+                  ]
+                },
+                "instruction": {
+                  "type": "string"
+                },
+                "steps": {
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "language": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level",
+                "instruction",
+                "steps",
+                "language"
+              ],
+              "additionalProperties": false
+            },
             "meta": {
               "type": "object",
               "propertyNames": {

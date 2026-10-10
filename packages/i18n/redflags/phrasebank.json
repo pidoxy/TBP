@@ -103,6 +103,20 @@
       "ha": "Ku je asibitin kwararru ko asibitin koyarwa.",
       "yo": "Lọ sí ilé-ìwòsàn àwọn amọ̀ṣẹ́mọṣẹ́ tàbí ilé-ìwòsàn ẹ̀kọ́.",
       "ig": "Gaa ụlọ ọgwụ ndị ọkachamara ma ọ bụ ụlọ ọgwụ ọzụzụ."
+    },
+    "PUB_CALL_112": {
+      "en": "Call 112, or ask someone to take you to a hospital now.",
+      "pcm": "Call 112, or beg person make e carry you go hospital now now.",
+      "ha": "Kira 112, ko ka nemi wani ya kai ka asibiti yanzu.",
+      "yo": "Pe 112, tabi beere lọwọ ẹnikan lati gbe ọ lọ si ile-iwosan nisinsinyi.",
+      "ig": "Kpọọ 112, ma ọ bụ gwa mmadụ ka ọ kpọga gị n'ụlọ ọgwụ ugbu a."
+    },
+    "PUB_HOME_CARE": {
+      "en": "Rest and drink clean water. See a health worker if it gets worse or does not clear in 2 days.",
+      "pcm": "Rest and drink clean water. See health worker if e worse or e no clear after 2 days.",
+      "ha": "Ka huta, ka sha ruwa mai tsabta. Ka je wurin ma'aikacin lafiya idan ya ƙara tsananta ko bai tafi cikin kwana 2 ba.",
+      "yo": "Sinmi, kí o sì mu omi mímọ́. Lọ rí oníṣẹ́ ìlera tí ó bá burú sí i tàbí tí kò bá lọ láàárín ọjọ́ méjì.",
+      "ig": "Zuru ike, ṅụọ mmiri dị ọcha. Gaa hụ onye ahụike ma ọ bụrụ na ọ ka njọ ma ọ bụ na ọ naghị agwụ n'ime ụbọchị abụọ."
     }
   }
 }
