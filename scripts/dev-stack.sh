@@ -5,6 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export DATABASE_URL="${DATABASE_URL:-postgresql://${USER}@localhost:5432/aidcare_core_dev}"
+export DIRECT_URL="${DIRECT_URL:-$DATABASE_URL}"
 API_PORT="${API_PORT:-4000}"; ENGINE_PORT="${ENGINE_PORT:-8000}"
 export ENGINE_INTERNAL_KEY="${ENGINE_INTERNAL_KEY:-dev-internal-key-change-me-0123456789}"
 export SESSION_SECRET="${SESSION_SECRET:-dev-session-secret-change-me-0123456789abcdef}"

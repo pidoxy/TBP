@@ -7,7 +7,7 @@
 | Web (`apps/web`) | Vercel project **`aidcare-core-web`** (team `pidoxy's projects`) | **Deployed** — https://aidcare.pidoxy.com (alias of https://aidcare-core-web.vercel.app); redeployed 2026-10-10 with public triage, offline guidance and the latest UI. Sign-in and AI triage return errors until the API exists |
 | API (`services/api`) | Railway service, Dockerfile `services/api/Dockerfile` | Config ready (`services/api/railway.json`), not created |
 | Engine (`services/engine`) | Railway service, **private** (no public domain) | Config ready (`services/engine/railway.json`), not created |
-| Postgres | Railway Postgres or Neon | Not created |
+| Postgres | **Neon** project `aidcare-core` (org `Emmanuel`, AWS eu-central-1, free plan), id `holy-art-61738426` | **Created, both migrations applied.** URLs in git-ignored `.secrets/neon.env`; set `DATABASE_URL` = pooled, `DIRECT_URL` = non-pooled on the API host |
 | Documents | S3-compatible bucket (Cloudflare R2 recommended) | Not created |
 | Email | SMTP provider (Postmark / Resend / SES) | Not created |
 | AI | OpenAI key (LLM, transcription fallback, speech); optional Gemini | Needs owner keys |

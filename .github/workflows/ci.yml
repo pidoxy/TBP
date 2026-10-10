@@ -24,6 +24,7 @@ jobs:
           --health-cmd "pg_isready -U aidcare" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
+      DIRECT_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
       TEST_DATABASE_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
       ENGINE_PYTHON: python
     steps:
@@ -99,6 +100,7 @@ jobs:
           --health-cmd "pg_isready -U aidcare" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
+      DIRECT_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
       PGPASSWORD: aidcare_ci
       RATE_LIMIT_ENABLED: "false"            # the suite signs in once per role, but retries and re-runs should not trip the limiter
       NEXT_PUBLIC_API_URL: http://localhost:4000
