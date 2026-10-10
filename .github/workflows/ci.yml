@@ -85,6 +85,59 @@ jobs:
           npx next build
         env: { NEXT_PUBLIC_API_URL: "http://localhost:4000", NEXT_PUBLIC_WEBSOCKET_URL: "http://localhost:4000" }
 
+  e2e:
+    name: browser tests (Playwright on the real stack, phone + desktop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: aidcare, POSTGRES_PASSWORD: aidcare_ci, POSTGRES_DB: aidcare_core_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aidcare" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://aidcare:aidcare_ci@localhost:5432/aidcare_core_test
+      PGPASSWORD: aidcare_ci
+      RATE_LIMIT_ENABLED: "false"            # the suite signs in once per role, but retries and re-runs should not trip the limiter
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_WEBSOCKET_URL: http://localhost:4000
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: npm ci --no-audit --no-fund
+      - name: Database schema and demo seed
+        run: |
+          npx prisma generate --schema=packages/database/prisma/schema.prisma
+          npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma
+          npm run dev:seed -w services/api
+      - name: Start engine (fake providers) + API
+        run: |
+          nohup scripts/dev-stack.sh > stack.log 2>&1 &
+          curl --silent --fail --retry 90 --retry-delay 2 --retry-all-errors http://localhost:4000/api/v1/health > /dev/null
+      - name: Build and start the web app
+        working-directory: apps/web
+        run: |
+          npx next build
+          nohup npx next start -p 3000 > ../../web.log 2>&1 &
+          curl --silent --fail --retry 60 --retry-delay 2 --retry-all-errors http://localhost:3000/login > /dev/null
+      - name: Playwright (uses the runner's Google Chrome)
+        run: npx playwright test -c e2e/playwright.config.ts
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-diagnostics
+          path: |
+            playwright-report
+            test-results
+            stack.log
+            web.log
+          retention-days: 7
+
   secrets:
     name: secret scan
     runs-on: ubuntu-latest
