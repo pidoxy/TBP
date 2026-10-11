@@ -214,7 +214,7 @@ class TriageEngine:
             "extracted_symptoms": symptoms, "red_flags": [_hit_contract(h) for h in hits],
             "retrieved_guidelines_summary": [e.summary() for e in entries], "triage_recommendation": recommendation, "care_note_en": care_note,
             "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
-            "meta": {"models": {"extract": self.s.llm.model, "recommend": self.s.llm.model}, "promptVersion": self.s.settings.prompt_version,
+            "meta": {"models": {"extract": self.s.llm.model_for("extract_symptoms"), "recommend": self.s.llm.model_for("recommend")}, "promptVersion": self.s.settings.prompt_version,
                      "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "allergyConflicts": clash, "llmRepaired": repaired, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
         }
         if req.get("public"): result["public_view"] = self._public_view(final, lang, recommendation)

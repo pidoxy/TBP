@@ -210,7 +210,8 @@
           "froth from the mouth",
           "fitting",
           "jerking",
-          "eyes rolled back"
+          "eyes rolled back",
+          "seizures"
         ],
         "pcm": [
           "e dey shake",
@@ -269,7 +270,12 @@
           "will not wake",
           "cannot wake him",
           "cannot wake her",
-          "cannot wake them"
+          "cannot wake them",
+          "not waking up",
+          "not waking",
+          "loss of consciousness",
+          "lost consciousness",
+          "unresponsive"
         ],
         "pcm": [
           "e no dey conscious",
@@ -329,7 +335,14 @@
           "bleeding continuously",
           "wont stop bleeding",
           "bleeding for hours",
-          "bandage soaked"
+          "bandage soaked",
+          "postpartum bleeding",
+          "postpartum haemorrhage",
+          "postpartum hemorrhage",
+          "bleeding after childbirth",
+          "bleeding after delivery",
+          "bleeding not stopping",
+          "uncontrolled bleeding"
         ],
         "pcm": [
           "i dey bleed sotey",
@@ -383,7 +396,16 @@
           "cannot speak properly",
           "sudden difficulty speaking",
           "cannot lift his arm",
-          "cannot lift her arm"
+          "cannot lift her arm",
+          "one-sided weakness",
+          "one sided weakness",
+          "one-sided body weakness",
+          "facial droop",
+          "facial drooping",
+          "mouth deviation",
+          "facial asymmetry",
+          "hemiparesis",
+          "hemiplegia"
         ],
         "pcm": [
           "mouth cut one side",
@@ -558,7 +580,10 @@
           "waters broke",
           "water broke too early",
           "heavy bleeding after delivery",
-          "bleeding after delivery"
+          "bleeding after delivery",
+          "vaginal bleeding in pregnancy",
+          "antepartum haemorrhage",
+          "antepartum hemorrhage"
         ],
         "pcm": [
           "belle woman dey bleed",

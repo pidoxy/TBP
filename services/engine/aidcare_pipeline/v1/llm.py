@@ -46,6 +46,9 @@ class FakeLLM:
     """Deterministic stand-in: keyword extraction, rule-of-thumb urgency. For tests and keyless local runs ONLY."""
     name, model = "fake", "fake-llm-1"
 
+    def model_for(self, task: str) -> str:
+        return self.model
+
     def complete_json(self, task: str, system: str, prompt: str, payload: dict) -> dict:
         t = (payload.get("text") or "").lower()
         if task == "extract_symptoms":
@@ -80,11 +83,25 @@ class FakeLLM:
 
 
 # ───────────────────────────── real providers ─────────────────────────────
+_EXTRACT_TASKS = {"extract_symptoms", "clinical_extract"}
+
+
+def _is_reasoning(model: str) -> bool:
+    return model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
+
+
 class OpenAILLM:
+    """One OpenAI model per task family: extraction (understanding the patient's words, in any language) and generation.
+    Newer reasoning models take `reasoning_effort` instead of `temperature`."""
     name = "openai"
 
-    def __init__(self, model: str, timeout: float = 40.0):
+    def __init__(self, model: str, timeout: float = 40.0, extract_model: str | None = None, reasoning_effort: str = "low"):
         self.model, self._timeout = model, timeout
+        self.extract_model = extract_model or model
+        self.reasoning_effort = reasoning_effort
+
+    def model_for(self, task: str) -> str:
+        return self.extract_model if task in _EXTRACT_TASKS else self.model
 
     def complete_json(self, task: str, system: str, prompt: str, payload: dict) -> dict:
         from openai import OpenAI  # lazy
@@ -92,9 +109,11 @@ class OpenAILLM:
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise LLMError("OPENAI_API_KEY not set")
-        client = OpenAI(api_key=key, timeout=self._timeout)
+        model = self.model_for(task)
+        kw = {"reasoning_effort": self.reasoning_effort} if _is_reasoning(model) else {"temperature": 0.15}
+        client = OpenAI(api_key=key, timeout=self._timeout, max_retries=3)
         r = client.chat.completions.create(
-            model=self.model, temperature=0.15, response_format={"type": "json_object"},
+            model=model, response_format={"type": "json_object"}, **kw,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         )
         return _loads(r.choices[0].message.content or "")
@@ -125,6 +144,12 @@ class FallbackLLM:
         self.chain, self.name = chain, "+".join(c.name for c in chain)
         self.model = chain[0].model if chain else ""
         self.last_used: LLM | None = None
+        self.last_model: dict[str, str] = {}               # task -> model that actually answered (for result metadata)
+
+    def model_for(self, task: str) -> str:
+        if task in self.last_model: return self.last_model[task]
+        p = self.chain[0] if self.chain else None
+        return p.model_for(task) if hasattr(p, "model_for") else getattr(p, "model", "")
 
     def complete_json(self, task: str, system: str, prompt: str, payload: dict) -> dict:
         errors: list[str] = []
@@ -133,6 +158,7 @@ class FallbackLLM:
             try:
                 out = p.complete_json(task, system, prompt, payload)
                 self.last_used = p
+                self.last_model[task] = p.model_for(task) if hasattr(p, "model_for") else p.model
                 return out
             except Exception as e:  # noqa: BLE001 - provider boundary
                 errors.append(f"{p.name}: {type(e).__name__}: {e}")
@@ -147,7 +173,11 @@ def build_llm(settings) -> LLM:
         if settings.allowed_providers is not None and n not in settings.allowed_providers:
             continue
         if n == "openai":
-            chain.append(OpenAILLM(settings.openai_model_recommend))
+            chain.append(OpenAILLM(settings.openai_model_recommend, extract_model=settings.openai_model_extract,
+                                   reasoning_effort=settings.openai_reasoning_effort))
+            # the previous, proven model as a safety net if the primary model is unavailable or errors
+            if settings.openai_fallback_model and settings.openai_fallback_model not in (settings.openai_model_recommend, settings.openai_model_extract):
+                chain.append(OpenAILLM(settings.openai_fallback_model))
         elif n == "gemini":
             chain.append(GeminiLLM(settings.gemini_model))
     return FallbackLLM(chain)

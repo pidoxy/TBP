@@ -20,8 +20,12 @@ class Settings:
     asr_default_provider: str = "sahara"
     asr_fallback_order: list[str] = field(default_factory=lambda: ["openai", "gemini"])
     allowed_providers: set[str] | None = None   # None = all registered; production sets an allow-list (docs/08 §7.3)
-    openai_model_recommend: str = "gpt-4o-mini"
-    openai_model_extract: str = "gpt-4o-mini"
+    # gpt-5.6-luna: best understanding of Hausa / Yoruba / Igbo / Pidgin / mixed speech per dollar (eval/language, 2026-10-11:
+    # symptom recall 0.97 vs 0.54, red-flag accuracy 1.00 vs 0.75 for gpt-4o-mini). gpt-4o-mini stays as the automatic fallback.
+    openai_model_recommend: str = "gpt-5.6-luna"
+    openai_model_extract: str = "gpt-5.6-luna"
+    openai_fallback_model: str = "gpt-4o-mini"
+    openai_reasoning_effort: str = "low"
     gemini_model: str = "gemini-2.5-flash"
     openai_tts_model: str = "gpt-4o-mini-tts"
     retrieval_max_distance: float = 1.2         # dense (FAISS) retriever only; L2 on MiniLM embeddings
@@ -48,8 +52,10 @@ class Settings:
             llm_provider_order=[x.strip() for x in e.get("LLM_PROVIDER_ORDER", "openai,gemini").split(",") if x.strip()],
             asr_default_provider=e.get("ASR_DEFAULT_PROVIDER", "sahara"),
             asr_fallback_order=[x.strip() for x in e.get("ASR_FALLBACK_ORDER", "openai,gemini").split(",") if x.strip()],
-            openai_model_recommend=e.get("OPENAI_MODEL_RECOMMEND", "gpt-4o-mini"),
-            openai_model_extract=e.get("OPENAI_MODEL_EXTRACTION", "gpt-4o-mini"),
+            openai_model_recommend=e.get("OPENAI_MODEL_RECOMMEND", "gpt-5.6-luna"),
+            openai_model_extract=e.get("OPENAI_MODEL_EXTRACTION", "gpt-5.6-luna"),
+            openai_fallback_model=e.get("OPENAI_MODEL_FALLBACK", "gpt-4o-mini"),
+            openai_reasoning_effort=e.get("OPENAI_REASONING_EFFORT", "low"),
             gemini_model=e.get("GEMINI_MODEL_CLINICAL_SUPPORT", "gemini-2.5-flash"),
             openai_tts_model=e.get("OPENAI_MODEL_TTS", "gpt-4o-mini-tts"),
             retrieval_max_distance=float(e.get("RETRIEVAL_MAX_DISTANCE", "1.2")),

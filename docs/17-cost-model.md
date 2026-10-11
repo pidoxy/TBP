@@ -8,7 +8,8 @@ current prompts (they should be replaced with measured averages once real traffi
 
 | Item | Price |
 |---|---|
-| gpt-4o-mini (LLM) | $0.15 / 1M input tokens, $0.60 / 1M output tokens |
+| gpt-5.6-luna (LLM, extraction + recommendation, since 2026-10-11) | $0.20 / 1M input tokens, $1.20 / 1M output tokens (output includes its "low" reasoning tokens) |
+| gpt-4o-mini (automatic fallback only) | $0.15 / 1M input tokens, $0.60 / 1M output tokens |
 | gpt-4o-mini-transcribe (voice in) | ≈ $0.003 / minute |
 | gpt-4o-mini-tts (read-aloud) | ≈ $0.015 / minute (sources disagree; the least certain figure) |
 | Cloud Run, request-based | ≈ $0.000024 / vCPU-s, $0.0000025 / GiB-s, $0.40 / 1M requests; free each month: 180k vCPU-s, 360k GiB-s, 2M requests |
@@ -20,16 +21,20 @@ current prompts (they should be replaced with measured averages once real traffi
 
 | Part | Estimate |
 |---|---|
-| LLM: symptom extraction (~0.6k in / 0.15k out) + recommendation (~2.5k in / 0.5k out) | **$0.0009** |
+| LLM: symptom extraction (measured $0.00019 each, eval/language) + recommendation (~2.5k in / ~1k out incl. reasoning) | **$0.002** |
 | Follow-up questions | $0 (deterministic phrase bank, no model call) |
 | Compute: API + engine sidecar, ~7 s per turn | ≈ $0.0002 at scale (instances serve up to 80 requests at once while waiting on the model) |
 | Database writes (~20 KB per consultation incl. audit) + egress | ≈ $0.00005 |
-| **Text triage total** | **≈ $0.0011** |
+| **Text triage total** | **≈ $0.0022** |
 | Voice in (two ~30 s clips) | + $0.003 |
 | Spoken reply (~30 s) | + $0.0075 (≈ $0 for public triage once static phrases are cached, §5) |
-| **Voice-in + spoken-out triage** | **≈ $0.0116** |
+| **Voice-in + spoken-out triage** | **≈ $0.0127** |
 
-A clinical-support turn is ≈ $0.0015 (more evidence passages, longer answer).
+A clinical-support turn is ≈ $0.003 (more evidence passages, longer answer).
+
+**Why the dearer model:** gpt-4o-mini understood Hausa, Yoruba, Igbo and mixed speech poorly (eval/language: symptom recall 0.54,
+red-flag accuracy 0.75); gpt-5.6-luna scored 0.97 / 1.00 for about $0.001 more per triage. Turns are slower (≈ 7–12 s triage,
+8–17 s clinical, was 4–8 s); lowering its reasoning setting to "none" cut Yoruba red-flag accuracy to 0.75, so it stays at "low".
 
 ## 3. One million users
 
@@ -38,14 +43,14 @@ read-aloud (Nigeria's low-literacy users make voice likely):
 
 | Scenario | Triages / month | Text-only | 50 % voice + spoken | Platform (DB, email, hosting) | **Monthly total** | Per user / month |
 |---|---|---|---|---|---|---|
-| Light: 10 % active, 2 each | 200,000 | $220 | $1,280 | $150–250 | **≈ $1.4k–1.5k** | $0.0015 |
-| Moderate: 30 % active, 3 each | 900,000 | $990 | $5,760 | $250–450 | **≈ $6k–6.2k** | $0.006 |
-| Heavy: every user, 4 each | 4,000,000 | $4,400 | $25,600 | $500–900 | **≈ $26k–27k** | $0.027 |
+| Light: 10 % active, 2 each | 200,000 | $440 | $1,490 | $150–250 | **≈ $1.6k–1.7k** | $0.0017 |
+| Moderate: 30 % active, 3 each | 900,000 | $1,980 | $6,700 | $250–450 | **≈ $7k–7.2k** | $0.007 |
+| Heavy: every user, 4 each | 4,000,000 | $8,800 | $29,800 | $500–900 | **≈ $30k–31k** | $0.030 |
 
 Platform line: Neon compute $80–300 (busy database most of the day) + storage growing ~$7/month per million triages kept; Resend $90–650
 depending on sign-ups and invites (public triage sends no email); Vercel Pro $20 (commercial use); Cloud Build / registry ≈ $1.
 
-**Read-aloud is the largest single cost** (≈ 65 % of the per-triage total in the voice scenarios), then voice transcription, then the
+**Read-aloud is the largest single cost** (≈ 60 % of the per-triage total in the voice scenarios), then voice transcription, then the
 LLM. The AI provider bill, not hosting, dominates at every scale: Google Cloud is ≈ 2–5 % of the total.
 
 ## 4. What already limits cost (built)

@@ -163,7 +163,8 @@
       ],
       "basis": "safety-net",
       "superseded_by": [
-        "RF-CHILD-DANGER-SIGN"
+        "RF-CHILD-DANGER-SIGN",
+        "RF-CHILD-SEVERE-DEHYDRATION"
       ]
     },
     {
@@ -308,7 +309,9 @@
             "head injury",
             "knocked his head",
             "knocked her head",
-            "hit the ground with his head"
+            "hit the ground with his head",
+            "head trauma",
+            "head hit"
           ],
           "pcm": [
             "hit head",
@@ -329,7 +332,12 @@
             "convulsion",
             "unconscious",
             "bleeding from the ear",
-            "bleeding from the nose"
+            "bleeding from the nose",
+            "sleepiness",
+            "excessive sleepiness",
+            "drowsiness",
+            "sleepy",
+            "loss of consciousness"
           ],
           "pcm": [
             "e dey vomit",

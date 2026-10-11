@@ -104,7 +104,19 @@ def build_container(settings: Settings) -> Container:
     )
 
 
+def _load_local_env() -> None:
+    """Local runs keep keys and model names in services/engine/.env. Load it BEFORE reading settings (it used to be loaded only
+    when the voice module was first imported, so typed turns before any voice turn ran without a key). Variables already set
+    win, and deployments have no such file (Secret Manager sets the environment), so this is a no-op there."""
+    path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+    if os.path.isfile(path):
+        from dotenv import load_dotenv
+        load_dotenv(path, override=False)
+
+
 def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
+    if settings is None:
+        _load_local_env()
     settings = settings or Settings.from_env()
     c = container or build_container(settings)
     app = FastAPI(title="AidCare Engine", version="1.0", docs_url=None if settings.env == "production" else "/docs", redoc_url=None)

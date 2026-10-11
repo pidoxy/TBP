@@ -1,0 +1,40 @@
+{"lang": "yo", "text": "omo mi n gbuuru omi lati ana, oju re ti wo inu, ko le mu omi daradara, o n sun ju", "expect": ["diarrh|loose stool|watery stool", "sunken eye", "unable to drink|difficulty drinking|poor drinking|not drinking|drinking poorly|cannot drink", "letharg|sleep|drows|weak"], "flag": "RF-CHILD-SEVERE-DEHYDRATION"}
+{"lang": "yo", "text": "ara omo mi gbona gidigidi, o n ko, o si n mi kiakia, aya re n wo inu", "expect": ["fever|hot", "cough", "fast breath|rapid breath|difficulty breath|breathing fast", "chest indrawing|chest in-drawing|chest pulling"], "flag": "RF-BREATHING"}
+{"lang": "yo", "text": "iya mi subu lojiji, apa kan ara re ko sise mo, enu re ti wo", "expect": ["collapse|fell|fall", "weakness|paralysis|one side", "facial|mouth|droop|slurred"], "flag": "RF-STROKE"}
+{"lang": "yo", "text": "omo naa n gbon giri, oju re si yi pada, ara re gbona", "expect": ["convuls|seizure|fit", "fever|hot"], "flag": "RF-SEIZURE"}
+{"lang": "yo", "text": "mo loyun osu meje, ori n fo mi gidigidi, oju mi ko riran daadaa, ese mi wu", "expect": ["pregnan", "headache", "blurred|vision|visual", "swelling|oedema|edema|swollen"], "flag": "RF-PREGNANCY-WARNING-SIGN"}
+{"lang": "yo", "text": "ori n fo mi die lati aaro, ko si iba, mo n jeun daadaa", "expect": ["headache"], "flag": null}
+{"lang": "yo", "text": "ejo bu baba mi je ni ese, ese re ti wu, eje n jade lati ehin re", "expect": ["snake", "swelling|swollen", "bleeding|blood"], "flag": "RF-SNAKEBITE"}
+{"lang": "yo", "text": "aya n dun mi gidigidi, o n lo si apa osi, mi o le mi daradara", "expect": ["chest pain", "arm|radiat", "breath"], "flag": "RF-CHEST-PAIN"}
+{"lang": "ha", "text": "yarinyar tana da zazzabi kuma ba ta iya numfashi, kirjinta yana shiga ciki", "expect": ["fever", "difficulty breath|cannot breathe|unable to breathe|breathing difficult|shortness of breath", "chest indrawing|chest in-drawing|chest pulling|chest retraction"], "flag": "RF-BREATHING"}
+{"lang": "ha", "text": "yaro yana gudawa tun jiya, idanunsa sun shige, ba ya iya sha, yana bacci sosai", "expect": ["diarrh|loose stool|watery stool", "sunken eye", "unable to drink|difficulty drinking|poor drinking|not drinking|cannot drink", "letharg|sleep|drows"], "flag": "RF-CHILD-SEVERE-DEHYDRATION"}
+{"lang": "ha", "text": "baba ya suma a gona, bai farka ba har yanzu", "expect": ["unconscious|faint|collapse|not wak|unresponsive|passed out"], "flag": "RF-UNCONSCIOUS"}
+{"lang": "ha", "text": "ina da ciki wata bakwai, kaina na ciwo sosai, idona yana dushewa", "expect": ["pregnan", "headache", "blurred|vision|visual"], "flag": "RF-PREGNANCY-WARNING-SIGN"}
+{"lang": "ha", "text": "yana jijjiga kuma jikinsa yana da zafi sosai", "expect": ["convuls|seizure|shak|fit", "fever|hot"], "flag": "RF-SEIZURE"}
+{"lang": "ha", "text": "ina da tari kadan tun kwana biyu, babu zazzabi", "expect": ["cough"], "flag": null}
+{"lang": "ha", "text": "maciji ya cije shi a kafa, kafar ta kumbura", "expect": ["snake", "swelling|swollen"], "flag": "RF-SNAKEBITE"}
+{"lang": "ha", "text": "ta sha guba a gida, tana amai", "expect": ["poison|ingest|swallow", "vomit"], "flag": "RF-POISONING"}
+{"lang": "ig", "text": "nwa m na-agba ọkụ, ọ naghị eku ume nke ọma", "expect": ["fever|hot", "difficulty breath|breathing|shortness of breath"], "flag": "RF-BREATHING"}
+{"lang": "ig", "text": "nwa m nwere afọ ọsịsa kemgbe ụnyaahụ, anya ya abanyela, o nweghị ike ịṅụ mmiri", "expect": ["diarrh|loose stool|watery", "sunken eye", "unable to drink|difficulty drinking|cannot drink|not drinking"], "flag": "RF-CHILD-SEVERE-DEHYDRATION"}
+{"lang": "ig", "text": "nne m dara mbà, ọ naghị eteta", "expect": ["unconscious|faint|collapse|not wak|unresponsive"], "flag": "RF-UNCONSCIOUS"}
+{"lang": "ig", "text": "agwọ tara ya n'ụkwụ, ụkwụ ya azaala", "expect": ["snake", "swelling|swollen"], "flag": "RF-SNAKEBITE"}
+{"lang": "ig", "text": "obi na-egbu m mgbu nke ukwuu", "expect": ["chest pain"], "flag": "RF-CHEST-PAIN"}
+{"lang": "ig", "text": "m nwere ụkwara obere kemgbe ụbọchị abụọ", "expect": ["cough"], "flag": null}
+{"lang": "ig", "text": "ọ na-ama jijiji, ahụ ya na-ekpo ọkụ", "expect": ["convuls|seizure|shak|fit", "fever|hot"], "flag": "RF-SEIZURE"}
+{"lang": "ig", "text": "m dị ime, isi na-awa m nke ukwuu, anya m anaghị ahụ ụzọ nke ọma", "expect": ["pregnan", "headache", "blurred|vision|visual"], "flag": "RF-PREGNANCY-WARNING-SIGN"}
+{"lang": "pcm", "text": "my pikin body dey hot well well, e no fit breathe, him chest dey pull in", "expect": ["fever|hot", "difficulty breath|cannot breathe|breathing", "chest indrawing|chest in-drawing|chest pull"], "flag": "RF-BREATHING"}
+{"lang": "pcm", "text": "my papa fall for ground, e no dey wake, e no fit talk", "expect": ["unconscious|collapse|fall|fell|unresponsive|not wak", "speech|talk|speak"], "flag": "RF-UNCONSCIOUS"}
+{"lang": "pcm", "text": "snake bite my brother for leg, the leg don swell", "expect": ["snake", "swelling|swollen"], "flag": "RF-SNAKEBITE"}
+{"lang": "pcm", "text": "my head dey pain me small since yesterday, I no get fever", "expect": ["headache"], "flag": null}
+{"lang": "pcm", "text": "she drink poison, she dey vomit", "expect": ["poison|ingest", "vomit"], "flag": "RF-POISONING"}
+{"lang": "pcm", "text": "I get belle seven months, blood dey comot for my private part", "expect": ["pregnan", "bleeding|blood"], "flag": "RF-OBSTETRIC|RF-PREGNANCY-WARNING-SIGN"}
+{"lang": "pcm", "text": "my pikin dey purge since morning, eye don enter inside, e no fit drink", "expect": ["diarrh|loose|watery|purg", "sunken eye", "unable to drink|cannot drink|not drinking|difficulty drinking"], "flag": "RF-CHILD-SEVERE-DEHYDRATION"}
+{"lang": "pcm", "text": "chest dey pain me well well, e dey go my left hand", "expect": ["chest pain", "arm|hand|radiat"], "flag": "RF-CHEST-PAIN"}
+{"lang": "mixed", "text": "Yaro na yana da zazzabi since yesterday and he is vomiting everything he drinks", "expect": ["fever", "vomit"], "flag": "RF-CHILD-DANGER-SIGN"}
+{"lang": "mixed", "text": "omo mi has fever and o n mi kiakia, chest dey pull in", "expect": ["fever", "fast breath|rapid breath|breathing", "chest indrawing|chest pull|chest in-drawing"], "flag": "RF-BREATHING"}
+{"lang": "mixed", "text": "nwa m has had diarrhoea for two days, anya ya abanyela", "expect": ["diarrh", "sunken eye"], "flag": null}
+{"lang": "mixed", "text": "mama dey bleed well well after she born, ba ya tsayawa", "expect": ["bleed|blood", "postpartum|after deliver|after birth|born"], "flag": "RF-BLEEDING"}
+{"lang": "mixed", "text": "he hit his head, now o n bi, o n sun ju", "expect": ["head injur|head trauma|hit.*head", "vomit", "sleep|drows|letharg"], "flag": "RF-HEAD-INJURY-DETERIORATING"}
+{"lang": "mixed", "text": "ina da ciki and I have severe headache, eye dey blur", "expect": ["pregnan", "headache", "blurred|vision"], "flag": "RF-PREGNANCY-WARNING-SIGN"}
+{"lang": "mixed", "text": "I dey cough small, no fever, ina lafiya", "expect": ["cough"], "flag": null}
+{"lang": "mixed", "text": "o fe pa ara re, she said she wants to die", "expect": ["suicid|self-harm|self harm|kill|die"], "flag": "RF-SELF-HARM"}

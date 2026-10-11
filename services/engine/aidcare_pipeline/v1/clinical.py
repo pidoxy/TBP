@@ -260,7 +260,7 @@ class ClinicalEngine:
                 "alerts_and_flags": ai_notes, "differential_summary_for_doctor": summary,
             },
             "historical_context_summary": [f"Used text from '{d['filename']}'" for d in docs], "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
-            "meta": {"models": {"extract": self.llm.model, "support": self.llm.model}, "promptVersion": self.settings.prompt_version, "kbVersion": self.kb_version, "doseGuardReplaced": replaced,
+            "meta": {"models": {"extract": self.llm.model_for("clinical_extract"), "support": self.llm.model_for("clinical_support")}, "promptVersion": self.settings.prompt_version, "kbVersion": self.kb_version, "doseGuardReplaced": replaced,
                      "llmRepaired": repaired, "redFlags": [h.id for h in hits], "latencyMs": {"total": int((time.perf_counter() - t0) * 1000)}},
         }
         if rule_alerts: out["rule_alerts"] = rule_alerts

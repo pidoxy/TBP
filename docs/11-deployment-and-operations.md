@@ -91,7 +91,7 @@ All config is environment-driven, **validated at startup** (zod for Node, pydant
 |---|---|---|
 | `ENGINE_INTERNAL_KEY` | ✓ | verifies calls from API |
 | `PROVIDER_MODE` | — | `real` (default prod) or `fake` |
-| `OPENAI_API_KEY`, `OPENAI_MODEL_EXTRACTION`, `OPENAI_MODEL_RECOMMEND`, `OPENAI_MODEL_MULTILINGUAL`, `OPENAI_ASR_MODEL` | per provider | LLM/ASR (names from current code) |
+| `OPENAI_API_KEY`, `OPENAI_MODEL_EXTRACTION`, `OPENAI_MODEL_RECOMMEND` (default `gpt-5.6-luna`), `OPENAI_MODEL_FALLBACK` (default `gpt-4o-mini`), `OPENAI_REASONING_EFFORT` (default `low`), `OPENAI_ASR_MODEL` | per provider | LLM/ASR; local runs read services/engine/.env at start-up |
 | `GOOGLE_API_KEY`, `GEMINI_MODEL_*`, `GEMINI_ASR_MODEL` | per provider | Gemini |
 | `SAHARA_API_KEY` (or `INTRON_API_KEY`), `SAHARA_MODEL` | per provider | Intron Sahara |
 | `AZURE_TTS_KEY`, `AZURE_TTS_REGION` | per provider | Azure TTS |

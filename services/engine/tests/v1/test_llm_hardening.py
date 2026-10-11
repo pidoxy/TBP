@@ -128,3 +128,24 @@ def test_extracted_negated_symptoms_do_not_raise(api):
     with patched(ext):
         r = api.post("/v1/triage/turn", json=req("mild cough for two days, breathing is fine", "en", history=PRIOR)).json()
     assert not any(f["id"] == "RF-BREATHING" and not f.get("negated") for f in r["result"]["red_flags"])
+
+
+def test_reasoning_models_get_reasoning_effort_not_temperature(monkeypatch):
+    """gpt-5/6 reject `temperature`; extraction and generation can use different models; the fallback model is a separate provider."""
+    import sys, types
+    sent = []
+    class _C:
+        def __init__(self, **_): self.chat = types.SimpleNamespace(completions=self)
+        def create(self, **kw):
+            sent.append(kw)
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=types.SimpleNamespace(content='{"ok": 1}'))])
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(OpenAI=_C))
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    p = llmmod.OpenAILLM("gpt-5.6-luna", extract_model="gpt-5.4-mini")
+    p.complete_json("extract_symptoms", "s", "p", {}); p.complete_json("recommend", "s", "p", {})
+    assert [k["model"] for k in sent] == ["gpt-5.4-mini", "gpt-5.6-luna"]
+    assert all("temperature" not in k and k["reasoning_effort"] == "low" for k in sent)
+    sent.clear(); llmmod.OpenAILLM("gpt-4o-mini").complete_json("recommend", "s", "p", {})
+    assert sent[0]["temperature"] == 0.15 and "reasoning_effort" not in sent[0]
+    fb = llmmod.FallbackLLM([p]); fb.complete_json("clinical_extract", "s", "p", {})
+    assert fb.model_for("clinical_extract") == "gpt-5.4-mini" and fb.model_for("clinical_support") == "gpt-5.6-luna"

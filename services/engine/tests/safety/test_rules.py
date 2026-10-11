@@ -74,6 +74,9 @@ class Rules(unittest.TestCase):
         self.assertEqual(ids("the child vomits everything", TODDLER) & {"RF-CHILD-DANGER-SIGN", "RF-CHILD-DANGER-SIGN-NO-FEVER"}, {"RF-CHILD-DANGER-SIGN-NO-FEVER"})
         self.assertIsNone(floor("the child vomits everything", 9 * 12))                       # under-fives only
         self.assertEqual(floor("e no fit drink and e dey weak", TODDLER), "URGENT")
+        # the severe-dehydration standing-order row already lists "not able to drink": one flag, the standing-order one
+        dehy = ids("diarrhoea since yesterday, sunken eyes, unable to drink, lethargic", TODDLER)
+        self.assertIn("RF-CHILD-SEVERE-DEHYDRATION", dehy); self.assertNotIn("RF-CHILD-DANGER-SIGN-NO-FEVER", dehy)
 
     def test_fever_with_stiff_neck_at_any_age_even_without_age(self):
         self.assertEqual(floor("fever and a stiff neck since morning"), "URGENT")
