@@ -34,6 +34,11 @@ PDF_SOURCES = [
     ("KB-NCDC-IDSR-2019", "NCDC IDSR Technical Guidelines, 3rd ed. (2019)", "idsr-tg", "data/knowledge/raw/ncdc-idsr-2019.txt", "IDSR", 0.8, 10),
     ("KB-WHO-PEN-2020", "WHO PEN package for primary health care (2020)", "who-pen", "data/knowledge/raw/who-pen-2020.txt", "Guideline", 0.85, 4),
     ("KB-NG-HTN-2023", "Nigeria Hypertension Guidelines 2023-2028 (FMOH)", "ng-htn", "data/knowledge/raw/ng-htn-2023.txt", "Guideline", 0.85, 6),
+    ("KB-NG-TB-7TH", "Nigeria National TB, Leprosy and Buruli Ulcer Management and Control Guidelines, 7th ed.", "ng-tb", "data/knowledge/raw/ng-tb-guidelines-7th.txt", "Guideline", 0.85, 10, 293),   # p.294+ = recording forms and an MOU
+    ("KB-NG-TB-CHILD-2023", "Nigeria Desk Guide for TB in Children and Adolescents (2023)", "ng-tb", "data/knowledge/raw/ng-tb-children-desk-guide-2023.txt", "Guideline", 0.85, 2),
+    ("KB-NG-HIV-2020", "Nigeria National Guidelines for HIV Prevention, Treatment and Care (2020)", "ng-hiv", "data/knowledge/raw/ng-hiv-guidelines-2020.txt", "Guideline", 0.85, 12),
+    ("KB-NG-HEP-2023", "Nigeria National Guidelines for Viral Hepatitis (2023)", "ng-hep", "data/knowledge/raw/ng-hepatitis-guideline-2023.txt", "Guideline", 0.85, 8),
+    ("KB-WHO-MALARIA-2026", "WHO Guidelines for malaria (10 September 2026)", "who-malaria", "data/knowledge/raw/who-malaria-guidelines-2026.txt", "Guideline", 0.85, 4),
 ]
 NEML_SOURCES = [
     ("KB-NG-NEML-ADULT-2024", "Nigeria Essential Medicines List for Adults, 8th ed. (2024)", "adult-8th-2024", "data/knowledge/raw/ng-neml-adult-2024.txt"),
@@ -43,6 +48,7 @@ NEML_SOURCES = [
 # accepts a number from them (a misread digit must not be able to validate a dose).
 OCR_SOURCES = [
     ("KB-NG-STG-2016", "Nigeria Standard Treatment Guidelines, 2nd ed. (2016)", "ng-stg", "data/knowledge/raw/nigeria-stg-2016.txt", "Guideline", 0.75, 12, 80.0),
+    ("KB-NG-HEP-RA-2024", "Nigeria Viral Hepatitis Guidelines — Rapid Advice update (2024)", "ng-hep", "data/knowledge/raw/ng-hepatitis-rapid-advice-2024.txt", "Guideline", 0.8, 1, 80.0),
 ]
 
 
@@ -68,10 +74,10 @@ def build(repo_root: Path, out: Path, include_raw: bool = True) -> dict:
             c = load_nso_layout(lay, sid, name, fam); chunks += c; srcs.append({"id": sid, "kind": "fulltext-rows", "chunks": len(c), "sha256": _sha(lay)})
         elif include_raw and p.exists():
             c = load_nso_text(p, sid, name, fam); chunks += c; srcs.append({"id": sid, "kind": "fulltext", "chunks": len(c), "sha256": _sha(p)})
-    for sid, name, fam, rel, stype, w, skip in PDF_SOURCES:
+    for sid, name, fam, rel, stype, w, skip, *last in PDF_SOURCES:
         p = repo_root / rel
         if include_raw and p.exists():
-            c = load_pdf_pages(p, sid, name, fam, stype, w, skip); chunks += c; srcs.append({"id": sid, "kind": "fulltext", "chunks": len(c), "sha256": _sha(p)})
+            c = load_pdf_pages(p, sid, name, fam, stype, w, skip, last_page=last[0] if last else None); chunks += c; srcs.append({"id": sid, "kind": "fulltext", "chunks": len(c), "sha256": _sha(p)})
     for sid, name, fam, rel, stype, w, skip, min_conf in OCR_SOURCES:
         p = repo_root / rel; conf_p = Path(str(p) + ".conf.json")
         if include_raw and p.exists() and conf_p.exists():
@@ -106,7 +112,10 @@ def build(repo_root: Path, out: Path, include_raw: bool = True) -> dict:
     if not chunks:
         raise SystemExit("no knowledge sources found")
     chunks.sort(key=lambda c: (c.source_id, c.code or "", c.id))
-    h = hashlib.sha256(json.dumps([(s["id"], s["sha256"]) for s in srcs] + [CHUNKER_VERSION, SYNONYM_VERSION]).encode()).hexdigest()[:8]
+    # The version covers what is actually indexed (every chunk id and text), not only the source files: a change in how a source
+    # is processed (pages dropped, rows re-parsed) must yield a new kbVersion.
+    content = hashlib.sha256("\n".join(f"{c.id}\t{c.text}" for c in chunks).encode()).hexdigest()
+    h = hashlib.sha256(json.dumps([(s["id"], s["sha256"]) for s in srcs] + [CHUNKER_VERSION, SYNONYM_VERSION, content]).encode()).hexdigest()[:8]
     version = f"kb-{h}"
     write_chunks(out / "kb_chunks.jsonl", chunks)
     manifest = {"kbVersion": version, "chunkerVersion": CHUNKER_VERSION, "synonymVersion": SYNONYM_VERSION, "retrieval": "bm25-lexical", "sources": srcs, "totalChunks": len(chunks)}

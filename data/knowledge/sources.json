@@ -121,7 +121,7 @@
       "publisher": "World Health Organization",
       "edition": "tbd",
       "language": "en",
-      "status": "planned",
+      "status": "excluded",
       "use": "production",
       "role": [
         "retrieval:clinical"
@@ -130,7 +130,7 @@
       "licence": "WHO publications are generally CC BY-NC-SA 3.0 IGO (non-commercial) — verify per document and intended commercial use",
       "permission": "UNVERIFIED",
       "action": "Select documents (e.g., IMCI, maternal/newborn danger signs), record licence per document, check the non-commercial clause against the business model.",
-      "notes": "Named in the 2025-08 vision document."
+      "notes": "Named in the 2025-08 vision document. Realised as KB-WHO-IMCI-2014, KB-WHO-PEN-2020 and KB-WHO-MALARIA-2026."
     },
     {
       "id": "KB-NEML",
@@ -500,6 +500,169 @@
       "notes": "Latest children's list found. Used first for patients under 12. CLINICAL MODE ONLY.",
       "sha256": "19ab02703ea683ec9bbf789cdf3c56153aa4af167003f8a253ebde890920f967",
       "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-TB-7TH",
+      "title": "National Tuberculosis, Leprosy and Buruli Ulcer Management and Control Guidelines",
+      "kind": "guideline",
+      "publisher": "Federal Ministry of Health, Department of Public Health (NTBLCP)",
+      "edition": "7th edition (c. 2020-2021)",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/ng-tb-guidelines-7th.pdf",
+        "data/knowledge/raw/ng-tb-guidelines-7th.txt"
+      ],
+      "url": "https://ntblcp.org.ng/content/uploads/2023/05/Final-NTBLCP-Guideline-7th-edition.docx-6-compressed.pdf",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Confirm reuse with NTBLCP.",
+      "notes": "Official NTBLCP copy. 50 of 327 pages are images (not indexed); pp.294+ (recording forms, MOU) excluded. CLINICAL MODE ONLY.",
+      "sha256": "9a7abbb12fcfff36493319977695f2615fd0c5dec1724ebf96a479eddd826c47",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-TB-CHILD-2023",
+      "title": "Desk Guide for Prevention, Diagnosis and Treatment of TB in Children and Adolescents in Nigeria",
+      "kind": "guideline",
+      "publisher": "NTBLCP, Federal Ministry of Health",
+      "edition": "4th edition, April 2023",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/ng-tb-children-desk-guide-2023.pdf",
+        "data/knowledge/raw/ng-tb-children-desk-guide-2023.txt"
+      ],
+      "url": "https://ntblcp.org.ng/content/uploads/2023/06/DESK-GUIDE-FOR-PREVENTION-DIAGNOSIS-AND-TREATMENT-OF-TUBERCULOSIS-IN-CHILDREN-AND-ADOLESCENTS-IN-NIGERIA.pdf",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Confirm reuse with NTBLCP.",
+      "notes": "Official NTBLCP copy. CLINICAL MODE ONLY.",
+      "sha256": "acf17187e28a503e5047aefb5b9e72a8940877db4ec2866cb290e088b8f17629",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-HIV-2020",
+      "title": "National Guidelines for HIV Prevention, Treatment and Care",
+      "kind": "guideline",
+      "publisher": "Federal Ministry of Health (NASCP)",
+      "edition": "2020 (ISBN 978-978-980-273-9)",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/ng-hiv-guidelines-2020.pdf",
+        "data/knowledge/raw/ng-hiv-guidelines-2020.txt"
+      ],
+      "url": "https://www.differentiatedservicedelivery.org/wp-content/uploads/National-guidelines-Nigeria-2020.pdf",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Third-party host (IAS): NASCP's redesigned site no longer lists it. Obtain the official NASCP copy, confirm it matches (sha256), confirm reuse; check whether a newer edition exists.",
+      "notes": "Appendices (ARV dosing tables, screening tools) kept. CLINICAL MODE ONLY.",
+      "sha256": "d490a66626da0cd695a618619f36c4b3a763bd30a4bb5a9d0e6e493e79ad3799",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-HEP-2023",
+      "title": "National Guidelines for the Prevention, Treatment and Care of Viral Hepatitis",
+      "kind": "guideline",
+      "publisher": "Federal Ministry of Health (NASCP)",
+      "edition": "2023",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/ng-hepatitis-guideline-2023.pdf",
+        "data/knowledge/raw/ng-hepatitis-guideline-2023.txt"
+      ],
+      "url": "https://nascp.gov.ng/resources/1/file/",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Confirm reuse with NASCP.",
+      "notes": "Official NASCP copy. CLINICAL MODE ONLY.",
+      "sha256": "9a2843ef8cad5b08a802fb7d3eb844ebbd6617c2a0b2425d57cb67942cf29b1a",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-HEP-RA-2024",
+      "title": "Rapid Advice: Updates to the National Guidelines for Viral Hepatitis",
+      "kind": "guideline",
+      "publisher": "Federal Ministry of Health and Social Welfare (NASCP)",
+      "edition": "2024",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/ng-hepatitis-rapid-advice-2024.pdf",
+        "data/knowledge/raw/ng-hepatitis-rapid-advice-2024.txt"
+      ],
+      "url": "https://nascp.gov.ng/resources/2/file/",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Confirm reuse with NASCP.",
+      "notes": "Official NASCP copy; mostly scanned, OCR'd (mean confidence 91.6, pages < 80 dropped), never validates a dose. CLINICAL MODE ONLY.",
+      "sha256": "a8915816b92c2bcc4b1b6f68f69eb5d7c78762005650259e0c438a84e69a6816",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-WHO-MALARIA-2026",
+      "title": "WHO guidelines for malaria",
+      "kind": "guideline",
+      "publisher": "World Health Organization",
+      "edition": "10 September 2026 (living guideline, MAGICapp export)",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/who-malaria-guidelines-2026.pdf",
+        "data/knowledge/raw/who-malaria-guidelines-2026.txt"
+      ],
+      "url": "https://www.who.int/publications/i/item/guidelines-for-malaria",
+      "licence": "CC BY-NC-SA 3.0 IGO — NON-COMMERCIAL ONLY unless WHO grants permission",
+      "permission": "UNVERIFIED",
+      "action": "Stands in for the Nigeria National Guidelines for Diagnosis and Treatment of Malaria (4th ed., 2020), for which no official copy was found online (NMEP site unreachable 2026-10-11; only a Scribd upload). Obtain the official NMEP copy.",
+      "notes": "Living guideline; re-download periodically. CLINICAL MODE ONLY.",
+      "sha256": "dc61ea45aefb0a37d8cb703205bea97bd6a9e962de33787ff3c117f51f3d8120",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "REF-NAFDAC-GREENBOOK",
+      "title": "NAFDAC Greenbook — register of NAFDAC-registered medicines and products",
+      "kind": "registry",
+      "publisher": "National Agency for Food and Drug Administration and Control (NAFDAC)",
+      "edition": "live web database",
+      "language": "en",
+      "status": "excluded",
+      "use": "reference",
+      "role": [
+        "link:clinical"
+      ],
+      "paths": [],
+      "url": "https://greenbook.nafdac.gov.ng/",
+      "licence": "No public terms of reuse, no API or bulk export found (2026-10-11)",
+      "permission": "N/A",
+      "action": "Not ingested: scraping without NAFDAC permission is not acceptable. Request an official data extract or API access from NAFDAC (Post-Marketing Surveillance / ICT). Until then the app links out for product-registration checks.",
+      "notes": "Third-party scrapers exist (e.g. an Apify actor) but are unauthorised; do not use."
     }
   ]
 }

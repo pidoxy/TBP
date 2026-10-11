@@ -145,6 +145,7 @@ export function ClinicalResult({ r, chat }: { r: ClinicalSupportResponseV1; chat
           <ul className="space-y-1.5 text-[15px]">{r.medicine_availability.map((m) => (
             <li key={m.medicine}><b>{m.medicine}</b> — {m.lists.join(', ')}{m.forms[0] ? <span className="text-ink-2"> · {m.forms[0]}</span> : null}
               <span className="block font-mono text-[12px] text-muted">{m.source}</span></li>))}</ul>
+          <a href="https://greenbook.nafdac.gov.ng/" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-800 underline">{t('clin.nafdac')}</a>
         </div>)}
       <ContextUsed r={r} />
       <div><div className="text-sm font-semibold text-muted">{t('clin.summary')}</div><p className="text-base">{d.differential_summary_for_doctor}</p></div>

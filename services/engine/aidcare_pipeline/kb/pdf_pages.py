@@ -25,11 +25,11 @@ def _heading(lines: list[str]) -> str:
 
 
 def load_pdf_pages(path: Path, source_id: str, source_name: str, family: str, source_type: str = "Guideline",
-                   weight: float = 0.8, skip_first_pages: int = 0) -> list[Chunk]:
+                   weight: float = 0.8, skip_first_pages: int = 0, last_page: int | None = None) -> list[Chunk]:
     pages = Path(path).read_text(encoding="utf-8", errors="ignore").split("\f")
     out: list[Chunk] = []
     for pno, raw in enumerate(pages, start=1):
-        if pno <= skip_first_pages:
+        if pno <= skip_first_pages or (last_page is not None and pno > last_page):
             continue
         lines = [re.sub(r"\s+", " ", l).strip() for l in raw.splitlines()]
         lines = [l for l in lines if l and not _NOISE.match(l)]

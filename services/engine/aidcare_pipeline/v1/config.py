@@ -26,8 +26,8 @@ class Settings:
     openai_tts_model: str = "gpt-4o-mini-tts"
     retrieval_max_distance: float = 1.2         # dense (FAISS) retriever only; L2 on MiniLM embeddings
     retrieval_min_relevance: float = 0.65        # lexical retriever: below this ⇒ "no matching standing order" (calibrated by eval/retrieval, 2026-10-09)
-    retrieval_min_relevance_reference: float = 0.5   # clinical-only references (STG, WHO PEN, hypertension, IMCI, IDSR): no heading shortcut, so
-                                                     # scores run lower; 0.5 rejects every off-topic eval query (max 0.49, 2026-10-11)
+    retrieval_min_relevance_reference: float = 0.52  # clinical-only references (STG, WHO PEN, hypertension, IMCI, IDSR): no heading shortcut, so
+                                                     # scores run lower; 0.52 rejects every off-topic eval query (max 0.50 after TB/HIV/hepatitis/malaria were added, 2026-10-11)
     kb_lexical_dir: Path | None = None          # directory with kb_chunks.jsonl + kb_manifest.json (python -m aidcare_pipeline.kb.build)
     require_reviewed_phrases: bool = False      # production: only phrase-bank languages marked reviewed
     max_audio_bytes: int = 10 * 1024 * 1024
@@ -54,7 +54,7 @@ class Settings:
             openai_tts_model=e.get("OPENAI_MODEL_TTS", "gpt-4o-mini-tts"),
             retrieval_max_distance=float(e.get("RETRIEVAL_MAX_DISTANCE", "1.2")),
             retrieval_min_relevance=float(e.get("RETRIEVAL_MIN_RELEVANCE", "0.65")),
-            retrieval_min_relevance_reference=float(e.get("RETRIEVAL_MIN_RELEVANCE_REFERENCE", "0.5")),
+            retrieval_min_relevance_reference=float(e.get("RETRIEVAL_MIN_RELEVANCE_REFERENCE", "0.52")),
             require_reviewed_phrases=e.get("REQUIRE_REVIEWED_PHRASES", "false").lower() == "true",
             kb_expected_version=e.get("KB_EXPECTED_VERSION") or None,
         )
