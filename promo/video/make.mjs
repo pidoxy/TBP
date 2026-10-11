@@ -4,7 +4,7 @@
 
    Prerequisites: local stack running (npm run dev:stack, web on :3000), `python promo/video/stage_demo.py` (this script runs it),
    ffmpeg, macOS `say` with the Tessa voice.
-   Run:  node promo/video/make.mjs [--only s3,s4] [--voice Tessa] [--out output/AidCare_How_To.mp4]
+   Run:  node promo/video/make.mjs [--cut full|chw] [--only s3,s4] [--voice Tessa] [--out output/AidCare_How_To.mp4]
    Scenes are cached in promo/video/.build/<scene>/; --only re-records just those scenes. */
 import { chromium } from "playwright";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -20,8 +20,9 @@ const API = process.env.API_URL ?? "http://localhost:4000/api/v1";
 const PASSWORD = process.env.DEV_SEED_PASSWORD ?? "Dev-Seed-Passw0rd!";
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const VOICE = arg("--voice", "Tessa");
-const OUT = resolve(ROOT, arg("--out", "output/AidCare_How_To.mp4"));
+const OUT = resolve(ROOT, arg("--out", process.argv.includes("chw") ? "output/AidCare_CHW_How_To.mp4" : "output/AidCare_How_To.mp4"));
 const ONLY = arg("--only", "")?.split(",").filter(Boolean);
+const CUT = arg("--cut", "full");   // full: every mode · chw: community health worker mode only (no clinical support)
 const W = 1280, H = 720, SCALE = 1.5;   // 1280x720 layout rendered at 1920x1080 (device-pixel screenshots, see Scene.start)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -122,7 +123,7 @@ const card = (title, sub, foot = "") => `<!doctype html><html><head><meta charse
   h1{font-size:64px;margin:0 0 14px;letter-spacing:-1px}p{font-size:28px;margin:0 auto;max-width:900px;color:#cfe9dc;line-height:1.35}
   .langs{margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.langs span{border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 18px;font-size:20px;animation:in .8s ease-out both}
   .foot{position:fixed;bottom:34px;left:0;right:0;text-align:center;font-size:17px;color:#9fcbb8}
-  @keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}</style></head>
+  @keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}#vid-ptr{display:none}</style></head>
   <body><div class="w"><div class="logo">A</div><h1>${title}</h1><p>${sub}</p></div><div class="foot">${foot}</div></body></html>`;
 
 // ── scenes ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -131,7 +132,7 @@ const SRC = { ha: "49b8b7ae-1678-4779-a6b4-c8dac8a4f99e", yo: "d1e3590c-ee23-40e
   guided: "5c670789-2ac9-4833-a981-8f3b69e26ad3", voice: "fe240c7e-96a4-4dc5-acc8-ad326353ffe6", clinical: "a2e720a7-5f06-4dfc-b269-23a57656390c" };
 
 const SCENES = [
-  { id: "s0-title", who: null,
+  { id: "s0-title", who: null, cuts: ["full"],
     say: "This is AidCare. It helps community health workers decide how urgent an illness is, and what to do next, in Hausa, Yoruba, Igbo, Pidgin, or English.",
     async run(s) {
       await s.page.setContent(card("AidCare", "Triage support for community health workers — in your patient's language",
@@ -196,7 +197,7 @@ const SCENES = [
       await s.page.setContent(`<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#e9efec"><img src="data:image/png;base64,${d.reportPng}" style="height:94vh;box-shadow:0 18px 50px rgba(0,0,0,.25);border-radius:6px;animation:in .7s ease-out both"><style>@keyframes in{from{opacity:0;transform:translateY(24px)}}</style></body></html>`);
       await s.page.evaluate(OVERLAY); await s.caption("The referral report (PDF)"); await sleep(3000);
     } },
-  { id: "s7-clinical", who: "clinician", url: (d) => `/app/consultations/${d.consultations[SRC.clinical]}`,
+  { id: "s7-clinical", who: "clinician", cuts: ["full"], url: (d) => `/app/consultations/${d.consultations[SRC.clinical]}`,
     say: "Clinicians get decision support. AidCare reads uploaded lab results, flags allergies, cites the national guidelines, and shows whether medicines are on Nigeria's Essential Medicines List.",
     async run(s) {
       await s.chatTop(); await s.start(); await s.caption("Clinical mode: decision support for clinicians"); await sleep(1500);
@@ -216,13 +217,32 @@ const SCENES = [
       await s.page.getByTestId("pub-result").waitFor({ timeout: 20000 }); await s.caption("Clear next steps — and <b>Call 112</b>");
       await sleep(600); await s.pointTo(s.page.getByRole("link", { name: /112/ }).first(), { click: false }); await sleep(1500);
     } },
-  { id: "s9-end", who: null,
+  { id: "s9-end", who: null, cuts: ["full"],
     say: "AidCare. Safer triage, in your patient's language. It supports, and never replaces, a qualified health worker.",
     async run(s) {
       await s.page.setContent(card("AidCare", "Safer triage, in your patient's language.", "Decision support only — always confirm with a qualified health worker · aidcare.pidoxy.com"));
       await s.page.evaluate(OVERLAY); await s.start();
     } },
 ];
+
+// Community-health-worker cut: its own opening and closing; everything else is shared with the full cut.
+SCENES.unshift({ id: "s0-title-chw", who: null, cuts: ["chw"],
+  say: "This is AidCare for community health workers. It follows Nigeria's National Standing Orders, and helps you decide how urgent an illness is, and what to do next, in Hausa, Yoruba, Igbo, Pidgin, or English.",
+  async run(s) {
+    await s.page.setContent(card("AidCare", "For community health workers — strictly the National Standing Orders, in your patient's language",
+      "Decision support only · CHEW, CHO and JCHEW National Standing Orders"));
+    await s.page.evaluate(OVERLAY); await s.start();
+    await s.page.evaluate(() => { const l = document.createElement("div"); l.className = "langs";
+      l.innerHTML = ["Hausa", "Yorùbá", "Igbo", "Pidgin", "English"].map((x, i) => `<span style="animation-delay:${0.8 + i * 0.35}s">${x}</span>`).join("");
+      document.querySelector(".w").appendChild(l); });
+  } });
+SCENES.push({ id: "s9-end-chw", who: null, cuts: ["chw"],
+  say: "AidCare for community health workers. Strictly the National Standing Orders, in your patient's language. It supports, and never replaces, a qualified health worker.",
+  async run(s) {
+    await s.page.setContent(card("AidCare", "Strictly the National Standing Orders. In your patient's language.", "Decision support only — always confirm with a qualified health worker · aidcare.pidoxy.com"));
+    await s.page.evaluate(OVERLAY); await s.start();
+  } });
+const inCut = (sc) => (sc.cuts ?? ["full", "chw"]).includes(CUT);
 
 // ── main ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function login(browser, email, path) {
@@ -251,7 +271,7 @@ async function main() {
   }
 
   for (const sc of SCENES) {
-    if (ONLY?.length && !ONLY.some((o) => sc.id.startsWith(o))) continue;
+    if (!inCut(sc) || (ONLY?.length && !ONLY.some((o) => sc.id.startsWith(o)))) continue;
     const dir = join(BUILD, sc.id); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
     const voice = narrate(sc.id, sc.say);
     const ctx = await browser.newContext({ baseURL: WEB, viewport: { width: W, height: H }, deviceScaleFactor: SCALE,
@@ -275,7 +295,7 @@ async function main() {
   }
   await browser.close();
 
-  const list = SCENES.map((s) => `file '${join(BUILD, s.id, "scene.mp4")}'`).join("\n");
+  const list = SCENES.filter(inCut).map((s) => `file '${join(BUILD, s.id, "scene.mp4")}'`).join("\n");
   writeFileSync(join(BUILD, "scenes.txt"), list);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(BUILD, "scenes.txt"),
     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", OUT]);
