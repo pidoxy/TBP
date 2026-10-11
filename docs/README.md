@@ -33,6 +33,9 @@ This folder is the single source of truth for what AidCare is, what it was, and 
 | 13 | [Decision Log (ADRs)](13-decision-log.md) | See why choices were made and what is still open |
 | 14 | [Knowledge & Training Resources](14-knowledge-and-training-resources.md) | Know which sources feed the system, their licences, and what "training" means |
 | 15 | [Design Brief](15-design-brief.md) + [design pack](design/README.md) | Brief a designer or Claude Design (screenshots, round prompts, known issues) to produce the whole application's design system and screens |
+| 16 | [Traceability Matrix](16-traceability.md) | See every requirement's status and the test that proves it |
+| 17 | [Cost Model](17-cost-model.md) | Estimate running costs from pilot to a million users |
+| 18 | [Community Health Centre in Lagos Life](18-lagos-life-chc.md) | Run the AidCare game inside Lagos Life and test with real players |
 
 ## Identifier conventions
 

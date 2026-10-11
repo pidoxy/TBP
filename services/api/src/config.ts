@@ -42,6 +42,12 @@ const Schema = z.object({
   FEATURE_PUBLIC_PERSISTENCE: bool.default("false"),
   FEATURE_CROSS_LANGUAGE: bool.default("false"),
   MAX_UPLOAD_BYTES: z.coerce.number().int().default(10 * 1024 * 1024),
+  // Lagos Life (Vatar Games SDK) community health centre. Secrets come from the Vatar developer dashboard (test, then live);
+  // without them the game still runs in demo mode and purchases are refused.
+  CHC_ENABLED: bool.default("true"),
+  VATAR_API_BASE: z.string().url().default("https://lagoslife.app/api/games/v1"),
+  VATAR_SECRET: z.string().optional(),
+  VATAR_WEBHOOK_SECRET: z.string().optional(),
 });
 
 export type Config = z.infer<typeof Schema> & { cookieSecure: boolean; corsOrigins: string[]; isProd: boolean };

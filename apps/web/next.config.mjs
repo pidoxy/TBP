@@ -29,6 +29,20 @@ const csp = [
   ...(api.startsWith('https://') ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
+// /chc runs inside the Lagos Life game player (Vatar Games SDK): it must be framable by exactly the world's own addresses and
+// may load the SDK from Vatar. Every other page stays unframable.
+const VATAR_FRAMERS = ['https://lagoslife.app', 'https://www.lagoslife.app', 'https://naijalife.app', 'https://www.naijalife.app', 'https://lagoslife.eliysites.com'];
+const chcCsp = csp
+  .replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' https://lagoslife.app")
+  .replace("frame-ancestors 'none'", `frame-ancestors ${VATAR_FRAMERS.join(' ')}`);
+const chcHeaders = [
+  { key: 'Content-Security-Policy', value: chcCsp },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'no-referrer' },
+  { key: 'Permissions-Policy', value: 'microphone=(), camera=(), geolocation=(), payment=(), usb=(), interest-cohort=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+];
+
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -44,10 +58,12 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Workspace packages are consumed as TypeScript source (types only in the browser).
-  transpilePackages: ['@aidcare/contracts'],
+  transpilePackages: ['@aidcare/contracts', '@aidcare/i18n'],
   async headers() {
     return isProd ? [
-      { source: '/:path*', headers: securityHeaders },
+      { source: '/:path((?!chc(?:/|$)).*)', headers: securityHeaders },
+      { source: '/chc', headers: chcHeaders },
+      { source: '/chc/:path*', headers: chcHeaders },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Content-Type', value: 'application/javascript; charset=utf-8' }] },
     ] : [];
   },

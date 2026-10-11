@@ -445,3 +445,32 @@ model RateCounter {
 
   @@map("rate_counters")
 }
+
+// ───────── Lagos Life community health centre (Vatar Games SDK) — not tenant data ─────────
+/// One row per Vatar purchase we delivered (one-off items such as the health officer course). playerId is Vatar's per-game
+/// pseudonym (p_… live, t_… test): no names, emails or phone numbers are ever received or stored.
+model ChcEntitlement {
+  purchaseId  String   @id
+  playerId    String
+  productId   String
+  mode        String
+  deliveredAt DateTime @default(now())
+
+  @@index([playerId])
+  @@map("chc_entitlements")
+}
+
+/// Anonymous aggregate counts for testing AidCare with real players: how often each case is played and answered correctly,
+/// and whether players say each drafted phrase sounds right, per language. Counts only, no player ids.
+model ChcCaseStat {
+  caseId     String
+  lang       String
+  desk       String
+  plays      Int    @default(0)
+  correct    Int    @default(0)
+  soundsOk   Int    @default(0)
+  soundsOff  Int    @default(0)
+
+  @@id([caseId, lang, desk])
+  @@map("chc_case_stats")
+}

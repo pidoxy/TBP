@@ -18,6 +18,10 @@
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
 }
 
+/* Be Vietnam Pro draws the Hausa letters Ƙ/ƙ exactly like K/k (no hook), which changes the word. Noto Sans draws them correctly,
+   so Hausa text uses it (the app sets <html lang="ha">; the Lagos Life game marks each Hausa string with lang="ha"). */
+:lang(ha) { font-family: "Noto Sans", system-ui, sans-serif; }
+
 *, *::before, *::after {
   box-sizing: border-box;
 }

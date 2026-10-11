@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "cd ../.. && npm ci --no-audit --no-fund --ignore-scripts --workspace=apps/web --workspace=packages/contracts --include-workspace-root",
+  "installCommand": "cd ../.. && npm ci --no-audit --no-fund --ignore-scripts --workspace=apps/web --workspace=packages/contracts --workspace=packages/i18n --include-workspace-root",
   "buildCommand": "npm run build",
   "regions": [
     "fra1"

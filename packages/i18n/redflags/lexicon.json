@@ -275,7 +275,11 @@
           "not waking",
           "loss of consciousness",
           "lost consciousness",
-          "unresponsive"
+          "unresponsive",
+          "hard to wake",
+          "difficult to wake",
+          "can't be woken",
+          "won't wake up"
         ],
         "pcm": [
           "e no dey conscious",
@@ -439,7 +443,7 @@
           "otu akụkụ ahụ anaghị arụ ọrụ"
         ]
       },
-      "source": "CHEW National Standing Orders (2024) §5.9 HEADACHE (p.258) row I: weakness on one side, facial paralysis, slurred speech -> Severe condition, suspect stroke, refer immediately"
+      "source": "CHEW National Standing Orders (2024) §5.9 HEADACHE (p.258) row 1: weakness on one side, facial paralysis, slurred speech -> Severe condition, suspect stroke, refer immediately"
     },
     {
       "id": "RF-POISONING",

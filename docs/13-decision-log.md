@@ -140,3 +140,4 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | 2026-10-09 | Phase 0 started locally: `.gitignore` hardened (WP-03), branch `core/2.0`, CI skeleton (WP-04) |
 | 2026-10-11 | Engine LLM switched to gpt-5.6-luna (local-language benchmark, eval/language); gpt-4o-mini kept as fallback |
 | 2026-10-11 | Owner: leave out the "Mixed (auto)" language setting for now. Switched off by default (API `ENABLE_MIXED_LANGUAGE`, web `NEXT_PUBLIC_ENABLE_MIXED_LANGUAGE`); existing MIXED consultations keep working; red-flag detection still reads every language in any message |
+| 2026-10-12 | Owner: build the AidCare Community Health Centre for Lagos Life (Vatar Games SDK). Stage 1 is fictional NSO cases, shifts and a ₦200 course; real-life checks in the game wait for Vatar's agreement (docs/18) |
