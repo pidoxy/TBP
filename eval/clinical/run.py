@@ -16,7 +16,7 @@ from aidcare_pipeline.v1.security import sign  # noqa: E402
 
 
 def main() -> int:
-    key = "eval-internal-key-0123456789"
+    key = "eval-internal-key-0123456789"   # gitleaks:allow — local test HMAC key, not a secret
     s = Settings.from_env({**os.environ, "ENGINE_INTERNAL_KEY": key, "ENV": "development"}) if hasattr(Settings, "from_env") else Settings(env="development", internal_key=key)
     c = TestClient(create_app(s))
     rows = [json.loads(l) for l in (ROOT / "eval/clinical/cases.jsonl").read_text().splitlines() if l.strip()]
