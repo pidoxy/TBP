@@ -211,7 +211,7 @@ def test_clinical_uncited_items_are_dropped_and_missing_sources_stated(api):
 
 def test_clinical_surfaces_red_flags_as_alerts(api):
     r = api.post("/v1/clinical/turn", json=req("patient reports chest pain and fatigue")).json()
-    assert any(a.startswith("Red flag") for a in r["clinical_support_details"]["alerts_and_flags"])
+    assert any(a.startswith("Red flag") for a in r["rule_alerts"])       # deterministic alerts are kept apart from the model's notes
 
 
 # ── asr / ocr / providers ────────────────────────────────────────────────────

@@ -77,12 +77,14 @@ def clinical_extract_prompt(text: str, manual: str | None) -> tuple[str, str]:
     return system, prompt
 
 
-def clinical_support_prompt(info: dict, entries: list[Entry], ctx: dict | None, manual: str | None, docs: list[dict]) -> tuple[str, str]:
+def clinical_support_prompt(info: dict, entries: list[Entry], ctx: dict | None, manual: str | None, docs: list[dict], fired: list[str] | None = None) -> tuple[str, str]:
     system = ("You provide clinical decision SUPPORT to a clinician: informational, never a diagnosis or prescription, no dosing. " + SAFETY_RULES)
-    prompt = "\n\n".join([
-        patient_block(ctx, manual, docs), f"EXTRACTED INFORMATION (data): {info}", guideline_block(entries),
+    flags = ("SAFETY RULES THAT FIRED (deterministic; your differential MUST address each one explicitly, most dangerous first): " + "; ".join(fired)) if fired else ""
+    prompt = "\n\n".join([x for x in [
+        patient_block(ctx, manual, docs), f"EXTRACTED INFORMATION (data): {info}", flags, guideline_block(entries),
         ("Return ONE JSON object with keys: potential_conditions (array of {name, reasoning, source_ref}), suggested_investigations (array of {test, rationale, source_ref}), "
          "medication_considerations_info (array of {drug_class_or_info, details, source_ref}; informational, mention allergy conflicts), alerts_and_flags (array of strings), "
-         "differential_summary_for_doctor (string). Every `source_ref` is an array of the retrieved guideline ids (e.g. [\"G1\"]) that support the item; omit items you cannot support."),
-    ])
+         "differential_summary_for_doctor (string). Every `source_ref` is an array of the retrieved guideline ids (e.g. [\"G1\"]) that support the item; omit items you cannot support. "
+         "Consider the patient's age, sex and pregnancy status: in pregnancy, raised blood pressure with headache or visual change is pre-eclampsia until proven otherwise."),
+    ] if x])
     return system, prompt

@@ -5,6 +5,7 @@ from typing import List, Optional
 
 from .redflags import RedFlagHit, RedFlagMatcher
 from .rules import RuleEngine, age_interval
+from .vitals import vitals_hits
 
 
 class SafetyLayer:
@@ -19,5 +20,6 @@ class SafetyLayer:
         if self.rules is not None:
             seen = {h.id for h in hits if not h.negated}
             hits += [h for h in self.rules.evaluate([t for t in texts if t], age_interval(age_years, age_months)) if h.id not in seen]
+        hits += vitals_hits(list(texts))                      # blood pressure read from the text (deterministic)
         order = {"WATCH": 0, "URGENT": 1, "EMERGENCY": 2}
         return sorted(hits, key=lambda h: (-order[h.severity], h.id))

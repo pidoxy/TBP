@@ -128,12 +128,14 @@ export function ClinicalResult({ r, chat }: { r: ClinicalSupportResponseV1; chat
     );
   };
   const items = Object.entries(ann).filter(([, v]) => v.decision || v.note?.trim()).map(([key, v]) => ({ key, decision: v.decision ?? 'KEEP', note: v.note?.trim() || undefined }));
-  const alerts = [...d.alerts_and_flags, ...(r.rule_alerts ?? [])];
+  const ruleAlerts = r.rule_alerts ?? []; const aiNotes = d.alerts_and_flags;
   const Sources = ({ s }: { s: string[] }) => <span className="mt-0.5 block font-mono text-[13px] text-muted">{t('clin.sources')}: {s.join(' · ')}</span>;
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (<div className="rounded-lg border-[1.5px] border-dashed border-line-strong bg-canvas p-3.5"><h3 className="mb-1.5 text-base font-bold">{title}</h3><ul className="space-y-2.5">{children}</ul></div>);
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
-      {alerts.length > 0 && <div role="alert" className="rounded-lg border-2 border-ink bg-surface p-3"><div className="flex items-center gap-2 text-sm font-bold text-act-fg"><OctagonAlert size={18} aria-hidden="true" />{t('clin.alerts')}</div><ul className="mt-1 list-disc pl-5 text-base font-semibold">{alerts.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
+      {/* Deterministic safety alerts (rules, red flags, allergy conflicts): solid, first. The model's own notes are AI text: dashed, labelled. */}
+      {ruleAlerts.length > 0 && <div role="alert" className="rounded-lg border-2 border-ink bg-surface p-3"><div className="flex items-center gap-2 text-sm font-bold text-act-fg"><OctagonAlert size={18} aria-hidden="true" />{t('clin.alerts')}</div><ul className="mt-1 list-disc pl-5 text-base font-semibold">{ruleAlerts.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
+      {aiNotes.length > 0 && <div className="rounded-lg border-[1.5px] border-dashed border-line-strong bg-canvas p-3"><div className="text-sm font-bold text-ink-2">{t('clin.aiNotes')}</div><ul className="mt-1 list-disc pl-5 text-[15px]">{aiNotes.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
       {d.potential_conditions.length > 0 && <Section title={t('clin.conditions')}>{d.potential_conditions.map((c, i) => <Item key={i} k={`conditions:${i}`}><b>{c.name}</b> — {c.reasoning}<Sources s={c.source_ref} /></Item>)}</Section>}
       {d.suggested_investigations.length > 0 && <Section title={t('clin.investigations')}>{d.suggested_investigations.map((c, i) => <Item key={i} k={`investigations:${i}`}><b>{c.test}</b> — {c.rationale}<Sources s={c.source_ref} /></Item>)}</Section>}
       {d.medication_considerations_info.length > 0 && <Section title={t('clin.meds')}>{d.medication_considerations_info.map((c, i) => <Item key={i} k={`medications:${i}`}><b>{c.drug_class_or_info}</b> — {c.details}<Sources s={c.source_ref} /></Item>)}</Section>}

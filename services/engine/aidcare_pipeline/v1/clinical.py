@@ -5,35 +5,109 @@ from __future__ import annotations
 import re
 import time
 
-from ..safety import RedFlagMatcher, floor_for_flags
+from ..safety import RedFlagMatcher
 from . import prompts
 from .dose_guard import guard_text
+from .guard_io import clean_patient_text
 from .llm import LLM
 from .rag import Retriever
 
 _SPLIT = re.compile(r"[,;/\n]+|\band\b", re.I)
 
+# Allergy -> drugs that belong to the same class (deterministic; engineer-drafted, needs pharmacist/clinician review).
+# The standing orders name drugs by generic name, so an allergy to "penicillin" must also catch amoxicillin and friends.
+DRUG_CLASSES: dict[str, tuple[str, ...]] = {
+    "penicillin": ("penicillin", "amoxicillin", "ampicillin", "cloxacillin", "ampiclox", "flucloxacillin", "benzylpenicillin", "benzathine", "augmentin", "co-amoxiclav", "procaine"),
+    "sulfa": ("sulfa", "sulpha", "sulfonamide", "cotrimoxazole", "co-trimoxazole", "septrin", "sulfamethoxazole", "sulfadoxine", "fansidar", "sp "),
+    "nsaid": ("nsaid", "ibuprofen", "diclofenac", "aspirin", "naproxen", "piroxicam", "indomethacin"),
+    "aspirin": ("aspirin", "acetylsalicylic"),
+    "cephalosporin": ("cephalosporin", "ceftriaxone", "cefuroxime", "cefixime", "cephalexin"),
+    "quinine": ("quinine",), "artemisinin": ("artemether", "artesunate", "lumefantrine", "artemisinin", "act "),
+    "codeine": ("codeine", "opioid", "tramadol", "morphine"), "metronidazole": ("metronidazole", "flagyl"),
+}
+_CLASS_ALIASES = {"sulfonamide": "sulfa", "sulpha": "sulfa", "sulphonamide": "sulfa", "pcn": "penicillin", "amoxicillin": "penicillin", "nsaids": "nsaid", "ibuprofen": "nsaid", "cotrimoxazole": "sulfa", "septrin": "sulfa"}
+
+
+def _allergy_tokens(allergies: str | None) -> list[str]:
+    if not allergies: return []
+    return [t.strip().lower().split("(")[0].strip() for t in _SPLIT.split(allergies) if len(t.strip()) >= 3]
+
+
+def _expand(token: str) -> tuple[str, ...]:
+    """'sulfa drugs', 'allergic to penicillin', 'PCN' -> every drug of the classes named inside the phrase, plus the phrase itself."""
+    words = set(re.findall(r"[a-z-]+", token))
+    keys = {k for k in DRUG_CLASSES if k in words} | {v for a, v in _CLASS_ALIASES.items() if a in words}
+    drugs = tuple(d for k in sorted(keys) for d in DRUG_CLASSES[k])
+    return drugs + ((token,) if len(token) >= 4 else ())
+
 
 def allergy_terms_in(allergies: str | None, *texts: str) -> list[str]:
-    """Allergy words from the patient record that appear in generated text (triage side of FR-CLN-06 / FR-TRI-05)."""
-    if not allergies: return []
-    hay = " ".join(texts).lower()
-    toks = [t.strip().lower().split("(")[0].strip() for t in _SPLIT.split(allergies)]
-    return list(dict.fromkeys(a for a in toks if len(a) >= 4 and a in hay))
+    """Allergy words from the patient record (or drugs of the same class) that appear in generated text (FR-TRI-05 / FR-CLN-06)."""
+    hay = " " + " ".join(texts).lower() + " "
+    out = []
+    for a in _allergy_tokens(allergies):
+        found = [d for d in _expand(a) if d in hay]
+        hit = max(found, key=len) if found else None          # report the most specific name found
+        if hit: out.append(a if hit.strip() == a else f"{a} ({hit.strip()})")
+    return list(dict.fromkeys(out))
 
 
 def allergy_conflicts(allergies: str | None, meds: list[dict]) -> list[str]:
-    """Deterministic allergy ↔ medication cross-check (FR-CLN-06). Substring match on drug-ish tokens."""
-    if not allergies:
-        return []
-    toks = [t.strip().lower() for t in _SPLIT.split(allergies) if len(t.strip()) >= 4]
+    """Deterministic allergy <-> medication cross-check (FR-CLN-06), class-aware."""
     out = []
     for m in meds:
-        hay = f"{m.get('drug_class_or_info', '')} {m.get('details', '')}".lower()
-        for a in toks:
-            if a.split("(")[0].strip() and a.split("(")[0].strip() in hay:
-                out.append(f"Allergy conflict: patient reports allergy to '{a}' but the suggestion mentions it ({m.get('drug_class_or_info')}).")
+        for a in allergy_terms_in(allergies, f"{m.get('drug_class_or_info', '')} {m.get('details', '')}"):
+            out.append(f"Allergy conflict: the patient record lists an allergy to {a}; this suggestion mentions it ({m.get('drug_class_or_info')}).")
     return list(dict.fromkeys(out))
+
+
+_EXTRACT_LISTS = ("presenting_symptoms", "relevant_medical_history", "relevant_family_history", "social_history_highlights",
+                  "current_medications_mentioned", "key_examination_findings_verbalized", "allergies_mentioned")
+
+
+def _str_list(v) -> list[str]:
+    if v is None: return []
+    if isinstance(v, str): v = [x for x in re.split(r"[\n;]+", v) if x.strip()]
+    if isinstance(v, dict): v = [f"{k}: {x}" for k, x in v.items()]
+    return [str(x).strip() for x in v if x is not None and str(x).strip()] if isinstance(v, (list, tuple)) else []
+
+
+def coerce_extract(info) -> dict:
+    info = info if isinstance(info, dict) else {}
+    out = {k: _str_list(info.get(k)) for k in _EXTRACT_LISTS}
+    sd = info.get("symptom_details")
+    out["symptom_details"] = {str(k): str(v) for k, v in sd.items()} if isinstance(sd, dict) else {}
+    return out
+
+
+def _items(v, name_key: str) -> list[dict]:
+    """Model items must be objects; a bare string becomes {name_key: string} (it will still need a citation to survive)."""
+    out = []
+    for it in v if isinstance(v, list) else []:
+        if isinstance(it, dict): out.append(it)
+        elif isinstance(it, str) and it.strip(): out.append({name_key: it.strip(), "source_ref": []})
+    return out
+
+
+def coerce_support(sup) -> dict:
+    sup = sup if isinstance(sup, dict) else {}
+    return {
+        "potential_conditions": _items(sup.get("potential_conditions"), "name"),
+        "suggested_investigations": _items(sup.get("suggested_investigations"), "test"),
+        "medication_considerations_info": _items(sup.get("medication_considerations_info"), "drug_class_or_info"),
+        "alerts_and_flags": _str_list(sup.get("alerts_and_flags"))[:8],
+        "differential_summary_for_doctor": str(sup.get("differential_summary_for_doctor") or "").strip(),
+    }
+
+
+_LABELS = {"RF-BP-SEVERE-PREGNANCY": "Severe-range blood pressure in pregnancy ({m} mmHg)", "RF-BP-RAISED-PREGNANCY": "Raised blood pressure in pregnancy ({m} mmHg)",
+           "RF-BP-SEVERE": "Severe hypertension ({m} mmHg)"}
+
+
+def _hit_label(h) -> str:
+    if h.id in _LABELS: return "Safety rule: " + _LABELS[h.id].format(m=h.matched)
+    words = h.id.replace("RF-", "").replace("-", " ").lower()
+    return f"Safety rule: {words}" if h.category == "rule" else f"Red flag: {words} ('{h.matched}')"
 
 
 class ClinicalEngine:
@@ -45,24 +119,33 @@ class ClinicalEngine:
         text, manual = req["text"].strip(), req.get("manual_context")
         history_user = [m["text"] for m in req.get("history", []) if m["role"] == "user"]
         full = " . ".join(history_user + [text])
-        info = self.llm.complete_json("clinical_extract", *prompts.clinical_extract_prompt(full, manual), {"text": full})
-        for k in ("presenting_symptoms", "relevant_medical_history", "relevant_family_history", "social_history_highlights",
-                  "current_medications_mentioned", "key_examination_findings_verbalized", "allergies_mentioned"):
-            info[k] = [str(x) for x in (info.get(k) or [])]
-        info["symptom_details"] = {str(k): str(v) for k, v in (info.get("symptom_details") or {}).items()}
-
-        queries = list(info["presenting_symptoms"]) + [w for w in (manual or "").lower().split() if len(w) > 2]
         ctx0 = req.get("patient_context") or {}
-        entries = self.retriever.retrieve(queries, top_k=5, age_years=(ctx0["age_months"] / 12 if ctx0.get("age_months") is not None else ctx0.get("age_years")), sex=ctx0.get("gender"))
+        # Deterministic safety first, on the ORIGINAL text, with age (infant and age-limited rules need months).
+        hits = [h for h in self.matcher.check(full, manual or "", age_years=ctx0.get("age_years"), age_months=ctx0.get("age_months")) if not h.negated]
+        fired = [_hit_label(h) for h in hits]
+
+        # The model only ever sees defanged text (prompt-injection stance, docs/04 §11).
+        full_c = clean_patient_text(full); manual_c = clean_patient_text(manual, 4000) if manual else manual
+        docs = [{**d, "text": clean_patient_text(str(d.get("text", "")), 1000)} for d in req.get("document_snippets", [])]
+        info = coerce_extract(self.llm.complete_json("clinical_extract", *prompts.clinical_extract_prompt(full_c, manual_c), {"text": full_c}))
+
+        # Retrieval: symptoms + examination findings + the categories of any red flag that fired (so a pregnancy danger sign retrieves
+        # the maternal standing orders, not just "headache").
+        queries = list(dict.fromkeys(info["presenting_symptoms"] + info["key_examination_findings_verbalized"]
+                                     + [h.id.replace("RF-", "").replace("-", " ").lower() for h in hits]))
+        age = ctx0["age_months"] / 12 if ctx0.get("age_months") is not None else ctx0.get("age_years")
+        entries = self.retriever.retrieve(queries, top_k=5, age_years=age, sex=ctx0.get("gender"))
         mx, mr = self.settings.retrieval_max_distance, self.settings.retrieval_min_relevance
         entries = [e for e in entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]
         by_id = {e.id: e for e in entries}
 
-        docs = req.get("document_snippets", [])
-        sup = self.llm.complete_json(
-            "clinical_support", *prompts.clinical_support_prompt(info, entries, req.get("patient_context"), manual, docs),
-            {"text": full, "symptoms": info["presenting_symptoms"], "guidelines": [{"id": e.id, "ref": e.ref} for e in entries]},
-        )
+        call = lambda: coerce_support(self.llm.complete_json(
+            "clinical_support", *prompts.clinical_support_prompt(info, entries, req.get("patient_context"), manual_c, docs, fired),
+            {"text": full_c, "symptoms": info["presenting_symptoms"], "guidelines": [{"id": e.id, "ref": e.ref} for e in entries]},
+        ))
+        sup, repaired = call(), False
+        if not sup["differential_summary_for_doctor"] and not sup["potential_conditions"]:      # empty/malformed: one retry
+            sup, repaired = call(), True
 
         def cite(items: list[dict]) -> list[dict]:
             out = []
@@ -73,7 +156,7 @@ class ClinicalEngine:
                     out.append({**{k: str(v) for k, v in it.items() if k != "source_ref"}, "source_ref": refs})
             return out
 
-        conds = cite(sup.get("potential_conditions")); invs = cite(sup.get("suggested_investigations")); meds = cite(sup.get("medication_considerations_info"))
+        conds = cite(sup["potential_conditions"]); invs = cite(sup["suggested_investigations"]); meds = cite(sup["medication_considerations_info"])
         # Dose guard (HZ-24): generated text may not carry doses that are absent from the retrieved sources.
         src_text = "\n".join(e.text for e in entries); ptr = "See the cited source for dosing."; replaced = 0
         for lst, keys in ((conds, ("reasoning",)), (invs, ("rationale",)), (meds, ("details", "drug_class_or_info"))):
@@ -81,11 +164,16 @@ class ClinicalEngine:
                 for k in keys:
                     if k in it:
                         it[k], n = guard_text(it[k], src_text, ptr); replaced += n
-        hits = self.matcher.check(full, manual or "")
-        alerts = [f"Red flag: {h.id.replace('RF-', '').replace('-', ' ').lower()} ('{h.matched}')" for h in hits if not h.negated]
-        alerts += [str(a) for a in (sup.get("alerts_and_flags") or [])]
-        rule_alerts = allergy_conflicts((req.get("patient_context") or {}).get("allergies"), meds)
-        summary = str(sup.get("differential_summary_for_doctor", "")).strip() or "No summary available."
+        # Every model-written string passes the dose guard, the summary and the AI notes included.
+        summary, n = guard_text(sup["differential_summary_for_doctor"] or "No summary available.", src_text, ptr); replaced += n
+        ai_notes = []
+        for a in sup["alerts_and_flags"]:
+            g, n = guard_text(a, src_text, ptr); replaced += n; ai_notes.append(g)
+        # Deterministic alerts (red flags, rules, allergy conflicts) are kept apart from the model's own notes: they are shown first and solid.
+        rule_alerts = fired + allergy_conflicts(ctx0.get("allergies"), meds)
+        # Drop AI notes that only repeat a deterministic alert (the model was shown which rules fired).
+        _norm = lambda x: re.sub(r"[^a-z ]", "", x.lower()).strip()
+        ai_notes = [a for a in ai_notes if not any(_norm(a) and _norm(a) in _norm(r) for r in rule_alerts)]
         if not entries:
             summary = "No supporting knowledge-base entries were retrieved; suggestions are withheld. " + summary
         out = {
@@ -94,12 +182,12 @@ class ClinicalEngine:
             "retrieved_documents_summary": [{"source_type": e.source_type, "source_name": e.source_name, "hint": e.case, "score": e.distance} for e in entries],
             "clinical_support_details": {
                 "potential_conditions": conds, "suggested_investigations": invs, "medication_considerations_info": meds,
-                "alerts_and_flags": alerts, "differential_summary_for_doctor": summary,
+                "alerts_and_flags": ai_notes, "differential_summary_for_doctor": summary,
             },
             "historical_context_summary": [f"Used text from '{d['filename']}'" for d in docs], "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
             "meta": {"models": {"extract": self.llm.model, "support": self.llm.model}, "promptVersion": self.settings.prompt_version, "kbVersion": self.kb_version, "doseGuardReplaced": replaced,
-                     "latencyMs": {"total": int((time.perf_counter() - t0) * 1000)}},
+                     "llmRepaired": repaired, "redFlags": [h.id for h in hits], "latencyMs": {"total": int((time.perf_counter() - t0) * 1000)}},
         }
         if rule_alerts: out["rule_alerts"] = rule_alerts
-        _ = floor_for_flags  # clinical output never changes urgency; red flags surface as alerts
+        # Clinical output never sets urgency; red flags surface as deterministic alerts.
         return out

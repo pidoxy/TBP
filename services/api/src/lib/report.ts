@@ -126,8 +126,9 @@ export function reportPdf(m: ReportModel): Promise<Buffer> {
     }
     const cs = m.clinical?.data.clinical_support_details;
     if (m.clinical && cs) {
-      h2("Clinical support (AI draft)");
-      if (cs.alerts_and_flags.length) doc.font("B").text(`Alerts: ${cs.alerts_and_flags.join("; ")}`, L, doc.y, { width: W }).font("R");
+      h2("Clinical support (AI draft)"); const rule = m.clinical.data.rule_alerts ?? [];
+      if (rule.length) doc.font("B").text(`Safety alerts: ${rule.join("; ")}`, L, doc.y, { width: W }).font("R");
+      if (cs.alerts_and_flags.length) doc.text(`AI notes (check before acting): ${cs.alerts_and_flags.join("; ")}`, L, doc.y, { width: W });
       cs.potential_conditions.forEach((c) => { room(24); doc.text(`• ${c.name} — ${c.reasoning}`, L, doc.y, { width: W }); });
       if (cs.suggested_investigations.length) doc.text(`Investigations: ${cs.suggested_investigations.map((i) => i.test).join(", ")}`, L, doc.y, { width: W });
       doc.text(cs.differential_summary_for_doctor, L, doc.y, { width: W });
