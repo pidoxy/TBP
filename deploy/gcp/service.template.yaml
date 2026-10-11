@@ -1,0 +1,65 @@
+# One Cloud Run service, two containers. The API is the only ingress; the engine is a sidecar reachable on localhost:8001 only,
+# so it is never exposed to the internet and needs no VPC connector. Request-based billing (CPU throttled outside requests),
+# scale to zero, hard instance cap. WebSockets need the 3600 s request timeout; the app drops idle sockets after 15 min.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ${SERVICE}
+  annotations:
+    run.googleapis.com/launch-stage: GA
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "${MAX_INSTANCES}"
+        run.googleapis.com/cpu-throttling: "true"
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/container-dependencies: '{"api":["engine"]}'
+        run.googleapis.com/sessionAffinity: "true"
+    spec:
+      serviceAccountName: ${RUN_SA}
+      containerConcurrency: 80
+      timeoutSeconds: 3600
+      containers:
+        - name: api
+          image: ${IMAGE_API}:${TAG}
+          ports: [{ containerPort: 8080 }]
+          resources: { limits: { cpu: "1", memory: 512Mi } }
+          env:
+            - { name: NODE_ENV, value: production }
+            - { name: ENGINE_URL, value: "http://localhost:8001" }
+            - { name: APP_BASE_URL, value: "${WEB_ORIGIN}" }
+            - { name: CORS_ORIGIN, value: "${WEB_ORIGIN}" }
+            - { name: STORAGE_DRIVER, value: s3 }
+            - { name: STORAGE_ENDPOINT, value: "https://storage.googleapis.com" }
+            - { name: STORAGE_REGION, value: auto }
+            - { name: STORAGE_FORCE_PATH_STYLE, value: "true" }
+            - { name: STORAGE_BUCKET, value: "${BUCKET}" }
+            - { name: EMAIL_DRIVER, value: smtp }
+            - { name: EMAIL_HOST, value: smtp.resend.com }
+            - { name: EMAIL_PORT, value: "587" }
+            - { name: EMAIL_USERNAME, value: resend }
+            - { name: EMAIL_FROM, value: "AidCare <no-reply@aidcare.pidoxy.com>" }
+            - { name: RATE_LIMIT_ENABLED, value: "true" }
+            - { name: PUBLIC_TRIAGE_DAILY_CAP, value: "500" }
+            - { name: ORG_DAILY_AI_TURNS, value: "1000" }
+            - { name: LOG_LEVEL, value: info }
+            - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: aidcare-database-url, key: latest } } }
+            - { name: SESSION_SECRET, valueFrom: { secretKeyRef: { name: aidcare-session-secret, key: latest } } }
+            - { name: ENGINE_INTERNAL_KEY, valueFrom: { secretKeyRef: { name: aidcare-engine-key, key: latest } } }
+            - { name: STORAGE_KEY_ID, valueFrom: { secretKeyRef: { name: aidcare-storage-key-id, key: latest } } }
+            - { name: STORAGE_SECRET, valueFrom: { secretKeyRef: { name: aidcare-storage-secret, key: latest } } }
+            - { name: EMAIL_PASSWORD, valueFrom: { secretKeyRef: { name: aidcare-resend-key, key: latest } } }
+          startupProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 3, failureThreshold: 20 }
+        - name: engine
+          image: ${IMAGE_ENGINE}:${TAG}
+          resources: { limits: { cpu: "1", memory: 768Mi } }
+          env:
+            - { name: PORT, value: "8001" }
+            - { name: ENV, value: production }
+            - { name: PROVIDER_MODE, value: real }
+            - { name: LLM_PROVIDER_ORDER, value: openai }
+            - { name: ENGINE_INTERNAL_KEY, valueFrom: { secretKeyRef: { name: aidcare-engine-key, key: latest } } }
+            - { name: OPENAI_API_KEY, valueFrom: { secretKeyRef: { name: aidcare-openai-key, key: latest } } }
+          startupProbe: { httpGet: { path: /health, port: 8001 }, periodSeconds: 3, failureThreshold: 40 }

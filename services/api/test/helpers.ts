@@ -83,7 +83,7 @@ export async function startHarness(over: Partial<NodeJS.ProcessEnv> = {}, realEn
 }
 
 export async function resetDb(h: Harness) {
-  await h.deps.unscopedDb.$executeRawUnsafe(`TRUNCATE "review_flags","chats","patient_documents","consultations","patients","invites","email_tokens","sessions","audit_logs","users","organizations","public_triage_sessions" RESTART IDENTITY CASCADE`);
+  await h.deps.unscopedDb.$executeRawUnsafe(`TRUNCATE "review_flags","chats","patient_documents","consultations","patients","invites","email_tokens","sessions","audit_logs","users","organizations","public_triage_sessions","rate_counters" RESTART IDENTITY CASCADE`);
   if (h.deps.mailer.outbox) h.deps.mailer.outbox.length = 0;
 }
 

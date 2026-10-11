@@ -12,7 +12,7 @@ const view = (level: "EMERGENCY" | "URGENT" | "MONITOR", steps = ["Rest."]): Tri
   return r;
 };
 const post = (b: unknown) => c.post("/public/triage", b, { csrf: false });
-beforeEach(() => { c = new Client(h.url); h.engine.calls.length = 0; h.engine.down = false; h.engine.llmDown = false; h.engine.triage = () => view("MONITOR"); });
+beforeEach(async () => { await h.deps.unscopedDb.$executeRawUnsafe(`TRUNCATE "rate_counters"`); c = new Client(h.url); h.engine.calls.length = 0; h.engine.down = false; h.engine.llmDown = false; h.engine.triage = () => view("MONITOR"); });
 
 describe("public triage (FR-PUB-01/02/04/06)", () => {
   it("needs no account or CSRF, sets no cookie, and returns only the static three-level view", async () => {
@@ -54,12 +54,26 @@ describe("public triage (FR-PUB-01/02/04/06)", () => {
   it("daily spend cap stops AI calls but emergencies are still answered by the rules", async () => {
     const capped = await startHarness({ PUBLIC_TRIAGE_DAILY_CAP: "2", PUBLIC_TRIAGE_PER_IP_10MIN: "50" });
     try {
+      // the cap is shared through Postgres: a second instance sees the same daily count
       capped.engine.triage = () => view("MONITOR"); const cc = new Client(capped.url); const p = (text: string) => cc.post("/public/triage", { text, language: "EN" }, { csrf: false });
       for (let i = 0; i < 2; i++) expect((await p("mild headache")).status).toBe(200);
       capped.engine.calls.length = 0;
       expect((await p("mild headache")).status).toBe(429); expect(capped.engine.of("triage")).toHaveLength(0);
       expect((await p("chest pain now")).json).toMatchObject({ level: "URGENT", degraded: true });
     } finally { await capped.close(); }
+  });
+
+  it("the daily cap is shared across API instances (counters live in Postgres)", async () => {
+    const a = await startHarness({ PUBLIC_TRIAGE_DAILY_CAP: "2", PUBLIC_TRIAGE_PER_IP_10MIN: "50" });
+    const b = await startHarness({ PUBLIC_TRIAGE_DAILY_CAP: "2", PUBLIC_TRIAGE_PER_IP_10MIN: "50" });
+    try {
+      for (const x of [a, b]) x.engine.triage = () => view("MONITOR");
+      const pa = (u: string) => new Client(u).post("/public/triage", { text: "mild headache", language: "EN" }, { csrf: false });
+      expect((await pa(a.url)).status).toBe(200);
+      expect((await pa(b.url)).status).toBe(200);
+      expect((await pa(a.url)).status).toBe(429);                 // third call overall, on instance A
+      expect(b.engine.of("triage").length + a.engine.of("triage").length).toBe(2);
+    } finally { await a.close(); await b.close(); }
   });
 
   it("per-IP rate limit answers 429 with a call-112 message", async () => {

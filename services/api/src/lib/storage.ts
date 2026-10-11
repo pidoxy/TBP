@@ -14,7 +14,9 @@ const safeKey = (k: string) => { if (!k || k.startsWith("/") || k.split("/").som
 /** S3-compatible object storage (AWS S3, Cloudflare R2, MinIO). Objects are private; the API is the only reader. */
 export function makeS3Storage(cfg: Pick<Config, "STORAGE_BUCKET" | "STORAGE_ENDPOINT" | "STORAGE_REGION" | "STORAGE_KEY_ID" | "STORAGE_SECRET" | "STORAGE_FORCE_PATH_STYLE">, client?: Pick<S3Client, "send">): Storage {
   const Bucket = cfg.STORAGE_BUCKET!;
-  const c = client ?? new S3Client({ region: cfg.STORAGE_REGION, endpoint: cfg.STORAGE_ENDPOINT, forcePathStyle: cfg.STORAGE_FORCE_PATH_STYLE, credentials: { accessKeyId: cfg.STORAGE_KEY_ID!, secretAccessKey: cfg.STORAGE_SECRET! } });
+  const c = client ?? new S3Client({ region: cfg.STORAGE_REGION, endpoint: cfg.STORAGE_ENDPOINT, forcePathStyle: cfg.STORAGE_FORCE_PATH_STYLE, credentials: { accessKeyId: cfg.STORAGE_KEY_ID!, secretAccessKey: cfg.STORAGE_SECRET! },
+    // S3-compatible stores (Google Cloud Storage, R2) reject the newer default CRC32 checksum headers: send checksums only when required.
+    requestChecksumCalculation: "WHEN_REQUIRED", responseChecksumValidation: "WHEN_REQUIRED" });
   return {
     async put(k, d) { await c.send(new PutObjectCommand({ Bucket, Key: safeKey(k), Body: d, ServerSideEncryption: undefined })); },
     async get(k) {

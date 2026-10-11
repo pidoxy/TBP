@@ -5,6 +5,7 @@ import { Server, type Socket } from "socket.io";
 import { z } from "zod";
 import type { Deps } from "../deps";
 import { parseCookies, resolveAuth } from "../auth/middleware";
+import { verifyToken } from "../lib/crypto";
 import { cookieNames } from "../auth/cookies";
 import { AppError, forbidden } from "../lib/errors";
 import { can } from "../rbac";
@@ -12,7 +13,7 @@ import { loadConsultation, turnBody } from "../modules/consultations";
 import { makeTurnService } from "../modules/turns";
 
 type Auth = NonNullable<Request["auth"]>;
-interface SData { auth: Auth; accessToken: string | undefined }
+interface SData { auth: Auth; accessToken: string | undefined; lastActive: number }
 
 const turnEvent = turnBody.extend({ consultationId: z.string().uuid() });
 const idOnly = z.object({ consultationId: z.string().uuid() });
@@ -32,7 +33,7 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
       const token = (socket.handshake.auth?.token as string | undefined) ?? parseCookies(socket.handshake.headers.cookie)[names.access];
       const a = await resolveAuth(cfg, d.unscopedDb, token);
       if (!a) return next(new Error("AUTH_REQUIRED"));
-      (socket.data as SData) = { auth: { userId: a.userId, orgId: a.orgId, role: a.role, sessionId: a.sessionId }, accessToken: token };
+      (socket.data as SData) = { auth: { userId: a.userId, orgId: a.orgId, role: a.role, sessionId: a.sessionId }, accessToken: token, lastActive: Date.now() };
       next();
     } catch { next(new Error("AUTH_REQUIRED")); }
   });
@@ -54,6 +55,9 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
     void socket.join(`user:${auth.userId}`);
     if (auth.role === "CLINICIAN") void socket.join(`clinicians:${auth.orgId}`);
     socket.emit("info", { message: "connected" });
+    // Any message from the client counts as activity; "active" is the client's lightweight heartbeat while a person is using the page.
+    socket.onAny(() => { (socket.data as SData).lastActive = Date.now(); });
+    socket.on("active", () => { /* recorded by onAny */ });
 
     socket.on("join", async (raw: unknown) => {
       const p = idOnly.safeParse(raw);
@@ -122,14 +126,30 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
     disconnectUser: (u) => ns.in(`user:${u}`).disconnectSockets(true),
   });
 
-  // Sessions can be revoked (deactivation, password reset, logout elsewhere): drop dead sockets within ~5 s (TC-ID-10).
+  // One sweep for every socket on this instance (cost and load must stay flat as users grow):
+  //  - idle sockets are dropped: an open socket keeps a Cloud Run instance billed, and the browser reconnects when the person is back;
+  //  - expired tokens are dropped locally (no database call);
+  //  - revoked sessions / deactivated users are found with ONE batched query, not one query per socket (TC-ID-10).
+  const idleMs = cfg.WS_IDLE_MINUTES * 60_000;
   const sweep = setInterval(async () => {
-    for (const s of ns.sockets.values()) {
+    const live = [...ns.sockets.values()];
+    if (!live.length) return;
+    const now = Date.now(); const bySession = new Map<string, Socket[]>();
+    for (const s of live) {
       const sd = s.data as SData;
-      const ok = await resolveAuth(cfg, d.unscopedDb, sd.accessToken).catch(() => null);
-      if (!ok) s.disconnect(true);
+      if (now - sd.lastActive > idleMs) { s.emit("idle", {}); s.disconnect(true); continue; }
+      if (!verifyToken(sd.accessToken ?? "", cfg.SESSION_SECRET)) { s.disconnect(true); continue; }
+      const list = bySession.get(sd.auth.sessionId) ?? []; list.push(s); bySession.set(sd.auth.sessionId, list);
     }
-  }, 5_000);
+    if (!bySession.size) return;
+    try {
+      const ok = await d.unscopedDb.session.findMany({
+        where: { id: { in: [...bySession.keys()] }, revokedAt: null, expiresAt: { gt: new Date() }, user: { status: "ACTIVE" } }, select: { id: true },
+      });
+      const valid = new Set(ok.map((x) => x.id));
+      for (const [sid, socks] of bySession) if (!valid.has(sid)) socks.forEach((s) => s.disconnect(true));
+    } catch (e) { log.warn({ err: (e as Error).message }, "socket sweep failed"); }
+  }, cfg.WS_SWEEP_SECONDS * 1000);
   sweep.unref();
   io.engine.on("close", () => clearInterval(sweep));
   return io;

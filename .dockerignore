@@ -1,0 +1,30 @@
+# Cloud Build upload for the API and engine images (scripts/deploy/gcp). Whitelist: only what the two Dockerfiles need.
+# The raw knowledge texts ARE uploaded (the engine image builds its index from them; they never reach the runtime layer),
+# the source PDFs in data/knowledge/raw/dl are NOT.
+/*
+!/package.json
+!/package-lock.json
+!/packages
+!/services
+/services/engine/.venv*
+/services/engine/.kb
+**/node_modules
+**/.next
+**/__pycache__
+!/apps
+/apps/*
+!/apps/web
+/apps/web/*
+!/apps/web/package.json
+!/apps/triage
+/apps/triage/*
+!/apps/triage/package.json
+!/data
+/data/*
+!/data/knowledge
+/data/knowledge/raw/dl
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+!/deploy

@@ -65,7 +65,7 @@ export default function ConsultationPage() {
     spoken.current.add(m.id); void speech().play(m.id, t('speech.failed'));
   }, [chats, autoplay, t]);
 
-  const { connected } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
+  const { connected, paused } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
 
   // A new result scrolls its top edge to 12 px below the header (so it is never under the composer); anything else scrolls to the end.
   const last = chats[chats.length - 1];
@@ -101,14 +101,14 @@ export default function ConsultationPage() {
       <header className="z-20 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-1.5">
         <Link href={patient ? `/app/patients/${patient.id}` : '/app'} aria-label={t('common.back')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><ChevronLeft size={26} aria-hidden="true" /></Link>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-bold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : 'bg-refer'}`} />}</div>
+          <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-bold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : paused ? 'consult.paused' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : paused ? 'bg-line-strong' : 'bg-refer'}`} />}</div>
           <div className="truncate text-[13px] leading-tight text-muted">{meta}</div>
         </div>
         {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-bold text-act-fg min-[360px]:inline-flex"><TriangleAlert size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
         <button type="button" onClick={() => setMenu(true)} aria-label={t('consult.menu')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><MoreVertical size={22} aria-hidden="true" /></button>
       </header>
       <DraftBanner />
-      {c && canChat && !connected && <div role="status" className="flex shrink-0 items-center gap-2 bg-info-bg px-4 py-2 text-sm font-medium text-info-fg"><WifiOff size={16} aria-hidden="true" />{t('consult.offline')}</div>}
+      {c && canChat && !connected && !paused && <div role="status" className="flex shrink-0 items-center gap-2 bg-info-bg px-4 py-2 text-sm font-medium text-info-fg"><WifiOff size={16} aria-hidden="true" />{t('consult.offline')}</div>}
       {c?.status === 'ESCALATED' && <div role="status" className="flex shrink-0 items-center gap-2 bg-refer-tint px-4 py-2 text-sm font-semibold text-refer-fg"><TriangleAlert size={16} aria-hidden="true" />{t('consult.escalated')}</div>}
 
       <ErrorAlert error={loadErr} />

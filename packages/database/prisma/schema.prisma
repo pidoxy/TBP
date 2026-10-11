@@ -434,3 +434,14 @@ enum FlagStatus {
 
   @@map("flag_status")
 }
+
+// ───────── Shared rate / quota counters (not tenant data) ─────────
+/// Fixed-window counters shared by every API instance (per-IP limits, daily AI caps). In-memory counters break as soon as
+/// more than one instance runs; these live in Postgres and are updated with one atomic upsert per hit.
+model RateCounter {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+
+  @@map("rate_counters")
+}

@@ -79,6 +79,16 @@ describe("socket protocol (docs/06 §3)", () => {
     expect((await upd).languageSetting).toBe("MIXED"); sc.close();
   });
 
+  it("idle sockets are dropped by the sweep, active ones stay", async () => {
+    const idle = await startHarness({ WS_IDLE_MINUTES: "0", WS_SWEEP_SECONDS: "1" });
+    try {
+      await resetDb(idle);
+      const { client } = await signupAndLogin(idle);
+      const s = socketFor(idle, client); await once(s, "connect");
+      await once(s, "disconnect", 5000);                                   // no activity for > 0 minutes: dropped
+    } finally { await idle.close(); }
+  }, 15_000);
+
   it("revoked sessions are disconnected within ~5 s (sweep)", async () => {
     const s = socketFor(h, chw); await once(s, "connect");
     const gone = once(s, "disconnect", 9000);

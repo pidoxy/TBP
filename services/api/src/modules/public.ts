@@ -1,10 +1,10 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import type { LanguageSetting } from "@aidcare/contracts";
 import type { Deps } from "../deps";
 import { AppError, asyncHandler } from "../lib/errors";
 import { validate } from "../lib/validate";
+import { dayKey } from "../lib/quota";
 
 /** Anonymous public triage (FR-PUB-01/02/04/06). Same engine path and safety layer as the CHW flow, but: no account, no cookies,
  *  nothing stored (the client holds the conversation), nothing logged except counts, and the result is a fixed three-level view
@@ -21,19 +21,20 @@ const Body = z.object({
 
 export function publicRoutes(d: Deps): Router {
   const r = Router();
-  const { cfg, engine, log } = d;
-  let day = ""; let used = 0;
-  const underCap = () => {
-    const today = new Date().toISOString().slice(0, 10);
-    if (today !== day) { day = today; used = 0; }
-    return used < cfg.PUBLIC_TRIAGE_DAILY_CAP;
+  const { cfg, engine, log, quota } = d;
+  // Both limits live in Postgres (lib/quota.ts) so they hold across every API instance — an in-memory counter is per instance.
+  const perIp = async (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
+    if (!cfg.RATE_LIMIT_ENABLED) return next();
+    try {
+      const n = await quota.hit(`pub:ip:${req.ip ?? "unknown"}`, 10 * 60_000);
+      if (n > cfg.PUBLIC_TRIAGE_PER_IP_10MIN) {
+        res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many requests. Please wait a few minutes. If this is an emergency, call 112.", retryable: true } });
+        return;
+      }
+      next();
+    } catch (e) { next(e); }
   };
-  const perIp = cfg.RATE_LIMIT_ENABLED
-    ? rateLimit({
-        windowMs: 10 * 60_000, limit: cfg.PUBLIC_TRIAGE_PER_IP_10MIN, standardHeaders: true, legacyHeaders: false,
-        handler: (_q, res) => { res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many requests. Please wait a few minutes. If this is an emergency, call 112.", retryable: true } }); },
-      })
-    : (_q: unknown, _s: unknown, n: () => void) => n();
+  const underCap = async () => (await quota.hit(dayKey("pub:ai"), 86_400_000)) <= cfg.PUBLIC_TRIAGE_DAILY_CAP;
 
   r.post("/public/triage", (_q, _s, n) => (cfg.PUBLIC_TRIAGE_ENABLED ? n() : n(new AppError("NOT_FOUND", "Not available"))), perIp, validate({ body: Body }), asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof Body>;
@@ -42,13 +43,12 @@ export function publicRoutes(d: Deps): Router {
     const allText = [b.text, ...b.history.filter((h) => h.role === "user").map((h) => h.text)].join(" . ");
     const floorOf = async () => { try { return await engine.safetyCheck(allText, setting, reqId); } catch { return null; } };
 
-    if (!underCap()) {
+    if (!(await underCap())) {
       // Over the spend cap the AI is not called, but the deterministic safety net still answers: emergencies are never turned away.
       const s = await floorOf();
       if (s?.floor) return void res.json(ruleResult(s, setting));
       throw new AppError("RATE_LIMITED", "The service is busy. Please try again later. If this is an emergency, call 112.");
     }
-    used++;
     try {
       const out = await engine.triageTurn({ text: b.text, language_setting: setting, history: b.history, patient_context: null, document_snippets: [], manual_context: null, public: true }, reqId);
       if (out.status === "ASKING") { log.info({ kind: "public.triage", status: "ASKING" }, "public triage"); return void res.json({ status: "ASKING", nextQuestion: out.next_question, language: out.language }); }

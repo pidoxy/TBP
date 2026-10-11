@@ -88,6 +88,26 @@ describe("triage turn (TC-TRI-02/03, TC-CON-04/05/06)", () => {
   });
 });
 
+describe("organisation daily AI cap", () => {
+  it("over the cap the model is not called; red-flag triage still gets the rule-only answer", async () => {
+    const capped = await startHarness({ ORG_DAILY_AI_TURNS: "1" });
+    try {
+      await resetDb(capped);
+      const a = (await signupAndLogin(capped)).client; const w = (await inviteAndAccept(capped, a, "CHW")).client;
+      const pid = (await w.post("/patients", patientBody())).json.id;
+      const c = (await w.post("/consultations", { patientId: pid, mode: "TRIAGE", languageSetting: "EN" })).json;
+      const t = (text: string) => w.post(`/consultations/${c.id}/turns`, { clientMsgId: `m-${Math.random().toString(36).slice(2, 12)}`, text });
+      expect((await t("mild cough")).status).toBe(201);
+      capped.engine.calls.length = 0;
+      const over = await t("mild cough again");
+      expect(over.status).toBe(429); expect(capped.engine.of("triage")).toHaveLength(0);
+      const em = await t("he has chest pain now");
+      expect(em.status).toBe(201); expect(em.json.response).toMatchObject({ urgencySource: "RULE", trafficLight: "RED" });
+      expect(capped.engine.of("triage")).toHaveLength(0);
+    } finally { await capped.close(); }
+  });
+});
+
 describe("safety floor (TC-SAF-03/04/05, HZ-01)", () => {
   it("API second check upgrades an under-triaged LLM answer and records RULE", async () => {
     h.engine.triage = (r) => completeResult(r.text, "ROUTINE"); // the 'LLM' says routine…

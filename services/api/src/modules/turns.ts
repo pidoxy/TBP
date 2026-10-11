@@ -8,6 +8,7 @@ import {
 import type { Deps } from "../deps";
 import type { TurnRequest } from "../engine/client";
 import { AppError } from "../lib/errors";
+import { dayKey } from "../lib/quota";
 import { ageMonths, ageYears, toEngineContext, toSnippets } from "../lib/patient-context";
 import type { AgeInfo } from "../engine/client";
 const ageOf = (p: { dateOfBirth: Date }): AgeInfo => ({ age_years: ageYears(p.dateOfBirth), age_months: ageMonths(p.dateOfBirth) });
@@ -127,7 +128,11 @@ export function makeTurnService(d: Deps) {
     let data: Prisma.ChatCreateInput | Record<string, unknown>;
     let denorm: { urgencyLevel?: UrgencyLevel; trafficLight?: "GREEN" | "AMBER" | "RED"; urgencySource?: "LLM" | "RULE" | "BOTH"; dominantLanguage?: string | null } = {};
     let meta: { llmModel?: string; promptVersion?: string; kbVersion?: string } = {};
+    // Per-organisation daily AI cap (shared across instances): a runaway client or a stolen login cannot run up the AI bill.
+    // Over the cap the model is not called; a triage with a red flag still gets the deterministic rule-only answer below.
+    const overCap = (await d.quota.hit(dayKey(`org-ai:${orgId}`), 86_400_000)) > d.cfg.ORG_DAILY_AI_TURNS;
     try {
+      if (overCap) throw new AppError("RATE_LIMITED", "Your organisation has reached today's AI limit. Emergency safety rules still apply; try again tomorrow or contact your administrator.");
       if (consultation.mode === "TRIAGE") {
         const allText = [input.text, input.manualContext ?? "", ...history.filter((h) => h.role === "user").map((h) => h.text)].join(" . ");
         const out = await engine.triageTurn(turnReq, reqId);

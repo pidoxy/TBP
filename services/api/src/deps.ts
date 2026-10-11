@@ -9,6 +9,7 @@ import type { AuthMiddleware } from "./auth/middleware";
 import type { EngineClient } from "./engine/client";
 import type { Jobs } from "./lib/jobs";
 import type { Events } from "./lib/events";
+import type { Quota } from "./lib/quota";
 
 /** Everything a module needs, injected once at startup (and replaced with fakes in tests). */
 export interface Deps {
@@ -24,4 +25,5 @@ export interface Deps {
   mw: AuthMiddleware;
   jobs: Jobs;
   events: Events;
+  quota: Quota;           // shared counters (rate limits, daily AI caps) in Postgres
 }

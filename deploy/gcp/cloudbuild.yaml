@@ -1,0 +1,11 @@
+steps:
+  - id: api
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "services/api/Dockerfile", "-t", "${_IMAGE_API}:${_TAG}", "."]
+  - id: engine
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["-"]
+    args: ["build", "-f", "services/engine/Dockerfile", "--build-arg", "REQUIRE_FULLTEXT=true", "-t", "${_IMAGE_ENGINE}:${_TAG}", "."]
+images: ["${_IMAGE_API}:${_TAG}", "${_IMAGE_ENGINE}:${_TAG}"]
+options: { machineType: E2_HIGHCPU_8, logging: CLOUD_LOGGING_ONLY }
+timeout: 1800s

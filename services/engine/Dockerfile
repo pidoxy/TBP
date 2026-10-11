@@ -1,5 +1,5 @@
 # Engine v1 — build with the REPO ROOT as context:  docker build -f services/engine/Dockerfile .
-FROM python:3.11-slim-bookworm
+FROM python:3.11-slim-bookworm AS build
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app PIP_NO_CACHE_DIR=1
 WORKDIR /app
@@ -18,17 +18,28 @@ RUN pip install --upgrade pip \
 COPY services/engine/aidcare_pipeline ./aidcare_pipeline
 COPY packages/i18n/redflags ./i18n/redflags
 
-# Knowledge base: built deterministically from the source register. The full-text National Standing Orders extracts are NOT in git
-# (licence permission unverified, docs/14 A1): CI/CD supplies them as data/knowledge/raw/*.txt in the build context for licensed builds.
-# REQUIRE_FULLTEXT=true makes the build fail instead of silently shipping the weaker summary-only index (hit@3 0.68 vs 0.97).
-ARG REQUIRE_FULLTEXT=false
+# Knowledge base: built in a SEPARATE stage so the raw source texts never land in the runtime image's layers — only the built
+# index (/app/kb) is copied across. The full-text extracts are NOT in git (licence permission unverified, docs/14 A1): the deploy
+# supplies data/knowledge/raw/*.txt in the build context (never the PDFs in raw/dl, see .gcloudignore / .dockerignore).
+# REQUIRE_FULLTEXT=true makes the build fail instead of silently shipping the weaker summary-only index.
 COPY services/engine/data/source_documents ./services/engine/data/source_documents
 COPY services/engine/data/medical/idsr_all_diseases_combined ./services/engine/data/medical/idsr_all_diseases_combined
 COPY data/knowledge ./data/knowledge
+ARG REQUIRE_FULLTEXT=false
 RUN python -m aidcare_pipeline.kb.build --repo-root /app --out /app/kb \
-    && if [ "$REQUIRE_FULLTEXT" = "true" ] && ! grep -q '"fulltext"' /app/kb/kb_manifest.json; then echo "REQUIRE_FULLTEXT set but no full-text sources were found in data/knowledge/raw" >&2; exit 1; fi \
-    && rm -rf /app/data/knowledge/raw
+    && if [ "$REQUIRE_FULLTEXT" = "true" ] && ! grep -q '"fulltext' /app/kb/kb_manifest.json; then echo "REQUIRE_FULLTEXT set but no full-text sources were found in data/knowledge/raw" >&2; exit 1; fi
+
+FROM python:3.11-slim-bookworm AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng poppler-utils libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /usr/local /usr/local
+COPY --from=build /app/aidcare_pipeline ./aidcare_pipeline
+COPY --from=build /app/i18n ./i18n
+COPY --from=build /app/kb ./kb
 ENV REDFLAG_LEXICON_PATH=/app/i18n/redflags/lexicon.json \
+    RULES_PATH=/app/i18n/redflags/rules.json \
     PHRASEBANK_PATH=/app/i18n/redflags/phrasebank.json \
     KB_LEXICAL_DIR=/app/kb
 

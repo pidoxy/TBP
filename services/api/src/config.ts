@@ -34,7 +34,10 @@ const Schema = z.object({
   RATE_LIMIT_ENABLED: bool.default("true"),
   PUBLIC_TRIAGE_ENABLED: bool.default("true"),
   PUBLIC_TRIAGE_PER_IP_10MIN: z.coerce.number().int().default(20),
-  PUBLIC_TRIAGE_DAILY_CAP: z.coerce.number().int().default(3000),   // spend cap: total anonymous AI turns per UTC day, all callers
+  PUBLIC_TRIAGE_DAILY_CAP: z.coerce.number().int().default(3000),
+  ORG_DAILY_AI_TURNS: z.coerce.number().int().default(2000),        // per organisation per UTC day: a runaway client or stolen login cannot run up the AI bill
+  WS_IDLE_MINUTES: z.coerce.number().int().default(15),
+  WS_SWEEP_SECONDS: z.coerce.number().int().default(30),          // revoked sessions are dropped within this; one batched query per sweep           // server drops sockets with no client activity (each open socket keeps an instance billed)   // spend cap: total anonymous AI turns per UTC day, all callers
   FEATURE_PUBLIC_PERSISTENCE: bool.default("false"),
   FEATURE_CROSS_LANGUAGE: bool.default("false"),
   MAX_UPLOAD_BYTES: z.coerce.number().int().default(10 * 1024 * 1024),
