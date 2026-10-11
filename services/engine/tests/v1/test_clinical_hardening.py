@@ -76,3 +76,11 @@ def test_severe_bp_in_pregnancy_is_a_deterministic_alert_and_triage_floor(api):
     assert "RF-BP-SEVERE-PREGNANCY" in r["meta"]["redFlags"] and any("165/112" in a for a in r["rule_alerts"])
     s = api.post("/v1/safety/check", json={"text": "28 weeks pregnant, BP 165/112"}).json()
     assert s["floor"] == "URGENT"
+
+
+def test_allergy_aware_mentions_are_not_conflicts_but_suggestions_are():
+    assert allergy_terms_in("sulfa drugs", "Antihypertensives: avoid sulfa-containing diuretics given the sulfa allergy.") == []
+    assert allergy_terms_in("penicillin", "Patient is allergic to penicillin; consider macrolides.") == []
+    assert allergy_terms_in("penicillin", "Contraindicated: amoxicillin.") == []
+    assert allergy_terms_in("penicillin", "Consider amoxicillin for pneumonia.") == ["penicillin (amoxicillin)"]
+    assert allergy_terms_in("sulfa", "Give cotrimoxazole. Note sulfa allergy.") == ["sulfa (cotrimoxazole)"]   # suggested, then mentioned: still a conflict

@@ -41,12 +41,27 @@ def _expand(token: str) -> tuple[str, ...]:
     return drugs + ((token,) if len(token) >= 4 else ())
 
 
+_AWARE = re.compile(r"(allerg\w*|avoid\w*|contraindicat\w*|sensitiv\w*|intoleran\w*|do not (?:give|use)|not (?:to be )?given|history of|reaction to)[^.;]{0,40}$")
+
+
+def _suggested(hay: str, drug: str) -> bool:
+    """True when the drug is mentioned as something to use, not only in an allergy-aware phrase ('avoid sulfa given the allergy')."""
+    for m in re.finditer(re.escape(drug), hay):
+        before = hay[max(0, m.start() - 60): m.start()]
+        after = hay[m.end(): m.end() + 25]
+        if _AWARE.search(before) or re.match(r"[^.;]{0,20}(allerg|sensitiv|intoleran)", after):
+            continue
+        return True
+    return False
+
+
 def allergy_terms_in(allergies: str | None, *texts: str) -> list[str]:
-    """Allergy words from the patient record (or drugs of the same class) that appear in generated text (FR-TRI-05 / FR-CLN-06)."""
+    """Allergy words from the patient record (or drugs of the same class) suggested in generated text (FR-TRI-05 / FR-CLN-06).
+    Mentions inside allergy-aware phrases ('avoid', 'allergic to', 'contraindicated') are not conflicts; anything else is."""
     hay = " " + " ".join(texts).lower() + " "
     out = []
     for a in _allergy_tokens(allergies):
-        found = [d for d in _expand(a) if d in hay]
+        found = [d for d in _expand(a) if d in hay and _suggested(hay, d)]
         hit = max(found, key=len) if found else None          # report the most specific name found
         if hit: out.append(a if hit.strip() == a else f"{a} ({hit.strip()})")
     return list(dict.fromkeys(out))

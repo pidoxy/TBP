@@ -5,7 +5,7 @@ test.describe("consultation (health worker)", () => {
   test.beforeEach(async ({ page }) => { await page.goto("/app"); });
 
   test("guided English triage ends in a labelled result, with Listen, report and referral note", async ({ page }) => {
-    await page.getByRole("link", { name: /Amina Bello/ }).last().click();
+    await page.locator('a[href^="/app/patients/"]', { hasText: "Amina Bello" }).first().click();
     await page.getByRole("button", { name: "Start triage" }).click();
     await page.getByRole("button", { name: "Create" }).click();
     await expect(page).toHaveURL(/\/app\/consultations\//);
@@ -32,7 +32,7 @@ test.describe("consultation (health worker)", () => {
   });
 
   test("a mixed-language emergency is Act now, with official guidance and a destination", async ({ page }) => {
-    await page.getByRole("link", { name: /Amina Bello/ }).last().click();
+    await page.locator('a[href^="/app/patients/"]', { hasText: "Amina Bello" }).first().click();
     await page.getByRole("button", { name: "Start triage" }).click();
     await page.getByLabel("Language", { exact: true }).selectOption("MIXED");
     await page.getByRole("button", { name: "Create" }).click();
