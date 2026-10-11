@@ -5,6 +5,7 @@ import { OctagonAlert, Phone, RotateCcw, Share2, TriangleAlert, CircleCheck } fr
 import { Logo } from '@/components/core/AppShell';
 import { Alert, Button, Spinner, Textarea, cx } from '@/components/core/ui';
 import { useLang } from '@/lib/lang';
+import { MIXED_ENABLED } from '@/lib/languages';
 import { UI_LANGS, type UiLang } from '@/lib/i18n';
 import { publicTriage, readAck, shareText, writeAck, type PubLang, type PubReply, type PubTurn } from '@/lib/publicTriage';
 
@@ -55,7 +56,7 @@ export default function PublicTriage() {
           <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{t('pub.lang.title')}</h1>
           <div className="flex flex-col gap-2.5" role="group" aria-label={t('pub.lang.title')}>
             {UI_LANGS.map((l) => <Button key={l.code} size="cta" variant="secondary" onClick={() => { setLang(l.code); setMixed(false); setStep('ask'); }}>{l.label}</Button>)}
-            <Button size="cta" variant="secondary" onClick={() => { setMixed(true); setStep('ask'); }}>{t('pub.lang.mixed')}</Button>
+            {MIXED_ENABLED && <Button size="cta" variant="secondary" onClick={() => { setMixed(true); setStep('ask'); }}>{t('pub.lang.mixed')}</Button>}
           </div>
         </>)}
 

@@ -138,3 +138,5 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | 2026-10-09 | OQ-07 resolved: deploy as `aidcare.pidoxy.com` subdomain |
 | 2026-10-09 | OQ-01 resolved by owner: continue without Mongo data; WP-30 deferred |
 | 2026-10-09 | Phase 0 started locally: `.gitignore` hardened (WP-03), branch `core/2.0`, CI skeleton (WP-04) |
+| 2026-10-11 | Engine LLM switched to gpt-5.6-luna (local-language benchmark, eval/language); gpt-4o-mini kept as fallback |
+| 2026-10-11 | Owner: leave out the "Mixed (auto)" language setting for now. Switched off by default (API `ENABLE_MIXED_LANGUAGE`, web `NEXT_PUBLIC_ENABLE_MIXED_LANGUAGE`); existing MIXED consultations keep working; red-flag detection still reads every language in any message |

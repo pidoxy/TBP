@@ -96,6 +96,7 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
       if (!p.success) return fail(socket, undefined, new AppError("VALIDATION_FAILED", "Invalid payload"));
       try {
         const c = await loadConsultation(d, { auth }, p.data.consultationId, { messages: true });
+        if (p.data.languageSetting === "MIXED" && c.languageSetting !== "MIXED" && !d.cfg.ENABLE_MIXED_LANGUAGE) throw new AppError("VALIDATION_FAILED", "Mixed language is not available yet; choose one language");
         const u = await db.consultation.update({ where: { id: c.id, organizationId: auth.orgId }, data: { languageSetting: p.data.languageSetting } });
         await audit(pseudoReq(socket, auth), { action: "consultation.update", entityType: "consultation", entityId: c.id, metadata: { fields: ["languageSetting"] } });
         ns.to(`c:${c.id}`).emit("consultationUpdated", { id: c.id, languageSetting: u.languageSetting, title: u.title });

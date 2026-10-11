@@ -21,7 +21,7 @@ export const firstPatientId = async (page: Page) => (await api(page, "GET", "/pa
 /** A consultation with one completed emergency turn, created through the API. */
 export async function emergencyConsultation(page: Page) {
   const pid = await firstPatientId(page);
-  const c = await api(page, "POST", "/consultations", { patientId: pid, mode: "TRIAGE", languageSetting: "MIXED" });
+  const c = await api(page, "POST", "/consultations", { patientId: pid, mode: "TRIAGE", languageSetting: "PCM" });
   await api(page, "POST", `/consultations/${c.id}/turns`, { clientMsgId: `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text: "abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning", inputType: "TEXT" });
   return c.id as string;
 }

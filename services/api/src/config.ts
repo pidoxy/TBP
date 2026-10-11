@@ -33,6 +33,7 @@ const Schema = z.object({
   LOG_LEVEL: z.string().default("info"),
   RATE_LIMIT_ENABLED: bool.default("true"),
   PUBLIC_TRIAGE_ENABLED: bool.default("true"),
+  ENABLE_MIXED_LANGUAGE: bool.default("false"),   // "Mixed (auto)" language setting: off for now (owner, 2026-10-11); existing MIXED consultations keep working
   PUBLIC_TRIAGE_PER_IP_10MIN: z.coerce.number().int().default(20),
   PUBLIC_TRIAGE_DAILY_CAP: z.coerce.number().int().default(3000),
   ORG_DAILY_AI_TURNS: z.coerce.number().int().default(2000),        // per organisation per UTC day: a runaway client or stolen login cannot run up the AI bill

@@ -59,7 +59,7 @@ R: dict[str, tuple[str, str]] = {
  "FR-LANG-09": ("EXT", f"static phrase bank used everywhere ({E}safety/, {E}v1/test_rules_integration.py); native review pending"),
  "FR-LANG-10": ("TODO", "P1: behind FEATURE_CROSS_LANGUAGE (off); not built"), "FR-LANG-11": ("DONE", f"{E}safety/ (normalisation, diacritics)"),
  "FR-LANG-12": ("TODO", "P2"),
- "FR-MIX-01": ("DONE", f"{EV}public.spec.ts, {EV}consultation.spec.ts"), "FR-MIX-02": ("DONE", f"{E}v1/test_lang_speech.py"), "FR-MIX-03": ("DONE", f"{E}v1/test_lang_speech.py"),
+ "FR-MIX-01": ("OFF", "built; switched off by owner 2026-10-11 (ENABLE_MIXED_LANGUAGE / NEXT_PUBLIC_ENABLE_MIXED_LANGUAGE); services/api/test/mixed-flag.test.ts"), "FR-MIX-02": ("DONE", f"{E}v1/test_lang_speech.py"), "FR-MIX-03": ("DONE", f"{E}v1/test_lang_speech.py"),
  "FR-MIX-04": ("EXT", "recall 1.00 on 42 engineer-authored phrasings (eval/mixed/run.py); needs a clinician-authored unseen set"),
  "FR-MIX-05": ("DONE", f"{E}v1/test_lang_speech.py"), "FR-MIX-06": ("DONE", f"{E}v1/test_engine_v1.py (care note English + original text)"),
  "FR-MIX-07": ("DONE", f"{A}turns.test.ts (LLM down + red flag => rule-only RED; never ROUTINE)"),
@@ -112,7 +112,7 @@ def prd_rows() -> dict[str, tuple[str, str]]:
         out[m.group(1)] = (pr, re.sub(r"\*\*|`", "", cells[0])[:110])
     return out
 
-LABEL = {"DONE": "Done", "PARTIAL": "Partial", "TODO": "Not started", "EXT": "Built, needs owner"}
+LABEL = {"DONE": "Done", "PARTIAL": "Partial", "TODO": "Not started", "EXT": "Built, needs owner", "OFF": "Built, switched off"}
 
 def render() -> str:
     rows = prd_rows(); ids = prd_ids()

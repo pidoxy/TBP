@@ -31,10 +31,10 @@ test.describe("consultation (health worker)", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^(🔴|🟡|🟢) \*/);
   });
 
-  test("a mixed-language emergency is Act now, with official guidance and a destination", async ({ page }) => {
+  test("a code-switched emergency (Pidgin setting, Hausa words) is Act now, with official guidance and a destination", async ({ page }) => {
     await page.locator('a[href^="/app/patients/"]', { hasText: "Amina Bello" }).first().click();
     await page.getByRole("button", { name: "Start triage" }).click();
-    await page.getByLabel("Language", { exact: true }).selectOption("MIXED");
+    await page.getByLabel("Language", { exact: true }).selectOption("PCM");
     await page.getByRole("button", { name: "Create" }).click();
     await page.getByRole("button", { name: "Type" }).click();
     await page.getByPlaceholder("Describe the symptoms…").fill("abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning");
@@ -71,7 +71,7 @@ test.describe("consultation (health worker)", () => {
 
   test("voice: the transcript is editable before it is sent, and the message says it was spoken", async ({ page }) => {
     const pid = await firstPatientId(page);
-    const c = await api(page, "POST", "/consultations", { patientId: pid, mode: "TRIAGE", languageSetting: "MIXED" });
+    const c = await api(page, "POST", "/consultations", { patientId: pid, mode: "TRIAGE", languageSetting: "PCM" });
     await page.route("**/consultations/*/audio", (route) => route.fulfill({ json: { transcript: "mama no dey well, ta yi zazzabi", asr: { provider: "sahara", model: "m", latencyMs: 1800, fallbackUsed: false } } }));
     await page.goto(`/app/consultations/${c.id}`);
     await page.getByRole("button", { name: "Speak" }).click();

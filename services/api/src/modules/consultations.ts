@@ -35,10 +35,13 @@ export function consultationRoutes(d: Deps): Router {
   const { db, mw, audit, engine, cfg, events } = d;
   const a = mw.authenticate;
   const turns = makeTurnService(d);
+  // New MIXED settings are refused while the feature is off; a consultation already set to MIXED keeps it.
+  const mixedOff = (v?: string) => { if (v === "MIXED" && !cfg.ENABLE_MIXED_LANGUAGE) throw invalid("Mixed language is not available yet; choose one language", [{ path: "languageSetting", issue: "disabled" }]); };
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: cfg.MAX_UPLOAD_BYTES, files: 1 } });
 
   r.post("/consultations", a, mw.csrf, validate({ body: z.object({ patientId: z.string().uuid(), mode: z.enum(["TRIAGE", "CLINICAL"]), languageSetting: setting.default("EN") }) }),
     asyncHandler(async (req, res) => {
+      mixedOff(req.body.languageSetting);
       const perm = req.body.mode === "TRIAGE" ? "consultations.create.triage" : "consultations.create.clinical";
       if (!can(req.auth!.role, perm)) throw forbidden(`Your role cannot start a ${req.body.mode.toLowerCase()} consultation`);
       const patient = await db.patient.findFirst({ where: { id: req.body.patientId, organizationId: req.auth!.orgId } });
@@ -91,6 +94,7 @@ export function consultationRoutes(d: Deps): Router {
   r.patch("/consultations/:id", a, mw.csrf, validate({ params: idParam, body: z.object({ title: z.string().min(1).max(160).optional(), languageSetting: setting.optional() }).strict() }), asyncHandler(async (req, res) => {
     const c = await loadConsultation(d, req, (req.params.id as string), { messages: true });
     if (c.status === "COMPLETED") throw new AppError("CONFLICT", "Consultation is completed");
+    if (req.body.languageSetting !== c.languageSetting) mixedOff(req.body.languageSetting);
     const u = await db.consultation.update({ where: { id: c.id, organizationId: req.auth!.orgId }, data: req.body });
     await audit(req, { action: "consultation.update", entityType: "consultation", entityId: c.id, metadata: { fields: Object.keys(req.body) } });
     events.emitToRoom(c.id, "consultationUpdated", { id: c.id, languageSetting: u.languageSetting, title: u.title });

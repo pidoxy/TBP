@@ -9,11 +9,11 @@ import { Alert, Badge, Button, Card, EmptyState, ErrorAlert, Field, Modal, Selec
 import { ageYM } from '@/lib/format';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
+import { languageOptions } from '@/lib/languages';
 import { useT } from '@/lib/lang';
 import type { Consultation, DocumentRow, LanguageSetting, Page, Patient } from '@/lib/types';
 import { useAsync } from '@/lib/useAsync';
 
-const LANGS: LanguageSetting[] = ['EN', 'PCM', 'HA', 'YO', 'IG', 'MIXED'];
 const docTone = (s: string) => (s === 'COMPLETED' ? 'green' : s === 'FAILED' ? 'red' : 'amber') as 'green' | 'red' | 'amber';
 
 export default function PatientPage() {
@@ -124,7 +124,7 @@ export default function PatientPage() {
         <Modal title={t(starting === 'TRIAGE' ? 'patient.startTriage' : 'patient.startClinical')} onClose={() => setStarting(null)}>
           <div className="flex flex-col gap-4">
             {startErr && <Alert>{startErr.message}</Alert>}
-            <Field label={t('consult.language')} htmlFor="lang"><Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as LanguageSetting)}>{LANGS.map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>
+            <Field label={t('consult.language')} htmlFor="lang"><Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as LanguageSetting)}>{languageOptions().map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>
             <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setStarting(null)}>{t('common.cancel')}</Button><Button onClick={start}>{t('common.create')}</Button></div>
           </div>
         </Modal>)}

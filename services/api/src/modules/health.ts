@@ -16,7 +16,8 @@ export function healthRoutes(d: Deps): Router {
   }));
   r.get("/config", (_req, res) => {
     res.json({
-      languages: ["EN", "HA", "YO", "IG", "PCM", "MIXED"],
+      languages: ["EN", "HA", "YO", "IG", "PCM", ...(d.cfg.ENABLE_MIXED_LANGUAGE ? ["MIXED"] : [])],
+      mixedLanguage: d.cfg.ENABLE_MIXED_LANGUAGE,
       featureFlags: { crossLanguage: d.cfg.FEATURE_CROSS_LANGUAGE, publicPersistence: d.cfg.FEATURE_PUBLIC_PERSISTENCE },
       limits: { maxUploadBytes: d.cfg.MAX_UPLOAD_BYTES },
     });

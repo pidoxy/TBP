@@ -11,6 +11,7 @@ import { ClinicalResult, TriageResult } from '@/components/core/results';
 import { Alert, Button, ErrorAlert, Field, Modal, Select, Spinner } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
+import { languageOptions } from '@/lib/languages';
 import { useT } from '@/lib/lang';
 import type { Chat, Consultation, LanguageSetting, Page, Patient } from '@/lib/types';
 import { useRoom } from '@/lib/useRoom';
@@ -18,7 +19,6 @@ import { speech } from '@/lib/speechClient';
 import { readAutoplay, writeAutoplay } from '@/lib/autoplay';
 import type { VoiceResult } from '@/components/core/VoiceInput';
 
-const LANGS: LanguageSetting[] = ['EN', 'PCM', 'HA', 'YO', 'IG', 'MIXED'];
 const newId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const ageLabel = (dob: string) => { const d = new Date(dob); const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return `${Math.max(0, a)} y`; };
 
@@ -153,7 +153,7 @@ export default function ConsultationPage() {
             <Modal title={t('consult.menu')} onClose={() => setMenu(false)}>
               <div className="flex flex-col gap-4">
                 <Link href={`/app/patients/${patient.id}`} className="inline-flex min-h-12 items-center rounded-md border-[1.5px] border-line-strong px-4 font-semibold text-brand-800">{t('consult.patientRecord')}</Link>
-                {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{LANGS.map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
+                {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{languageOptions(c.languageSetting).map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
                 {canChat && c.mode === 'TRIAGE' && (
                   <label className="flex min-h-12 items-center gap-3 text-base font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-800" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); writeAutoplay(e.target.checked); if (!e.target.checked) speech().stop(); }} />{t('consult.autoplay')}</label>)}
                 {can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}

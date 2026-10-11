@@ -38,6 +38,7 @@ export function publicRoutes(d: Deps): Router {
 
   r.post("/public/triage", (_q, _s, n) => (cfg.PUBLIC_TRIAGE_ENABLED ? n() : n(new AppError("NOT_FOUND", "Not available"))), perIp, validate({ body: Body }), asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof Body>;
+    if (b.language === "MIXED" && !cfg.ENABLE_MIXED_LANGUAGE) throw new AppError("VALIDATION_FAILED", "Mixed language is not available yet; choose one language");
     const reqId = String(req.id);
     const setting = b.language.toLowerCase() as LanguageSetting;
     const allText = [b.text, ...b.history.filter((h) => h.role === "user").map((h) => h.text)].join(" . ");

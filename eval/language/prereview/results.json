@@ -1,0 +1,6090 @@
+{
+"0128232f1e5a66718376": {
+"back_translation": "Thank you — the report has been sent.",
+"confidence": 0.96,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"01f7a3957697c37d9fa8": {
+"back_translation": "Go.",
+"confidence": 0.78,
+"issue": "Standalone “Go” is not exactly “Go to”; it may be incomplete as a label.",
+"n": 5,
+"suggestion": "Go to",
+"verdict": "partial"
+},
+"02559a4dddd940b233cc": {
+"back_translation": "hot body",
+"confidence": 0.99,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"02fe86730e511c3ca1ab": {
+"back_translation": "Advice/counsel.",
+"confidence": 0.74,
+"issue": "Means advice rather than consultations/sessions.",
+"n": 17,
+"suggestion": "Nkwurịta ndụmọdụ",
+"verdict": "partial"
+},
+"0374137c10431532f233": {
+"back_translation": "the heart/chest is causing me pain",
+"confidence": 0.88,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"03b33e3d9973f205b8de": {
+"back_translation": "breathing problem",
+"confidence": 0.96,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"03f418370f5dc371d30e": {
+"back_translation": "body is hot",
+"confidence": 0.99,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"03fa85193604dfeb1de7": {
+"back_translation": "He/she wants to kill himself/herself.",
+"confidence": 0.98,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"0424cf22034086dbbf70": {
+"back_translation": "Or write/type or say another answer below.",
+"confidence": 0.96,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"05947c7c2f600e244802": {
+"back_translation": "Care at home",
+"confidence": 0.94,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"06280e1e1b3ee5eeb79a": {
+"back_translation": "he/she swallowed poison",
+"confidence": 0.98,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"064c62719e37b2fd9153": {
+"back_translation": "It has been taken to the doctor — the doctors have been notified.",
+"confidence": 0.86,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"06bd27400e2f472e4508": {
+"back_translation": "Continue monitoring/caring, check again if it worsens.",
+"confidence": 0.9,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"0778726de46e142ba25d": {
+"back_translation": "weakness/injury on one side",
+"confidence": 0.78,
+"issue": "Can mean weakness, but also means injury/wound; body side is not explicit.",
+"n": 13,
+"suggestion": "gefe ɗaya na jiki ya yi rauni",
+"verdict": "partial"
+},
+"07b208199dd04cc7e233": {
+"back_translation": "pregnant woman is bleeding",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"07e681ff030f8327cf38": {
+"back_translation": "diarrhoeic stomach / running stomach",
+"confidence": 0.94,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"08bfa543722865842774": {
+"back_translation": "Sign out",
+"confidence": 0.92,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"08bfeead1e475c6f7271": {
+"back_translation": "Try again.",
+"confidence": 0.95,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"0962f7c9e5fb7dbb9293": {
+"back_translation": "It is possible to care for him/her at home. Return if it gets worse.",
+"confidence": 0.93,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"0a284971ba5ed6fb9be9": {
+"back_translation": "Go out / exit",
+"confidence": 0.87,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"0a4cf916f0e48226a353": {
+"back_translation": "How severe is it? Is it getting worse?",
+"confidence": 0.95,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"0a96d08adbedd1279b6f": {
+"back_translation": "Send hospital / send to hospital.",
+"confidence": 0.78,
+"issue": "Unnatural/elliptical and specifically suggests sending to hospital rather than general referral.",
+"n": 19,
+"suggestion": "Tura zuwa asibiti",
+"verdict": "partial"
+},
+"0ae57ef01b9bb27eb753": {
+"back_translation": "He is being caught/affected by epilepsy/fits.",
+"confidence": 0.87,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"0bc0b2f2999257b99e0d": {
+"back_translation": "Speak.",
+"confidence": 0.96,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"0c918b5b960e1b48ddc5": {
+"back_translation": "Government guidance.",
+"confidence": 0.84,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"0c932d02a8c989d0ca34": {
+"back_translation": "Send.",
+"confidence": 0.99,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"0ceb7d9c376d7627b633": {
+"back_translation": "he/she drank poison",
+"confidence": 0.96,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"0cee9303cf85c56fc8dc": {
+"back_translation": "he/she did not wake",
+"confidence": 0.72,
+"issue": "Plausible for unconsciousness, but also a common ordinary statement about sleep.",
+"n": 2,
+"suggestion": "e no dey wake up",
+"verdict": "partial"
+},
+"0cfd856347ccedec77c9": {
+"back_translation": "Go to the first hospital or the nearest hospital.",
+"confidence": 0.68,
+"issue": "'Ụlọ ọgwụ mbụ' sounds like 'first hospital,' not primary health centre; clinic is not clearly expressed.",
+"n": 12,
+"suggestion": "Gaa n’ụlọ ọrụ ahụike mbụ ma ọ bụ klinik kacha nso.",
+"verdict": "partial"
+},
+"0d4edd377a5dd38c02b0": {
+"back_translation": "I do not have the ability to breathe.",
+"confidence": 0.96,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"0d94639abfa175dc0834": {
+"back_translation": "he/she is not answering",
+"confidence": 0.8,
+"issue": "Can mean not answering calls/questions, not necessarily medically unresponsive.",
+"n": 8,
+"suggestion": "e no dey respond at all",
+"verdict": "partial"
+},
+"0dec49bb508ead6e9b54": {
+"back_translation": "This is urgent/an emergency. Take the patient to the hospital today.",
+"confidence": 0.97,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"0e50678512a3d645e159": {
+"back_translation": "Do you have other things, such as fever, vomiting or difficulty breathing?",
+"confidence": 0.88,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"0e81ca81a96b62c3e266": {
+"back_translation": "Regular/normal/usual.",
+"confidence": 0.82,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"0ecc5e7d8d970462271a": {
+"back_translation": "First hospital / primary hospital.",
+"confidence": 0.7,
+"issue": "Could be read as “the first hospital,” not clearly a primary health centre.",
+"n": 14,
+"suggestion": "Ụlọ ọrụ ahụike mbụ",
+"verdict": "partial"
+},
+"0f07941597d75b25af04": {
+"back_translation": "they do not know themselves",
+"confidence": 0.86,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"0f10f8bb12e490d260ab": {
+"back_translation": "Convulsion/fits is catching/gripping.",
+"confidence": 0.86,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"0f8ebcbf730f7260e695": {
+"back_translation": "Go to a general hospital or district hospital.",
+"confidence": 0.94,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"0ff78279b5b964e7b9b6": {
+"back_translation": "Or write/type or say another answer below.",
+"confidence": 0.88,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"10121075c153ec3262f7": {
+"back_translation": "the chest is entering inward",
+"confidence": 0.86,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"101d0cbbaff84cb7e26b": {
+"back_translation": "We could not prepare/arrange the report.",
+"confidence": 0.91,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"102ba4934919af305dcf": {
+"back_translation": "Danger/warning signs that were seen/found.",
+"confidence": 0.96,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"10f265f34f614debf39e": {
+"back_translation": "mouth is cut on one side",
+"confidence": 0.62,
+"issue": "Odd phrasing; 'cut' can sound like an injury/wound rather than drooping or twisting.",
+"n": 2,
+"suggestion": "mouth bend one side",
+"verdict": "partial"
+},
+"113b42046a2236e4da53": {
+"back_translation": "Go see a health worker soon.",
+"confidence": 0.96,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"115a4b3984c4c4fd536a": {
+"back_translation": "Take/carry it to the doctor.",
+"confidence": 0.78,
+"issue": "Conveys escalation, but wording is a bit incomplete/awkward and says doctor rather than clinician.",
+"n": 0,
+"suggestion": "Gbé e lọ sọ́dọ̀ oníṣẹ́ ìlera",
+"verdict": "partial"
+},
+"11773eb01ea6e89b2f9b": {
+"back_translation": "Cancel/abort.",
+"confidence": 0.96,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"119b9849cdd85e2c15a6": {
+"back_translation": "How is its severity? Is it getting worse?",
+"confidence": 0.96,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"11ddd1f65db83a0c3c14": {
+"back_translation": "he/she is not conscious",
+"confidence": 0.95,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"122a6d588f123613cf92": {
+"back_translation": "I want to die.",
+"confidence": 0.96,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"123ae87d1a979c865a02": {
+"back_translation": "Download/save the report (PDF).",
+"confidence": 0.88,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"12671e61a5cc19051032": {
+"back_translation": "It has finished.",
+"confidence": 0.95,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"127c4b2c6bfbbc5e0070": {
+"back_translation": "Voice recording is not available on this browser. Please write/type.",
+"confidence": 0.96,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"1289709b15d1705f84d6": {
+"back_translation": "he/she drank poison",
+"confidence": 0.95,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"12be88866eaa53851a0c": {
+"back_translation": "body cold",
+"confidence": 0.9,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"133885882e1660318aee": {
+"back_translation": "Breath is hard for me.",
+"confidence": 0.78,
+"issue": "Understandable as difficulty breathing, but the phrasing is a bit unnatural; 'breathing dey hard me' is clearer.",
+"n": 15,
+"suggestion": "breathing dey hard me",
+"verdict": "partial"
+},
+"14466530166e0cdd13f9": {
+"back_translation": "Note for the assistant.",
+"confidence": 0.87,
+"issue": "Singular 'Note' instead of plural 'Notes'.",
+"n": 5,
+"suggestion": "Notes for di assistant",
+"verdict": "partial"
+},
+"1469e62a638bc803e6ca": {
+"back_translation": "It is not too urgent.",
+"confidence": 0.88,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"148aafcf74b4e427d55b": {
+"back_translation": "Specialists' hospital",
+"confidence": 0.95,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"14e7241c0ac5b8089644": {
+"back_translation": "We did not find a procedure/guideline that matches it.",
+"confidence": 0.76,
+"issue": "Conveys no matching protocol/guideline, but does not clearly say “standing order.”",
+"n": 0,
+"suggestion": "A kò rí àṣẹ ìtọ́jú tí a ti ṣètò tẹ́lẹ̀ tó bá a mu.",
+"verdict": "partial"
+},
+"154f8e87911ab3d7c50d": {
+"back_translation": "he/she cannot lift the hand",
+"confidence": 0.74,
+"issue": "Can be a stroke sign, but it does not specify one-sided weakness and could be due to injury.",
+"n": 12,
+"suggestion": "e no fit lift one hand",
+"verdict": "partial"
+},
+"15b7752447245dedfe1b": {
+"back_translation": "snake has bite / snake did bite",
+"confidence": 0.82,
+"issue": "Uses Hausa noun/incorrect verb form; understandable but not natural as phrased.",
+"n": 0,
+"suggestion": "maciji ya cije shi",
+"verdict": "partial"
+},
+"15d3b21e89ff71e0033f": {
+"back_translation": "It does not take/require much speed or haste.",
+"confidence": 0.67,
+"issue": "Awkward, but roughly suggests less urgency.",
+"n": 10,
+"suggestion": "Ọ bụghị ihe dị ngwa nke ukwuu",
+"verdict": "partial"
+},
+"1729f9676aa9e9e34b9e": {
+"back_translation": "both legs have swollen",
+"confidence": 0.96,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"17d458e5f7a4150b7c67": {
+"back_translation": "head hit the ground",
+"confidence": 0.9,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"185ae74f6c1903b08261": {
+"back_translation": "snake bit",
+"confidence": 0.88,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"18f03ee4087977ce8d95": {
+"back_translation": "She wants to kill herself.",
+"confidence": 0.99,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"193c054bd8c7e2294aea": {
+"back_translation": "Speak",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"1989299ccbde140934fa": {
+"back_translation": "hot body",
+"confidence": 0.99,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"19b85e5034cf7ce39fce": {
+"back_translation": "mouth is twisting",
+"confidence": 0.86,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"1ad2d1ec350ed6f65196": {
+"back_translation": "his/her eyes have entered inside",
+"confidence": 0.9,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"1ae8cb1411a5935c1af0": {
+"back_translation": "Take care / pay attention.",
+"confidence": 0.74,
+"issue": "Less specific than “monitor”; it can mean care for rather than observe/track.",
+"n": 19,
+"suggestion": "Sa ido",
+"verdict": "partial"
+},
+"1b40ae2eef8c6684bfab": {
+"back_translation": "he/she is sleeping a lot/too much",
+"confidence": 0.88,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"1b85eaa62836c048d898": {
+"back_translation": "Please see a health worker or go to hospital soon.",
+"confidence": 0.82,
+"issue": "It omits 'nearest' and says hospital rather than nearest clinic, though the care-seeking instruction is close.",
+"n": 13,
+"suggestion": "Don Allah ka je wurin ma'aikacin lafiya ko ka je cibiyar lafiya mafi kusa nan ba da jimawa ba.",
+"verdict": "partial"
+},
+"1bb8b860c0e1af1fa155": {
+"back_translation": "Keep watching/guarding it/him/her.",
+"confidence": 0.74,
+"issue": "Conveys watching, but sounds a bit odd for clinical “Monitor.”",
+"n": 12,
+"suggestion": "Máa ṣàkíyèsí rẹ̀",
+"verdict": "partial"
+},
+"1c12f721cf45cfb242cf": {
+"back_translation": "he/she does not suck",
+"confidence": 0.99,
+"issue": "This means not sucking/breastfeeding, not fever or hot/cold body.",
+"n": 7,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"1d6e7e7a8d5a35ff7025": {
+"back_translation": "his chest is hurting",
+"confidence": 0.93,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"1dff4f5a8bfa52853727": {
+"back_translation": "It is only advice/guidance — not an investigation/examination.",
+"confidence": 0.83,
+"issue": "“Bincike” means investigation/examination more than diagnosis.",
+"n": 2,
+"suggestion": "Shawara ce kawai — ba ganewar cuta ba.",
+"verdict": "partial"
+},
+"1e85d3e4d584f3e99489": {
+"back_translation": "Continue checking.",
+"confidence": 0.88,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"20335bc2d013b5f793f9": {
+"back_translation": "Start the check-up",
+"confidence": 0.78,
+"issue": "“Check-up” is a general examination, not specifically triage/prioritization.",
+"n": 17,
+"suggestion": "Start di triage",
+"verdict": "partial"
+},
+"2071c4422ab5930ed09b": {
+"back_translation": "blood is coming out nonstop",
+"confidence": 0.97,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"20a56d7735ed69c96336": {
+"back_translation": "Go specialist hospital or teaching hospital.",
+"confidence": 0.86,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"20b89754540e5a0845c9": {
+"back_translation": "Try again",
+"confidence": 0.98,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"212fdfb4fd79aef05d15": {
+"back_translation": "We do not save what you wrote. It is processed through AI service/work to give guidance.",
+"confidence": 0.9,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"21638f5ea655c8686b25": {
+"back_translation": "not opening eye/eyes",
+"confidence": 0.78,
+"issue": "Suggests reduced responsiveness, but does not by itself clearly mean unconsciousness.",
+"n": 13,
+"suggestion": "e no dey open eye or respond",
+"verdict": "partial"
+},
+"21a68187468b2bd52f50": {
+"back_translation": "she is vomiting blood",
+"confidence": 0.99,
+"issue": "This describes vomiting blood, not a rigid/hard abdomen.",
+"n": 12,
+"suggestion": "ciki ya yi tauri kamar dutse",
+"verdict": "mismatch"
+},
+"21e0bcff975dc25e481e": {
+"back_translation": "chest pain",
+"confidence": 0.96,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"2202dc098871df6b864f": {
+"back_translation": "he/she drank poison",
+"confidence": 0.98,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"22519da377cd8a97ad82": {
+"back_translation": "he/she fell to the ground",
+"confidence": 0.78,
+"issue": "This says the person fell down; it does not clearly say unconscious or not responding.",
+"n": 16,
+"suggestion": "o maghi onwe ya",
+"verdict": "partial"
+},
+"227a430e7f38ff853ecc": {
+"back_translation": "pregnancy/belly is bleeding",
+"confidence": 0.72,
+"issue": "Can imply a pregnant woman is bleeding, but 'belle' alone is ambiguous as belly/pregnancy and the phrasing is less clear.",
+"n": 12,
+"suggestion": "woman wey get belle dey bleed",
+"verdict": "partial"
+},
+"235be4a2d8165c02f79b": {
+"back_translation": "Of every day / usual",
+"confidence": 0.92,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"239660ab82cbc27b53fe": {
+"back_translation": "Ongoing/continuing.",
+"confidence": 0.88,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"2499ed99316b83db542c": {
+"back_translation": "speech is slurring",
+"confidence": 0.73,
+"issue": "Conveys the idea, but 'slur' is not very natural ordinary Pidgin for many speakers.",
+"n": 5,
+"suggestion": "im talk no clear",
+"verdict": "partial"
+},
+"25d95aae1f1f3f416f37": {
+"back_translation": "his mouth has become crooked/twisted",
+"confidence": 0.91,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"26237822152941d39776": {
+"back_translation": "Guidance of authority/order.",
+"confidence": 0.76,
+"issue": "Close, but “àṣẹ” can mean command/order; not the most natural for “official guidance.”",
+"n": 18,
+"suggestion": "Ìtọ́sọ́nà láti ọ̀dọ̀ aláṣẹ",
+"verdict": "partial"
+},
+"268696a3d8c8873d3250": {
+"back_translation": "pregnant woman is bleeding",
+"confidence": 0.97,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"26a4c2eed9e6c9f86bae": {
+"back_translation": "he/she is not waking",
+"confidence": 0.84,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"26e67fb78109f9556382": {
+"back_translation": "not waking",
+"confidence": 0.7,
+"issue": "Subject is missing and it can sound habitual or ordinary, not necessarily unconsciousness.",
+"n": 10,
+"suggestion": "e no dey wake up",
+"verdict": "partial"
+},
+"27007cd9c4e5966fb578": {
+"back_translation": "Source.",
+"confidence": 0.99,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"2707ad9d91ba881ae982": {
+"back_translation": "Go to",
+"confidence": 0.97,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"274956635e71ef627f2e": {
+"back_translation": "blood is coming out a lot",
+"confidence": 0.94,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"27be75d3cfdcb8096361": {
+"back_translation": "Next question",
+"confidence": 0.99,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"2909b3d8e921d42b8c38": {
+"back_translation": "Write/type instead.",
+"confidence": 0.95,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"29ca1f5ca8e1f266f58c": {
+"back_translation": "is purging / is having diarrhoea",
+"confidence": 0.9,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"29ea9c1cbc7c025a21c3": {
+"back_translation": "Check signs/symptoms.",
+"confidence": 0.93,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"2a4f3be0f3690307ba75": {
+"back_translation": "It has been taken to the doctor",
+"confidence": 0.9,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"2a5120685feb9bee41b3": {
+"back_translation": "he/she fainted",
+"confidence": 0.97,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"2a52ab7bcd07702ac7ba": {
+"back_translation": "I have gotten/had understanding.",
+"confidence": 0.82,
+"issue": "Meaning is close but the phrasing is a bit unnatural for “I understand.”",
+"n": 0,
+"suggestion": "Ó yé mi",
+"verdict": "partial"
+},
+"2a7b0c38e06da5dc5779": {
+"back_translation": "he/she drank Dettol",
+"confidence": 0.98,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"2aa8a6652cf9eed9f03c": {
+"back_translation": "Look at the text below, and correct the mistakes before you send it.",
+"confidence": 0.98,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"2ae89ec3a933e7266fec": {
+"back_translation": "I am pregnant.",
+"confidence": 0.99,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"2b2f88a493305f66f5c1": {
+"back_translation": "he is breathing quickly",
+"confidence": 0.82,
+"issue": "Fast breathing is related but not the same as difficulty breathing and can occur outside an emergency context.",
+"n": 15,
+"suggestion": "numfashi yana masa wahala",
+"verdict": "partial"
+},
+"2b5a05650fd3ba4668c2": {
+"back_translation": "Hot body.",
+"confidence": 0.97,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"2bd1b00112c0828d0650": {
+"back_translation": "he/she is stooling water",
+"confidence": 0.94,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"2c12a40419c0778e0c41": {
+"back_translation": "Please go see a health worker or go to hospital soon.",
+"confidence": 0.84,
+"issue": "It gives the main instruction but omits 'nearest' and uses hospital rather than nearest clinic/health facility.",
+"n": 15,
+"suggestion": "Biko gaa hụ onye ọrụ ahụike ma ọ bụ gaa ụlọ ọgwụ kacha nso n'oge na-adịghị anya.",
+"verdict": "partial"
+},
+"2c40b0fc85f7ab620c4a": {
+"back_translation": "Act right now.",
+"confidence": 0.99,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"2c41cbe47cc6e3f1ecd6": {
+"back_translation": "plenty blood is coming out",
+"confidence": 0.9,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"2c70fc10e872702cd23a": {
+"back_translation": "his/her mouth is crooked/twisted",
+"confidence": 0.93,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"2ca495498a96756bfbc3": {
+"back_translation": "Send",
+"confidence": 0.98,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"2ca73eddcb1c9bbacf71": {
+"back_translation": "Neck does not bend.",
+"confidence": 0.97,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"2cd46856289f0078e936": {
+"back_translation": "It was sent to the doctor.",
+"confidence": 0.84,
+"issue": "Conveys referral to a doctor but is less precise than “escalated.”",
+"n": 8,
+"suggestion": "E bugoro ya n'aka dọkịta",
+"verdict": "partial"
+},
+"2d0ced7d5a4948444876": {
+"back_translation": "Go to the nearest primary health centre or clinic.",
+"confidence": 0.92,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"2d24f20052dcb2d8b50a": {
+"back_translation": "Wants to kill himself.",
+"confidence": 0.94,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"2d4b0d509aa9afb013ff": {
+"back_translation": "Hand over to the doctor.",
+"confidence": 0.9,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"2d4f92d39c1ff54eaa66": {
+"back_translation": "he/she ate poison",
+"confidence": 0.9,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"2d5a0d9da6683a72f1b4": {
+"back_translation": "he swallowed poison",
+"confidence": 0.97,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"2e1759a27add55f42203": {
+"back_translation": "He/she is trembling/shaking.",
+"confidence": 0.82,
+"issue": "Ambiguous; can be ordinary trembling or shivering, not specifically seizure.",
+"n": 13,
+"suggestion": "ọ na-enwe akwụkwụ",
+"verdict": "partial"
+},
+"2e1f46d0a948f7a8f021": {
+"back_translation": "It is guidance only. Confirm it with a qualified health worker.",
+"confidence": 0.96,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"2f3237e85731e72ac507": {
+"back_translation": "pregnant woman is blood / pregnant woman blood",
+"confidence": 0.82,
+"issue": "Ungrammatical/incomplete for 'pregnant woman is bleeding'; it lacks the normal verb for bleeding.",
+"n": 2,
+"suggestion": "aboyun n se eje",
+"verdict": "mismatch"
+},
+"2f71f0462d9e11f5de82": {
+"back_translation": "We do not keep/store what you wrote. AI services are what do/process it to give guidance/advice.",
+"confidence": 0.88,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"2fbe71191833667c01bf": {
+"back_translation": "he/she is convulsing",
+"confidence": 0.98,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"30a3f0f0833d65a2f43b": {
+"back_translation": "Type or speak your answer below.",
+"confidence": 0.93,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"31697231cca052dd4517": {
+"back_translation": "Describe/explain the symptoms…",
+"confidence": 0.96,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"317eb77cc67f21db670d": {
+"back_translation": "loose/runny stool",
+"confidence": 0.78,
+"issue": "Meaning is the right diarrhoea phrase, but standard Yoruba needs ẹ in ìgbẹ́; as written with e it is nonstandard/ambiguous.",
+"n": 0,
+"suggestion": "ìgbẹ́ gbuuru",
+"verdict": "partial"
+},
+"325d9b4dc06bbecd2966": {
+"back_translation": "Decision help only — it is not a disease diagnosis. If it is an emergency, go to the nearest hospital.",
+"confidence": 0.78,
+"issue": "Understood, but “Enyemaka nke mkpebi” is awkward for “decision support,” and “ụlọ ọgwụ” is narrower than health facility.",
+"n": 2,
+"suggestion": "Nkwado mkpebi naanị — ọ bụghị nchọpụta ọrịa. Ọ bụrụ na ọ bụ ihe mberede, gaa n'ebe nlekọta ahụike kacha nso.",
+"verdict": "partial"
+},
+"3289145502393fac77de": {
+"back_translation": "his eyes have gone in/sunk in",
+"confidence": 0.93,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"32c2e92c72607ef51593": {
+"back_translation": "Reconnecting again…",
+"confidence": 0.95,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"32ff98a96b01d8eaa5b8": {
+"back_translation": "Voice recording does not work in this browser. Please write/type.",
+"confidence": 0.94,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"333f8e2f59acc57986f8": {
+"back_translation": "Urgency / hurry",
+"confidence": 0.94,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"33978c0fb96e8afd601c": {
+"back_translation": "Recording it / saving it.",
+"confidence": 0.97,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"340ab3dd129677492d93": {
+"back_translation": "Complete/end the consultation/advice.",
+"confidence": 0.88,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"348ce69a0f253fe5e8d3": {
+"back_translation": "Thank you — the report has been sent.",
+"confidence": 0.9,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"3498536404eb119d0cbc": {
+"back_translation": "Share",
+"confidence": 0.98,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"34ae1d38b31f95681d40": {
+"back_translation": "Try again",
+"confidence": 0.99,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"34c68bbcf583fbfe29b6": {
+"back_translation": "my chest hurts me",
+"confidence": 0.97,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"35156fd2940cf48fa660": {
+"back_translation": "Language.",
+"confidence": 0.92,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"35743436f5ac25d42e55": {
+"back_translation": "heart/chest pain",
+"confidence": 0.78,
+"issue": "Can mean chest/heart pain, but as a short phrase it may also mean heartache/sorrow.",
+"n": 16,
+"suggestion": "obi na-egbu m mgbu",
+"verdict": "partial"
+},
+"358699a423d501f3054b": {
+"back_translation": "his/her strength is finished; he/she is exhausted",
+"confidence": 0.77,
+"issue": "Means exhausted or weak, not specifically very sleepy, unconscious, or hard to wake.",
+"n": 5,
+"suggestion": "ọ na-ehi ụra nke ukwuu; o siri ike ịkpọte ya",
+"verdict": "partial"
+},
+"365ff03332e2b9ac56ca": {
+"back_translation": "This one is urgent. Carry/take the patient to the hospital today.",
+"confidence": 0.96,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"3668a99d0957ba29f8d2": {
+"back_translation": "Listen",
+"confidence": 0.99,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"367c8fa647df9f6cbd8f": {
+"back_translation": "Choose your language.",
+"confidence": 0.99,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"369c1709911f51781298": {
+"back_translation": "heart is doing me/affecting me",
+"confidence": 0.82,
+"issue": "Does not state pain; could mean palpitations, anxiety, or another vague heart feeling.",
+"n": 19,
+"suggestion": "chest dey pain me",
+"verdict": "mismatch"
+},
+"369e4b9a78a6d769ad13": {
+"back_translation": "he/she fell down and fainted",
+"confidence": 0.97,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"36e790606a8548205dd3": {
+"back_translation": "Danger signs found.",
+"confidence": 0.95,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"375b05c9e695553f2d71": {
+"back_translation": "his/her mouth has fallen/collapsed/drooped",
+"confidence": 0.73,
+"issue": "Could suggest drooping, but it is vague/ambiguous without saying to one side.",
+"n": 18,
+"suggestion": "ẹnu rẹ ti yí sí apá kan",
+"verdict": "partial"
+},
+"382f9ff4e9983cbd761b": {
+"back_translation": "More / again / another.",
+"confidence": 0.9,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"383ef550c63a6e3c093e": {
+"back_translation": "Doctor has checked it",
+"confidence": 0.82,
+"issue": "“Doctor” is narrower than “clinician”; a nurse or other clinician may also review.",
+"n": 2,
+"suggestion": "Clinician don check am",
+"verdict": "partial"
+},
+"38b301c141ca32e716af": {
+"back_translation": "pregnant woman is licking/eating blood",
+"confidence": 0.83,
+"issue": "Wrong verb for bleeding in Igbo; would not naturally mean a pregnant woman is bleeding.",
+"n": 7,
+"suggestion": "nwanyi di ime na-agba obara",
+"verdict": "mismatch"
+},
+"38d7e620986391d232a1": {
+"back_translation": "Cancel",
+"confidence": 0.95,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"38e377868b254ab9359e": {
+"back_translation": "Show less.",
+"confidence": 0.98,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"391469dd67b4c15e68c4": {
+"back_translation": "He/she is not breathing.",
+"confidence": 0.9,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"392414903477c40dc375": {
+"back_translation": "We did not find a microphone.",
+"confidence": 0.94,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"3931365f46dc77ad07d2": {
+"back_translation": "eyes have entered inside",
+"confidence": 0.89,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"396776013f24888720fb": {
+"back_translation": "The backup/reserve one was used.",
+"confidence": 0.74,
+"issue": "“Service” is omitted; phrase is vague out of context.",
+"n": 19,
+"suggestion": "an yi amfani da sabis ɗin madadin",
+"verdict": "partial"
+},
+"39c8f9b27cc2f1af4862": {
+"back_translation": "blood is pouring/flowing a lot",
+"confidence": 0.96,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"39d8a961ea582858963e": {
+"back_translation": "he/she cannot drink",
+"confidence": 0.99,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"39e6dc3e6975078c7924": {
+"back_translation": "The chest is going inward.",
+"confidence": 0.84,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"3a051eddf3464e9a314a": {
+"back_translation": "It is going on.",
+"confidence": 0.86,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"3a2505c25e680cf1b62b": {
+"back_translation": "he/she has eaten/finished eating poison",
+"confidence": 0.9,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"3a2c535100cb2ee60cb9": {
+"back_translation": "What to do now",
+"confidence": 0.98,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"3af8527abdacfe449716": {
+"back_translation": "Close the consultation/advice.",
+"confidence": 0.93,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"3b068ab56cb474dac2b5": {
+"back_translation": "We cannot check/look at it now. If it is an emergency, call 112.",
+"confidence": 0.96,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"3b0cea75d30d318ae9b2": {
+"back_translation": "he/she no longer wakes up",
+"confidence": 0.9,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"3b3bad9ee1ca8b3fb137": {
+"back_translation": "Epilepsy/fits.",
+"confidence": 0.78,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"3b64aa060e687b94b436": {
+"back_translation": "Emergency.",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"3b7f8f8f1dd3bb84f733": {
+"back_translation": "The next question.",
+"confidence": 0.99,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"3b906600ac0cbd518961": {
+"back_translation": "pregnant woman is shaking",
+"confidence": 0.78,
+"issue": "Means shaking/trembling; could be chills or fear, not necessarily convulsions/fits.",
+"n": 4,
+"suggestion": "aboyun n ni convulsion",
+"verdict": "partial"
+},
+"3b96330213dde2cc14e6": {
+"back_translation": "Want to end my life.",
+"confidence": 0.94,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"3ba928705e594610fc06": {
+"back_translation": "I want to die.",
+"confidence": 0.95,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"3bcb24fe3e190f0bd343": {
+"back_translation": "Send.",
+"confidence": 0.99,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"3c2a802dc3e53065f349": {
+"back_translation": "the belly is hard like stone",
+"confidence": 0.97,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"3c4bb4041450f8100193": {
+"back_translation": "Show English",
+"confidence": 0.98,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"3ce3ebe4650703656f3f": {
+"back_translation": "Show small/little.",
+"confidence": 0.72,
+"issue": "Can mean “show small” rather than the UI action “show less.”",
+"n": 6,
+"suggestion": "Gosi nke pere mpe",
+"verdict": "partial"
+},
+"3dc007cf8986c3f1fb3c": {
+"back_translation": "hit head",
+"confidence": 0.9,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"3ded6cc3e7bfb3e45058": {
+"back_translation": "What is the problem?",
+"confidence": 0.98,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"3e7e31bf6573e3ccf99c": {
+"back_translation": "It is only guidance/advice — it is not an investigation of illness.",
+"confidence": 0.78,
+"issue": "“Ìwádìí àìsàn” is closer to illness investigation/examination than diagnosis.",
+"n": 15,
+"suggestion": "Ìmọ̀ràn nìkan ni — kì í ṣe ìdánimọ̀ àrùn.",
+"verdict": "partial"
+},
+"3eb9f09d0cac1861a0f0": {
+"back_translation": "Danger signs that were found.",
+"confidence": 0.95,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"3ee9b7151d5caeee56bd": {
+"back_translation": "he drank/took insect medicine/insecticide",
+"confidence": 0.94,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"3ef89c5ad6f60da4178e": {
+"back_translation": "eat poison",
+"confidence": 0.78,
+"issue": "No subject; can also occur as a curse/insult rather than a report of poisoning.",
+"n": 5,
+"suggestion": "e chop poison",
+"verdict": "partial"
+},
+"3f7983c11c053613c547": {
+"back_translation": "Check the text below and fix errors before you send.",
+"confidence": 0.97,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"3fdb0df4483a9303ee36": {
+"back_translation": "Another/next question.",
+"confidence": 0.9,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"406191ac1c60a931d487": {
+"back_translation": "his/her eyes have entered/sunk in",
+"confidence": 0.9,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"415f2623b3f864f5e9ed": {
+"back_translation": "Normal.",
+"confidence": 0.82,
+"issue": "“Normal” can mean a normal result/status, not necessarily routine care or routine priority.",
+"n": 19,
+"suggestion": "Routine care",
+"verdict": "partial"
+},
+"41ecf4eb9d57dda56720": {
+"back_translation": "cord is bleeding",
+"confidence": 0.99,
+"issue": "This refers to umbilical cord bleeding, not fever or hot/cold body.",
+"n": 13,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"41f7e36cf3395bc2abef": {
+"back_translation": "You are not alone. Please talk to a person you trust now and go to the nearest clinic.",
+"confidence": 0.94,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"4200a7f3d163611bebad": {
+"back_translation": "Please take the patient to the hospital soon.",
+"confidence": 0.97,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"42787217545784ca110d": {
+"back_translation": "afo diarrhoea / running stomach",
+"confidence": 0.73,
+"issue": "Likely intended as Igbo for diarrhoea, but afọ is misspelled without the underdot; afo is nonstandard/ambiguous.",
+"n": 2,
+"suggestion": "afọ ọsịsa",
+"verdict": "partial"
+},
+"435a294b7964b2bc42c6": {
+"back_translation": "he/she has collapsed",
+"confidence": 0.95,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"43875e99b4f536b23e9e": {
+"back_translation": "This is urgent. Take the patient to the hospital today.",
+"confidence": 0.96,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"43bc7086dc0ea70992c4": {
+"back_translation": "It was spoken by mouth; they turned it into writing with",
+"confidence": 0.78,
+"issue": "Meaning is close but clunky/incomplete as a label for “Spoken, transcribed by.”",
+"n": 17,
+"suggestion": "Dem talk am, dem write am out with",
+"verdict": "partial"
+},
+"453b42b1471c66e7e956": {
+"back_translation": "Listen/hear.",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"4550044503e1ece7e37d": {
+"back_translation": "pregnant woman is having convulsion",
+"confidence": 0.9,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"45698fce5b5f4b317268": {
+"back_translation": "It is difficult to breathe.",
+"confidence": 0.96,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"45a6614fb498d420c3d6": {
+"back_translation": "It has been handed over to the doctor — doctors have been informed.",
+"confidence": 0.92,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"45aa70c7d32e0ea01a85": {
+"back_translation": "Stop",
+"confidence": 0.99,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"45c617808fef5934e1e8": {
+"back_translation": "a snake bit",
+"confidence": 0.97,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"46024e2cd3a635c88976": {
+"back_translation": "Big/main hospital or district hospital",
+"confidence": 0.87,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"46207ae864156f4c1f6e": {
+"back_translation": "Tell us what is doing/afflicting the person…",
+"confidence": 0.9,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"46447fe5c2aad106af16": {
+"back_translation": "Your voice is being turned into text…",
+"confidence": 0.93,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"4789018b12614bacddde": {
+"back_translation": "snake has bitten",
+"confidence": 0.9,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"47c29309262abc8cbb98": {
+"back_translation": "We could not bring/output the sound.",
+"confidence": 0.75,
+"issue": "Close, but “gbé ... jáde” can sound like export/publish rather than play audio.",
+"n": 10,
+"suggestion": "A kò lè mú ohùn náà dún.",
+"verdict": "partial"
+},
+"47cd98b55c5b12bb7631": {
+"back_translation": "Has finished / completed",
+"confidence": 0.98,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"47ce8dec66b2d4a045dd": {
+"back_translation": "he/she is sleeping",
+"confidence": 0.86,
+"issue": "Too broad; ordinary sleeping does not mean drowsy, lethargic, confused, or hard to wake.",
+"n": 4,
+"suggestion": "e dey very sleepy",
+"verdict": "mismatch"
+},
+"48282bdb06920b5a5003": {
+"back_translation": "breath/breathing is hard",
+"confidence": 0.99,
+"issue": "This refers to difficult breathing, not fever or hot/cold body.",
+"n": 11,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"4996d8009d6d211380a9": {
+"back_translation": "heart illness/heart pain",
+"confidence": 0.82,
+"issue": "Means heart disease/heart problem rather than specifically chest pain; could be non-acute.",
+"n": 1,
+"suggestion": "ciwon kirji",
+"verdict": "partial"
+},
+"49daef36ed6be8087815": {
+"back_translation": "He/she is shaking convulsively / shaking with fits.",
+"confidence": 0.78,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"4a42d206620ea8ef514c": {
+"back_translation": "His body is trembling/shaking.",
+"confidence": 0.82,
+"issue": "Plausible for convulsion, but also ordinary trembling from cold, fear, fever, etc.",
+"n": 8,
+"suggestion": "yana farfadiya",
+"verdict": "partial"
+},
+"4aa330c197b70f8cd50a": {
+"back_translation": "Cannot breathe.",
+"confidence": 0.92,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"4ae8acd1a8e6c5f6628b": {
+"back_translation": "Call 112, or ask someone to take you to hospital now.",
+"confidence": 0.98,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"4b07dbaa868eda7456bc": {
+"back_translation": "One more question.",
+"confidence": 0.99,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"4b5981ded41364f7804d": {
+"back_translation": "Access to the microphone has been blocked. Allow it in the browser settings, or write/type.",
+"confidence": 0.98,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"4c028090998fe5122ec2": {
+"back_translation": "Has it become worse than before? Is it getting worse?",
+"confidence": 0.88,
+"issue": "First question asks whether it is worse than before, not how bad it is now.",
+"n": 5,
+"suggestion": "How bad e be? E dey worse?",
+"verdict": "partial"
+},
+"4d4b3cd46c39b098378e": {
+"back_translation": "Call 112, or ask/beg a person to carry you to hospital right now.",
+"confidence": 0.95,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"4d7baa7acaba32cdc825": {
+"back_translation": "Close/shut; also can read as “has/that” without tone marking",
+"confidence": 0.75,
+"issue": "Ambiguous without the tone mark; the intended verb is “Tì”.",
+"n": 10,
+"suggestion": "Tì",
+"verdict": "partial"
+},
+"4e4c590581cf8d25bd9b": {
+"back_translation": "It is connecting again…",
+"confidence": 0.95,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"4ecea59941aaaf22e534": {
+"back_translation": "Write",
+"confidence": 0.9,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"50259eb4eb8fc6b4701f": {
+"back_translation": "Press the lock sign beside the web address, choose Microphone, then Allow. Come back and press Talk.",
+"confidence": 0.93,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"502d1dd2136e3cb03fcc": {
+"back_translation": "Consultations",
+"confidence": 0.86,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"505e8f54cce7ad22c9a9": {
+"back_translation": "No appropriate guidance/instruction was found.",
+"confidence": 0.75,
+"issue": "Close, but it omits the specific idea of a matching standing order.",
+"n": 13,
+"suggestion": "Achọtaghị ntuziaka guzoro adabara.",
+"verdict": "partial"
+},
+"50a9d15616660b6d6c95": {
+"back_translation": "Do something now.",
+"confidence": 0.93,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"50c349e78dd2dbc20ec3": {
+"back_translation": "It is loading…",
+"confidence": 1.0,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"519941042bf768bd22e4": {
+"back_translation": "he is panting/gasping",
+"confidence": 0.83,
+"issue": "Related, but can also describe ordinary panting after exertion, so it is less specific for breathing difficulty.",
+"n": 10,
+"suggestion": "numfashi yana masa wahala",
+"verdict": "partial"
+},
+"51a9ead15bdd2b5baa2c": {
+"back_translation": "We are not able to check/look now. If it is an emergency, call 112.",
+"confidence": 0.93,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"51dec6d9b470ce080ab8": {
+"back_translation": "the heart is hurting",
+"confidence": 0.8,
+"issue": "Refers to the heart, not the chest; could be emotional or a heart problem rather than chest pain.",
+"n": 2,
+"suggestion": "kirjina yana ciwo",
+"verdict": "partial"
+},
+"52072f122579162ba450": {
+"back_translation": "Show additional steps and information/details",
+"confidence": 0.96,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"52130cd549d33febfd74": {
+"back_translation": "Safety rules have increased urgency",
+"confidence": 0.88,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"521934e62f92c842d5e0": {
+"back_translation": "He/she wants to kill himself/herself.",
+"confidence": 0.99,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"5253efaadde3e9bf26e3": {
+"back_translation": "eye has entered inside",
+"confidence": 0.92,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"525945366cac4db80bb8": {
+"back_translation": "The chest is hurting.",
+"confidence": 0.98,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"5263e7a617f7a948ab93": {
+"back_translation": "Safety rules made it faster/more quick.",
+"confidence": 0.68,
+"issue": "Does not clearly mean that the urgency level was raised.",
+"n": 11,
+"suggestion": "Ìkánjú pọ̀ sí i nítorí àwọn òfin ààbò",
+"verdict": "partial"
+},
+"529d74dc8f0c9861aa3c": {
+"back_translation": "Everything that he/she drinks, he/she vomits.",
+"confidence": 0.92,
+"issue": "Describes vomiting after drinking, not inability or refusal to drink/breastfeed.",
+"n": 8,
+"suggestion": "e no fit drink",
+"verdict": "mismatch"
+},
+"529e509e430d6bda08d0": {
+"back_translation": "snake bit",
+"confidence": 0.86,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"5318b4c058a2afed659a": {
+"back_translation": "Go to a general hospital or a local-government hospital.",
+"confidence": 0.82,
+"issue": "'Local-government hospital' is close but not exactly 'district hospital.'",
+"n": 15,
+"suggestion": "Lọ sí ilé-ìwòsàn gbogbogbò tàbí ilé-ìwòsàn agbègbè.",
+"verdict": "partial"
+},
+"53f48f4002650a0e7ac7": {
+"back_translation": "blood is climbing/eating blood",
+"confidence": 0.86,
+"issue": "Unnatural/unclear Igbo; does not mean heavy bleeding.",
+"n": 0,
+"suggestion": "ọbara na-agba nke ukwuu",
+"verdict": "mismatch"
+},
+"547168fba51f9386a2cb": {
+"back_translation": "Type/write instead.",
+"confidence": 0.98,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"54a66631b298e4557775": {
+"back_translation": "Government/official guide",
+"confidence": 0.9,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"55febd402ed270ff88b9": {
+"back_translation": "Mixture — I am mixing languages.",
+"confidence": 0.93,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"56042ea5816ff1028a54": {
+"back_translation": "he/she cannot drink water well/properly",
+"confidence": 0.93,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"56e13afc9c975aec99a7": {
+"back_translation": "one side/part is not working",
+"confidence": 0.78,
+"issue": "Close to one-sided weakness, but it omits 'body' and could refer to an object or machine.",
+"n": 0,
+"suggestion": "otu akụkụ ahụ adịghị ike",
+"verdict": "partial"
+},
+"56f4fad090539fa3be17": {
+"back_translation": "blood is flowing/bleeding very much",
+"confidence": 0.96,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"5734a6690a12573d5e75": {
+"back_translation": "I understand.",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"573d963f039720e178cd": {
+"back_translation": "water stool / watery stool",
+"confidence": 0.76,
+"issue": "Intended meaning is watery stool, but standard Yoruba needs ẹ in ìgbẹ́; as written it is nonstandard and can be ambiguous.",
+"n": 1,
+"suggestion": "ìgbẹ́ omi",
+"verdict": "partial"
+},
+"576898cace4b93600c3f": {
+"back_translation": "Write/type or say your answer below.",
+"confidence": 0.96,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"577a2518142783034723": {
+"back_translation": "Share/divide.",
+"confidence": 0.93,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"57eb5b55fefe6743d1f8": {
+"back_translation": "The sending/referral paper has been copied.",
+"confidence": 0.78,
+"issue": "Same ambiguity/oddness as “takardar turawa” for referral note.",
+"n": 13,
+"suggestion": "An kwafi takardar tura marar lafiya.",
+"verdict": "partial"
+},
+"5867e3b530be6e478e29": {
+"back_translation": "drink Dettol",
+"confidence": 0.82,
+"issue": "No subject; could be read as a command, though it is a plausible poisoning phrase when embedded in speech.",
+"n": 11,
+"suggestion": "e drink Dettol",
+"verdict": "partial"
+},
+"586980648bc8f8be5857": {
+"back_translation": "His/her breath is fast.",
+"confidence": 0.84,
+"issue": "Rapid breathing is related to respiratory distress but can also occur for non-emergency reasons and does not by itself say difficulty breathing.",
+"n": 2,
+"suggestion": "emi re n le / ko le mi daradara",
+"verdict": "partial"
+},
+"58873ff3bfa2b4c31f7a": {
+"back_translation": "Stop/wait.",
+"confidence": 0.95,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"58b8b60cf61352e00d00": {
+"back_translation": "Keep watching it/him/her.",
+"confidence": 0.96,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"5989e6d1d9746bf92999": {
+"back_translation": "Emergency/urgency.",
+"confidence": 0.95,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"5a3a27f713e21b60e5f7": {
+"back_translation": "fit/seizure is catching him/her",
+"confidence": 0.92,
+"issue": "This refers to seizure/convulsion, not vomiting, sleepiness, or confusion.",
+"n": 6,
+"suggestion": "e dey vomit",
+"verdict": "mismatch"
+},
+"5a46361411e0c622bda4": {
+"back_translation": "Go to a hospital of specialists or a training/training-type hospital.",
+"confidence": 0.78,
+"issue": "Conveys the idea, but 'ụlọ ọgwụ ọzụzụ' is an odd way to say teaching hospital in Igbo.",
+"n": 0,
+"suggestion": "Gaa ụlọ ọgwụ ndị ọkachamara ma ọ bụ ụlọ ọgwụ nkuzi.",
+"verdict": "partial"
+},
+"5a528bc50c61c92fa6d2": {
+"back_translation": "Are there other signs, like fever, vomiting or trouble breathing?",
+"confidence": 0.95,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"5a719785d0bf01b92c47": {
+"back_translation": "Stop / stand still.",
+"confidence": 0.9,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"5a77bd7815c049ca978b": {
+"back_translation": "blood is not stopping",
+"confidence": 0.96,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"5a789e33260632f96c0b": {
+"back_translation": "Copy the sending/referral paper.",
+"confidence": 0.78,
+"issue": "Understandable, but “takardar turawa” is a bit odd/ambiguous for referral note.",
+"n": 11,
+"suggestion": "Kwafi takardar tura marar lafiya",
+"verdict": "partial"
+},
+"5a92909e06cd038e845e": {
+"back_translation": "He/she is trembling/shaking.",
+"confidence": 0.84,
+"issue": "Ambiguous; can be ordinary trembling or shivering, not specifically seizure.",
+"n": 16,
+"suggestion": "ọ na-enwe akwụkwụ",
+"verdict": "partial"
+},
+"5ae0375fe0d6853d35c8": {
+"back_translation": "Start once again.",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"5bf8ad34066258363f67": {
+"back_translation": "AidCare gives advice/guidance, not an investigation of illness. It cannot replace a health worker. If someone is very sick, is not breathing well, is bleeding a lot, or does not wake up, call 112 right now.",
+"confidence": 0.9,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"5c8bd744fc23d44bd8a7": {
+"back_translation": "her chest is entering inward",
+"confidence": 0.9,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"5d5c1c4aeabeb35c7030": {
+"back_translation": "Say it with your words. You can mix languages.",
+"confidence": 0.97,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"5da3e6597ae1f7d42f70": {
+"back_translation": "cannot breathe well",
+"confidence": 0.86,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"5e3b7e988ed2d4404796": {
+"back_translation": "Send to clinic.",
+"confidence": 0.85,
+"issue": "Conveys referral generally, but “clinic” is more specific and the label is a bit incomplete.",
+"n": 17,
+"suggestion": "Refer patient or Send patient go health facility",
+"verdict": "partial"
+},
+"5e44f79c363ecf267917": {
+"back_translation": "Send by WhatsApp.",
+"confidence": 0.94,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"5ec9680c48329719f287": {
+"back_translation": "We have not yet checked this translation.",
+"confidence": 0.82,
+"issue": "Missing 'draft' and 'by a native speaker'.",
+"n": 6,
+"suggestion": "Ìtumọ̀ àkọ́kọ́ ni. Agbọrọ̀sọ abinibi kò tíì ṣàyẹ̀wò rẹ̀.",
+"verdict": "partial"
+},
+"5f9f5483b8442dcd3603": {
+"back_translation": "Describe the signs/symptoms of illness…",
+"confidence": 0.98,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"5fc722f42efbf43d0c64": {
+"back_translation": "Call 112.",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"5fffed1a67f32b1bca2a": {
+"back_translation": "Rest, drink clean water. Go see a health/healthy person if it gets worse or does not finish within two days.",
+"confidence": 0.82,
+"issue": "'onye ahụike' is odd and can mean a healthy person, not clearly a health worker.",
+"n": 8,
+"suggestion": "Zuru ike, ṅụọ mmiri dị ọcha. Gaa hụ onye ọrụ ahụike ma ọ bụrụ na ọ ka njọ ma ọ bụ na ọ naghị agwụ n'ime ụbọchị abụọ.",
+"verdict": "partial"
+},
+"6064efc7aa6a35ebcb5a": {
+"back_translation": "Closed.",
+"confidence": 0.8,
+"issue": "Means closed rather than completed/finished.",
+"n": 9,
+"suggestion": "Emechara",
+"verdict": "partial"
+},
+"60b6e61d9127f2344aa2": {
+"back_translation": "Wants to kill herself.",
+"confidence": 0.94,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"60c1240b94fd257f96ad": {
+"back_translation": "he/she swallowed kerosene",
+"confidence": 0.9,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"611e3c5dfb50447f4b09": {
+"back_translation": "Source/origin/base.",
+"confidence": 0.82,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"613813856e7a1c1de0a5": {
+"back_translation": "Close",
+"confidence": 0.95,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"614b5506198356c2f291": {
+"back_translation": "One with belly/pregnancy; pregnant person.",
+"confidence": 0.94,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"61bcd9ee43ef6133ff81": {
+"back_translation": "one side/part of the body does not work",
+"confidence": 0.9,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"61de5b5922cb837bea79": {
+"back_translation": "His/her body is trembling/shaking.",
+"confidence": 0.83,
+"issue": "Plausible description of convulsion, but also could be shivering or trembling from other causes.",
+"n": 14,
+"suggestion": "ọ na-enwe akwụkwụ",
+"verdict": "partial"
+},
+"621e9f5350f97bf42e9e": {
+"back_translation": "It is recording.",
+"confidence": 0.98,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"623206df9647ea17f4de": {
+"back_translation": "the chest is breaking/splitting",
+"confidence": 0.78,
+"issue": "This suggests pounding/breaking or distress, not plainly chest pain; could be used for fear/palpitations.",
+"n": 8,
+"suggestion": "aya n dun mi",
+"verdict": "mismatch"
+},
+"6251888206d86512e048": {
+"back_translation": "He/she wants to kill himself/herself.",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"627f182ad3674b622431": {
+"back_translation": "Go to a big hospital or a regional/district one.",
+"confidence": 0.75,
+"issue": "Uses 'big hospital' rather than 'general hospital,' and wording is a bit unnatural.",
+"n": 16,
+"suggestion": "Gaa n’ụlọ ọgwụ izugbe ma ọ bụ ụlọ ọgwụ mpaghara.",
+"verdict": "partial"
+},
+"62a40bd425627e7a2f61": {
+"back_translation": "my chest is hurting",
+"confidence": 0.96,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"62ce6de2d6ffaa637b29": {
+"back_translation": "Try again.",
+"confidence": 0.99,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"62e698f1c3e581ad11ab": {
+"back_translation": "he cannot breathe",
+"confidence": 0.94,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"62e91899a82137656303": {
+"back_translation": "Rest, and drink clean water. Go see a health worker if it becomes worse or does not go away within two days.",
+"confidence": 0.98,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"63355e50d4a794e27bd0": {
+"back_translation": "he/she ate poison",
+"confidence": 0.94,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"645aab066327c907b5b0": {
+"back_translation": "fever",
+"confidence": 0.99,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"646fd36ec230e2babe2c": {
+"back_translation": "his/her eyes enter/look inside",
+"confidence": 0.73,
+"issue": "Without 'ti', it is less clear and can read as 'look inside' when tones are absent.",
+"n": 11,
+"suggestion": "oju re ti wo inu",
+"verdict": "partial"
+},
+"64babfe56239aee5a877": {
+"back_translation": "he fainted / lost consciousness",
+"confidence": 0.96,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"64bf3324127b18470b28": {
+"back_translation": "he/she has not yet peed",
+"confidence": 0.92,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"64e9affb6d84e527dd4f": {
+"back_translation": "He/she cannot suck.",
+"confidence": 0.93,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"654f8ee2b1e5a7631d4d": {
+"back_translation": "she cannot breathe",
+"confidence": 0.92,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"655620d21afea43063db": {
+"back_translation": "Work/do action now.",
+"confidence": 0.72,
+"issue": "“Yi aiki” more naturally means “work” or “function,” not “take action.”",
+"n": 17,
+"suggestion": "Ɗauki mataki yanzu",
+"verdict": "partial"
+},
+"65b4d94a94cd60e2bf56": {
+"back_translation": "Download report (PDF).",
+"confidence": 0.99,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"65f677550f703e7ba32f": {
+"back_translation": "We do not store/save what you type/write. It is processed through an AI service to give advice/guidance.",
+"confidence": 0.95,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"66413aff335f80fddf49": {
+"back_translation": "Make a copy of the message/sending note.",
+"confidence": 0.78,
+"issue": "“Ìwé ìfiranṣẹ́” sounds like a message note, not clearly a referral note.",
+"n": 4,
+"suggestion": "Ṣe ẹ̀dà àkọsílẹ̀ ìtọ́kasí",
+"verdict": "partial"
+},
+"669727c427a0cb815d0a": {
+"back_translation": "He/she is breathing heavily/panting.",
+"confidence": 0.7,
+"issue": "Meaning is related, but 'hele' alone is odd/less standard; it suggests heavy breathing rather than clearly cannot breathe.",
+"n": 1,
+"suggestion": "o n mi soro",
+"verdict": "partial"
+},
+"66f62ab654379f5280c3": {
+"back_translation": "Report a problem.",
+"confidence": 0.99,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"671c39140675cebe91bf": {
+"back_translation": "I want to kill myself.",
+"confidence": 0.99,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"671e1c5be73c346831ee": {
+"back_translation": "carry pregnancy/belly",
+"confidence": 0.93,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"6788e47c535a51d2f429": {
+"back_translation": "Struggle for air.",
+"confidence": 0.86,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"678c04cbb7d172002573": {
+"back_translation": "This may be an emergency. Go to the hospital nearest to you immediately. Do not wait.",
+"confidence": 0.95,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"67f19d320532de8d3934": {
+"back_translation": "Is struggling for air.",
+"confidence": 0.92,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"68186f7f1025ae0b9dd0": {
+"back_translation": "he/she fainted",
+"confidence": 0.91,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"686fbd7b3bc8e0e08ac6": {
+"back_translation": "Share/divide.",
+"confidence": 0.95,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"68edc3edeeed53c81a09": {
+"back_translation": "he/she has eaten poison",
+"confidence": 0.96,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"69613641caf3f809bf16": {
+"back_translation": "It has been finished.",
+"confidence": 0.95,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"69fab46724f53dd5fad3": {
+"back_translation": "Tap the lock sign that is beside the website address, choose Microphone, then allow it to work. Come back and tap Speak.",
+"confidence": 0.93,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"6a93bdc8c79d0f4939bc": {
+"back_translation": "her chest is hurting",
+"confidence": 0.93,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"6b19c1c753a34682fc14": {
+"back_translation": "Go to a specialists’ hospital or a teaching hospital.",
+"confidence": 0.96,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"6b31242bd46cb0f31b4d": {
+"back_translation": "bleeding after she gave birth",
+"confidence": 0.7,
+"issue": "Post-delivery bleeding is obstetric-related, but it is not the same as the listed pregnancy danger signs and could include normal postpartum bleeding if not qualified as heavy.",
+"n": 16,
+"suggestion": "she dey bleed plenty after delivery",
+"verdict": "partial"
+},
+"6b9a34cb5794b92214a9": {
+"back_translation": "Said that he wants to die.",
+"confidence": 0.95,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"6c0755021a94fa55e994": {
+"back_translation": "he/she ate rat poison",
+"confidence": 0.98,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"6c6adca286b593a3973b": {
+"back_translation": "Mixed — I mix languages.",
+"confidence": 0.95,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"6c9eb07f3946c5f5882d": {
+"back_translation": "bandage cannot stop it",
+"confidence": 0.75,
+"issue": "Likely refers to bleeding, but the pronoun is ambiguous and blood/bleeding is not stated.",
+"n": 8,
+"suggestion": "bandage no fit stop the blood",
+"verdict": "partial"
+},
+"6d13726115881c00e7e2": {
+"back_translation": "Go to",
+"confidence": 0.96,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"6dd321015721955ef402": {
+"back_translation": "Choose your language.",
+"confidence": 0.99,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"6dee3f907d50c0e15a36": {
+"back_translation": "Based on/depending on.",
+"confidence": 0.96,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"6e74695f8cbf846d0753": {
+"back_translation": "Say it in your own words. You can mix languages.",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"6f4cfe636cc66cdc891f": {
+"back_translation": "We cannot process this message.",
+"confidence": 0.91,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"6ff85b813f8524b0abcf": {
+"back_translation": "It is decision help only — it is not identification/diagnosis of illness. If it is an emergency, go to the hospital nearest to you.",
+"confidence": 0.9,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"700480295d53b48fe3d0": {
+"back_translation": "a substitute/replacement service was used",
+"confidence": 0.91,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"701b0abfed9c17100f16": {
+"back_translation": "A microphone was not found.",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"705222a8544440cff2ac": {
+"back_translation": "This consultation has finished.",
+"confidence": 0.96,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"7092068691d8691acc7c": {
+"back_translation": "blood does not stop",
+"confidence": 0.97,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"710e7e397c76f62a5a2a": {
+"back_translation": "Neck has become hard/stiff.",
+"confidence": 0.91,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"712df300ea7384861ff6": {
+"back_translation": "We did not hear any speech/words. Please try again, move closer to the microphone.",
+"confidence": 0.94,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"717221090140c7f7140d": {
+"back_translation": "fever",
+"confidence": 0.99,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"71c63c11f511703949c9": {
+"back_translation": "joining/connection of the heart",
+"confidence": 0.9,
+"issue": "Not a natural term for chest pain or heart attack.",
+"n": 10,
+"suggestion": "aya n dun mi",
+"verdict": "mismatch"
+},
+"720e2cbdcf02a3545875": {
+"back_translation": "face is on one side",
+"confidence": 0.7,
+"issue": "Intended meaning is face shifted/drooping, but the wording is odd and incomplete.",
+"n": 7,
+"suggestion": "face bend one side",
+"verdict": "partial"
+},
+"72656d612aa470c7f1ac": {
+"back_translation": "Rest, drink clean water. Go to a health worker if it gets more severe or does not go away within 2 days.",
+"confidence": 0.97,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"7287cb90ada495126e74": {
+"back_translation": "A doctor has checked/reviewed it.",
+"confidence": 0.9,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"7291f25ba219edb73784": {
+"back_translation": "he/she fell down",
+"confidence": 0.76,
+"issue": "Means falling down; may not imply unconsciousness or collapse.",
+"n": 4,
+"suggestion": "e don collapse",
+"verdict": "partial"
+},
+"734dc0e53378d0bb05f1": {
+"back_translation": "She was caught/affected by epilepsy/fits.",
+"confidence": 0.9,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"73766e07a0ae45e81be6": {
+"back_translation": "he/she is confuse/confused",
+"confidence": 0.75,
+"issue": "Meaning is close, but the natural phrasing is usually “confused,” not “confuse.”",
+"n": 5,
+"suggestion": "e dey confused",
+"verdict": "partial"
+},
+"73a3560d669fefdc9eb2": {
+"back_translation": "Speak.",
+"confidence": 0.99,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"73be48fca81c7cc3faea": {
+"back_translation": "Emergency thing / emergency",
+"confidence": 0.98,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"740ee5c3839fa70f201f": {
+"back_translation": "The sick people / patients",
+"confidence": 0.98,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"747cdf1c499b47d3cd94": {
+"back_translation": "It is reconnecting…",
+"confidence": 0.96,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"74a0ed1ddefba9bde76a": {
+"back_translation": "one side of his body has died",
+"confidence": 0.91,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"752015ee816847bdad37": {
+"back_translation": "not responding",
+"confidence": 0.88,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"75ad30a635a94f740efa": {
+"back_translation": "diarrhoea",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"75cd0c71abb2a849f42b": {
+"back_translation": "More.",
+"confidence": 0.98,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"75d4e3cfb00b844c025c": {
+"back_translation": "Audio is being prepared…",
+"confidence": 0.97,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"75d5003a7895d6065e8f": {
+"back_translation": "hand has swollen",
+"confidence": 0.78,
+"issue": "Mentions swollen hand, while the reference mentions puffiness of the face among other danger signs; related but not the same sign as stated.",
+"n": 15,
+"suggestion": "face don swell",
+"verdict": "partial"
+},
+"767154dd06f45c50d96c": {
+"back_translation": "Check symptoms.",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"772ee60aa441ba4c01ab": {
+"back_translation": "He/she is breathing quickly.",
+"confidence": 0.87,
+"issue": "Rapid breathing may indicate distress, but it does not necessarily mean difficulty breathing and can be non-emergency.",
+"n": 9,
+"suggestion": "ọ na-esiri ya ike iku ume",
+"verdict": "partial"
+},
+"7760f38596391e3e6f3d": {
+"back_translation": "blood does not stop",
+"confidence": 0.95,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"7785e21cf5b4f3aee756": {
+"back_translation": "A pregnant woman is bleeding.",
+"confidence": 0.99,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"77b8691cb1bf8f199abd": {
+"back_translation": "This consultation/advice has ended.",
+"confidence": 0.94,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"77d3ce8568baa0b6fb55": {
+"back_translation": "he/she has no consciousness",
+"confidence": 0.72,
+"issue": "Meaning is close, but the wording is stiff/less natural than common Igbo for being unconscious.",
+"n": 19,
+"suggestion": "o maghi onwe ya",
+"verdict": "partial"
+},
+"77f9f10de80c9bb4b176": {
+"back_translation": "one side is not working",
+"confidence": 0.76,
+"issue": "Can describe stroke-related one-sided weakness, but without 'body' it is ambiguous and could refer to an object.",
+"n": 3,
+"suggestion": "one side of im body no dey work",
+"verdict": "partial"
+},
+"786a417fa0558a410f3b": {
+"back_translation": "Guidance only. Make sure that the health worker has intelligence.",
+"confidence": 0.93,
+"issue": "Does not say to confirm with a qualified health worker; it says the worker has intelligence.",
+"n": 9,
+"suggestion": "Ntuziaka naanị. Kwenye ya n'aka onye ọrụ ahụike ruru eru.",
+"verdict": "mismatch"
+},
+"795a84c468f4df0ed421": {
+"back_translation": "Write.",
+"confidence": 0.74,
+"issue": "Means “write”; for keyboard input, “type” is more specifically “pịnye.”",
+"n": 18,
+"suggestion": "Pịnye",
+"verdict": "partial"
+},
+"7967a383dc6ff740829d": {
+"back_translation": "It was spoken orally, it was turned into written words by/through",
+"confidence": 0.95,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"79a934cb57e60f41f83a": {
+"back_translation": "chest is hurting",
+"confidence": 0.95,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"7a07953d696bd64655cd": {
+"back_translation": "Primary health centre or clinic.",
+"confidence": 0.82,
+"issue": "Adds “or clinic,” which is broader than the reference.",
+"n": 7,
+"suggestion": "Primary health centre",
+"verdict": "partial"
+},
+"7a39661dbadc6bb5a9c0": {
+"back_translation": "the chest hurts",
+"confidence": 0.95,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"7a3a8ded74e84ad47944": {
+"back_translation": "she cannot breathe",
+"confidence": 0.94,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"7a4d24eb60a6c87deb44": {
+"back_translation": "he/she/it is bleeding so much / to that extent",
+"confidence": 0.82,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"7a5f61747d4893ddd7ab": {
+"back_translation": "Notes for the assistant/helper.",
+"confidence": 0.94,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"7a7f3570004db34f40d1": {
+"back_translation": "Send.",
+"confidence": 0.66,
+"issue": "Can mean “send” generally, not clearly medical referral.",
+"n": 4,
+"suggestion": "Ziga",
+"verdict": "partial"
+},
+"7bb27ad1cfa1dbc02635": {
+"back_translation": "This looks like a normal thing.",
+"confidence": 0.86,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"7bd1060ea5a8aa67a7f8": {
+"back_translation": "fit/seizure is catching him/her",
+"confidence": 0.98,
+"issue": "This refers to seizures, not fever or hot/cold body.",
+"n": 9,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"7bfe6b182e515cdb2e97": {
+"back_translation": "Show more steps and details.",
+"confidence": 0.98,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"7c54c42236680b70a14e": {
+"back_translation": "He/she is breathing quickly.",
+"confidence": 0.86,
+"issue": "Fast breathing is related but not the same as difficulty breathing; it could be from exercise or other ordinary causes.",
+"n": 3,
+"suggestion": "o n mi soro / ko le mi daradara",
+"verdict": "partial"
+},
+"7c5dc1d7ae237f61a39d": {
+"back_translation": "She is pregnant and bleeding.",
+"confidence": 0.99,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"7cd4528e5441f469026a": {
+"back_translation": "A doctor has looked at it.",
+"confidence": 0.82,
+"issue": "Means reviewed by a doctor specifically; 'clinician' is broader than doctor.",
+"n": 9,
+"suggestion": "Onye ọrụ ahụike elebala ya anya",
+"verdict": "partial"
+},
+"7ce27cffb2f036ba829c": {
+"back_translation": "his/her body is tired",
+"confidence": 0.72,
+"issue": "Means tired/exhausted; too broad for lethargic or hard to wake.",
+"n": 3,
+"suggestion": "o n sun ju; o soro lati ji",
+"verdict": "partial"
+},
+"7cf089cede871298ba20": {
+"back_translation": "The translation has not been checked yet.",
+"confidence": 0.92,
+"issue": "Missing the ideas of draft status and checking by a native speaker.",
+"n": 13,
+"suggestion": "Fassarar wucin gadi ce. Ba a duba ta da mai harshen asali ba tukuna.",
+"verdict": "partial"
+},
+"7d2a7ca8c861557e4cf5": {
+"back_translation": "He/she wants to die.",
+"confidence": 0.98,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"7d4a2199db20c2e760e3": {
+"back_translation": "froth is coming out",
+"confidence": 0.82,
+"issue": "Foam/froth coming out may be associated with seizure, but the phrase is not a clear term for convulsing or having a fit.",
+"n": 1,
+"suggestion": "foam dey comot from e mouth and e body dey shake",
+"verdict": "partial"
+},
+"7d9b312ea5a7e4e67658": {
+"back_translation": "he fell and fainted / lost consciousness",
+"confidence": 0.97,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"7da4b98664abe339ce1a": {
+"back_translation": "he/she/it has dried up to the bone",
+"confidence": 0.94,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"7e32f91a2d06593e79a0": {
+"back_translation": "You should see a health worker soon",
+"confidence": 0.88,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"7ede71ada607699684a8": {
+"back_translation": "It is not possible to do/perform this message.",
+"confidence": 0.75,
+"issue": "Understandable but unnatural for “processed.”",
+"n": 17,
+"suggestion": "Enweghị ike ịhazi ozi a.",
+"verdict": "partial"
+},
+"7f3dbc49085da8e9d311": {
+"back_translation": "She is shaking/jiggling.",
+"confidence": 0.8,
+"issue": "Ambiguous; can describe shivering, trembling, or any shaking, not specifically seizure.",
+"n": 7,
+"suggestion": "tana farfadiya",
+"verdict": "partial"
+},
+"7f7d7e5cef40dc5510d3": {
+"back_translation": "He/she/I cannot breathe.",
+"confidence": 0.95,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"7fb57e847001362c4185": {
+"back_translation": "Start health assessment.",
+"confidence": 0.78,
+"issue": "Means starting a health assessment; it does not clearly convey triage/prioritizing urgency.",
+"n": 18,
+"suggestion": "Fara tantance gaggawar lafiya",
+"verdict": "partial"
+},
+"7fc98bea4af167e7f1c3": {
+"back_translation": "Start the health check/examination.",
+"confidence": 0.82,
+"issue": "“Nlele ahụike” is health check/screening, not specifically triage.",
+"n": 4,
+"suggestion": "Malite nhazi nlekọta ahụike",
+"verdict": "partial"
+},
+"803c13801ae4da78a1e8": {
+"back_translation": "Call 112, or ask someone to carry/take you to hospital now.",
+"confidence": 0.97,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"80e72d3f3fa17ee3ca59": {
+"back_translation": "he/she is vomiting",
+"confidence": 0.95,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"8105a00befca07325578": {
+"back_translation": "It is preparing the audio…",
+"confidence": 0.95,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"813a0bd8ac0def30a082": {
+"back_translation": "Not very urgent",
+"confidence": 0.9,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"8152a8fa875d43e9579e": {
+"back_translation": "Write/type or say your answer below.",
+"confidence": 0.96,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"820480741210b1d736f3": {
+"back_translation": "Send it on WhatsApp.",
+"confidence": 0.9,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"8225819ff79fe3808993": {
+"back_translation": "Sick people / patients.",
+"confidence": 0.99,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"82cc70a299f8254c08d6": {
+"back_translation": "This recording is too long. It should not exceed two minutes.",
+"confidence": 0.96,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"83263ae3e084bdd8b794": {
+"back_translation": "That recording is too long. Please let it not pass two minutes.",
+"confidence": 0.95,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"845c67eb635fc2180cf6": {
+"back_translation": "breath cannot come out / I cannot go out",
+"confidence": 0.78,
+"issue": "Ambiguous without tone marks and can mean an ordinary non-health statement like 'I cannot go out'; it does not clearly mean difficulty breathing.",
+"n": 17,
+"suggestion": "mi o le simi",
+"verdict": "mismatch"
+},
+"84624ef7ca79ca4ba9e0": {
+"back_translation": "Neck is stiff.",
+"confidence": 0.98,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"847c662bb332f5c8af19": {
+"back_translation": "Continue/proceed.",
+"confidence": 0.99,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"84a63d8f0970c8c83e2d": {
+"back_translation": "Voice recording does not work in this browser. Please type it.",
+"confidence": 0.95,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"852a9d41435e0538405b": {
+"back_translation": "What we will do now.",
+"confidence": 0.92,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"85ac955763f37537c126": {
+"back_translation": "he wants to kill himself",
+"confidence": 0.97,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"860e1503a5d2d9a56f28": {
+"back_translation": "he/she is vomiting blood",
+"confidence": 0.99,
+"issue": "This describes vomiting blood, not a rigid/hard abdomen.",
+"n": 16,
+"suggestion": "afo ya siri ike di ka nkume",
+"verdict": "mismatch"
+},
+"8689db2be49e89eacb58": {
+"back_translation": "Show a little / show some.",
+"confidence": 0.72,
+"issue": "Ambiguous; it may not clearly mean 'Show less' as a collapse control.",
+"n": 13,
+"suggestion": "Fi kéré sí i hàn",
+"verdict": "partial"
+},
+"87a839d2c9358015fb9b": {
+"back_translation": "eyes have entered/sunk in",
+"confidence": 0.88,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"87ab28e34f18b06c0327": {
+"back_translation": "Doctor’s help/assistance",
+"confidence": 0.82,
+"issue": "Close, but narrows clinical support to a doctor specifically.",
+"n": 13,
+"suggestion": "Ìrànlọ́wọ́ oníṣẹ́ ìlera",
+"verdict": "partial"
+},
+"87ca3502e9ef2223be98": {
+"back_translation": "Choose your language.",
+"confidence": 0.98,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"87e494b5c2c48ddd6a71": {
+"back_translation": "He/she cannot breathe well.",
+"confidence": 0.93,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"87f5309f3aad5bf5e20c": {
+"back_translation": "He/it can be cared for at home. Come back if he/it gets worse.",
+"confidence": 0.92,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"884c736e7bf001f9ae26": {
+"back_translation": "Doctor support",
+"confidence": 0.76,
+"issue": "Narrower than “clinical support” and may imply support from/to a doctor only.",
+"n": 19,
+"suggestion": "Medical support",
+"verdict": "partial"
+},
+"887f8a86cc30ce72739a": {
+"back_translation": "I understand / I have understood.",
+"confidence": 0.98,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"88cf5d9403e37982d0b0": {
+"back_translation": "He/she wants to die.",
+"confidence": 0.94,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"89236655745b8aad699e": {
+"back_translation": "Since how long have you been having these things?",
+"confidence": 0.9,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"894dfa388c93507a8446": {
+"back_translation": "Call 112.",
+"confidence": 0.99,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"89977e2ab525832e12c8": {
+"back_translation": "A fit is catching him/her.",
+"confidence": 0.96,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"899b676dc91f3759446c": {
+"back_translation": "Go see a health worker soon.",
+"confidence": 0.96,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"89e8a53b180240a5f011": {
+"back_translation": "he has lost strength/energy",
+"confidence": 0.78,
+"issue": "Means weak or lacking energy; too broad for hard to wake or unconscious.",
+"n": 0,
+"suggestion": "yana bacci sosai, da wuya a tashe shi",
+"verdict": "partial"
+},
+"8aabe2bf39f3c748d291": {
+"back_translation": "he/she does not wake up",
+"confidence": 0.92,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"8ce1aede3477a080e6e9": {
+"back_translation": "Report/tell a problem.",
+"confidence": 0.95,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"8cfc22913d208bdd2df7": {
+"back_translation": "Be careful / take care.",
+"confidence": 0.82,
+"issue": "This means caution/take care more than “keep watch” or monitor.",
+"n": 9,
+"suggestion": "Máa ṣàkíyèsí",
+"verdict": "partial"
+},
+"8d01fa0e7c5f4acc3205": {
+"back_translation": "shedding/losing blood during pregnancy",
+"confidence": 0.95,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"8d8104b22a25b74b7ce9": {
+"back_translation": "Health check/examination.",
+"confidence": 0.82,
+"issue": "Not specifically triage; it loses the prioritization/referral sense.",
+"n": 5,
+"suggestion": "Nhazi nlekọta ahụike",
+"verdict": "partial"
+},
+"8df42d5ce42040973171": {
+"back_translation": "This message could not be processed.",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"8dfc63297e7bc81765f1": {
+"back_translation": "Danger signs that we saw",
+"confidence": 0.9,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"8e0a75deb5d72a65a1f3": {
+"back_translation": "Send / refer.",
+"confidence": 0.9,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"8e229e63ab946646df57": {
+"back_translation": "We did not see/find the correct guideline for this one.",
+"confidence": 0.82,
+"issue": "Close, but “standing order” is more specific than “guideline.”",
+"n": 6,
+"suggestion": "We no see standing order wey match dis one.",
+"verdict": "partial"
+},
+"8e32f1bcc4b1478d492c": {
+"back_translation": "Go see a health worker soon.",
+"confidence": 0.96,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"8e7f7ea2d4065c323b64": {
+"back_translation": "the heart is breaking/splitting me",
+"confidence": 0.76,
+"issue": "More like heartbreak/emotional distress or a vague splitting sensation, not a clear chest-pain expression.",
+"n": 13,
+"suggestion": "obi na-egbu m mgbu",
+"verdict": "mismatch"
+},
+"8ef6c6ef1489a5d22aa7": {
+"back_translation": "he wants to kill himself",
+"confidence": 0.99,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"8f54d7edbd3bc6b08440": {
+"back_translation": "snake bit him/her",
+"confidence": 0.98,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"8f5ecbb43a17fd479ca6": {
+"back_translation": "Is any other thing worrying you, like fever, vomiting or hard breathing?",
+"confidence": 0.9,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"8f97c909aa875eb8a06c": {
+"back_translation": "Go ahead / continue.",
+"confidence": 0.98,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"8fa48617c077171b16ff": {
+"back_translation": "mouth twists / mouth is twisted",
+"confidence": 0.83,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"907500a88f38e9e9a24e": {
+"back_translation": "He/she is shaking/trembling.",
+"confidence": 0.82,
+"issue": "Too broad; can mean ordinary trembling or vibration, not necessarily seizure.",
+"n": 9,
+"suggestion": "gìrì ń mú un",
+"verdict": "partial"
+},
+"920b07fde060af60860c": {
+"back_translation": "I cannot breathe",
+"confidence": 0.93,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"92414b41ab8fa595e422": {
+"back_translation": "It is urgent / it is fast.",
+"confidence": 0.88,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"9249edd905ff245ba9d7": {
+"back_translation": "Show English.",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"92b440a0e5590056d188": {
+"back_translation": "Copy referral note",
+"confidence": 0.99,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"92e1f7b384b96dfda51c": {
+"back_translation": "A speaker of this language has not looked at this translation.",
+"confidence": 0.76,
+"issue": "It omits “Draft translation” and says only that a speaker has not checked it.",
+"n": 19,
+"suggestion": "Ntụgharị mbido. Onye nwe asụsụ a enyochabeghị ya.",
+"verdict": "partial"
+},
+"938cb6bf44edeef10e0e": {
+"back_translation": "the birth water has broken",
+"confidence": 0.93,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"93b7351a374d0f38f8e5": {
+"back_translation": "he/she cannot drink",
+"confidence": 0.95,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"93d640901ec15261af51": {
+"back_translation": "Nobody who knows this language has checked this translation yet.",
+"confidence": 0.78,
+"issue": "It says it has not been checked, but omits that it is a draft and says “knows this language” rather than native speaker.",
+"n": 12,
+"suggestion": "Na draft translation. Person wey get dis language as im own never check am yet.",
+"verdict": "partial"
+},
+"93d81e644cc71aa7e2bf": {
+"back_translation": "What is troubling you?",
+"confidence": 0.98,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"93f53cb1c129296a90a1": {
+"back_translation": "Continue.",
+"confidence": 0.99,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"94a340dea8cd265bfc73": {
+"back_translation": "Send it/him/her to the hospital.",
+"confidence": 0.78,
+"issue": "Suggests sending to hospital, but not specifically the medical referral action and may be too narrow.",
+"n": 12,
+"suggestion": "Darí rẹ̀ sí ọ̀dọ̀ oníṣẹ́ ìlera míì",
+"verdict": "partial"
+},
+"94d899d06eba417d7a6e": {
+"back_translation": "he/she hit head",
+"confidence": 0.78,
+"issue": "Understood, but it lacks the possessive and is a bit ambiguous/odd.",
+"n": 2,
+"suggestion": "e knock im head",
+"verdict": "partial"
+},
+"94e45cbc59dea2f48623": {
+"back_translation": "AI writing/draft — it has not been reviewed yet.",
+"confidence": 0.96,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"94ec30b9e58951d10e5e": {
+"back_translation": "Care at home.",
+"confidence": 0.99,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"95667e57f25168ad475a": {
+"back_translation": "Rest and drink clean water. See a health worker if it worsens or it does not clear after 2 days.",
+"confidence": 0.96,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"96a0de46f9f50e7009ce": {
+"back_translation": "Before you start.",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"96ab9c3132c35474a0c9": {
+"back_translation": "Others / other ones.",
+"confidence": 0.74,
+"issue": "Means 'others' rather than 'More' as a UI label.",
+"n": 8,
+"suggestion": "Sí i",
+"verdict": "partial"
+},
+"97124f70e38ded23f2b0": {
+"back_translation": "It is only support for decision — it is not a diagnosis. If it is an emergency, go to the nearest hospital.",
+"confidence": 0.88,
+"issue": "“Hospital” is narrower than “health facility,” though the warning is mostly conveyed.",
+"n": 15,
+"suggestion": "Na only support for decision — e no be diagnosis. If na emergency, go di nearest health facility.",
+"verdict": "partial"
+},
+"97261da4912c8bd45389": {
+"back_translation": "snake bit me",
+"confidence": 0.98,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"975ed33817e32780603a": {
+"back_translation": "convulsion / epilepsy",
+"confidence": 0.99,
+"issue": "This refers to seizures, not fever or hot/cold body.",
+"n": 2,
+"suggestion": "zazzabi",
+"verdict": "mismatch"
+},
+"979d02ebe5ff6da6e020": {
+"back_translation": "Send it.",
+"confidence": 0.72,
+"issue": "Means “send,” not specifically medical referral; ambiguous as a UI label.",
+"n": 11,
+"suggestion": "Fi ránṣẹ́ fún ìtọ́jú",
+"verdict": "partial"
+},
+"97adc0e5bcd1d3cb1ae0": {
+"back_translation": "Urgently/in a hurry.",
+"confidence": 0.9,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"97e123813aef8cc6267e": {
+"back_translation": "AI draft — nobody has checked it yet",
+"confidence": 0.93,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"97f94ae09c20a1da5b5f": {
+"back_translation": "he/she fell forward / fell in front",
+"confidence": 0.84,
+"issue": "Does not convey unconsciousness; it only describes falling direction/location and is unclear.",
+"n": 17,
+"suggestion": "o maghi onwe ya",
+"verdict": "mismatch"
+},
+"982d40f6bf75cad9d9ad": {
+"back_translation": "foot/leg has swollen",
+"confidence": 0.9,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"9832592e082a771f5321": {
+"back_translation": "We cannot play the audio.",
+"confidence": 0.96,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"98c8c907ee2cf524b9db": {
+"back_translation": "Next question.",
+"confidence": 0.99,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"99668f9554c045fab1c5": {
+"back_translation": "she cannot drink",
+"confidence": 0.94,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"9a9fa25b7a53e3d4eef5": {
+"back_translation": "she wants to kill herself",
+"confidence": 0.99,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"9ad6fe3970c8c2e6831b": {
+"back_translation": "he/she is frothing",
+"confidence": 0.82,
+"issue": "Frothing can occur with a seizure, but it does not itself mean seizure/convulsion and could be used for other things.",
+"n": 0,
+"suggestion": "e dey convulse",
+"verdict": "partial"
+},
+"9b18444d48eb9c6252d4": {
+"back_translation": "Fever.",
+"confidence": 0.99,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"9b3d6520c9183759e4af": {
+"back_translation": "Language / tongue.",
+"confidence": 0.98,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"9b49980a5e22a085bff3": {
+"back_translation": "Finish consultation.",
+"confidence": 0.92,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"9b93cad0f657597fde42": {
+"back_translation": "How long have you been feeling this thing?",
+"confidence": 0.85,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"9b9b55d9e5dbd4b3ce17": {
+"back_translation": "Mixed — I mix languages.",
+"confidence": 0.95,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"9c0c91a68059b62f1fe1": {
+"back_translation": "he/she drank kerosene",
+"confidence": 0.98,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"9c66bc25e6a04e6bf222": {
+"back_translation": "His/her chest is going inward/sinking in.",
+"confidence": 0.86,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"9c88e5ff2e0000375a1e": {
+"back_translation": "he/she/it has bled for hours",
+"confidence": 0.86,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"9cad974701a5f3523e65": {
+"back_translation": "Describe the signs/symptoms of illness…",
+"confidence": 0.95,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"9cc7640ca200d8c91a6e": {
+"back_translation": "Emergency.",
+"confidence": 0.95,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"9da576d52f1781d4eae1": {
+"back_translation": "snake cut",
+"confidence": 0.78,
+"issue": "Yoruba 'ge' means cut; not the usual way to say a snake bit someone.",
+"n": 2,
+"suggestion": "ejo bu u je",
+"verdict": "mismatch"
+},
+"9de79aa4c8fda256a3cb": {
+"back_translation": "Medical/doctor’s support.",
+"confidence": 0.86,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"9e19d031a9e89ad9885b": {
+"back_translation": "body is shaking",
+"confidence": 0.88,
+"issue": "Can describe seizure shaking, but also chills, fear, weakness, etc.; it does not necessarily mean seizure unless context says all over/uncontrolled.",
+"n": 3,
+"suggestion": "e body dey shake all over",
+"verdict": "partial"
+},
+"9e235fac103884306b6d": {
+"back_translation": "It is not that fast/urgent.",
+"confidence": 0.74,
+"issue": "Close idea, but colloquial/indirect and may not read as the label “Lower urgency.”",
+"n": 17,
+"suggestion": "Ìkánjú rẹ̀ kéré",
+"verdict": "partial"
+},
+"9e2f686147e96d9e6a31": {
+"back_translation": "A doctor reviewed it.",
+"confidence": 0.82,
+"issue": "Uses “doctor,” narrower than “clinician.”",
+"n": 3,
+"suggestion": "Ma’aikacin lafiya ya duba shi",
+"verdict": "partial"
+},
+"9f54005e2bf42d0f7c88": {
+"back_translation": "They used backup service",
+"confidence": 0.94,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"9f9dbcbf86901dbb684f": {
+"back_translation": "Thank you — we have received the report.",
+"confidence": 0.96,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"a00116119430d04e8ede": {
+"back_translation": "This one looks like a normal case.",
+"confidence": 0.96,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"a06a8a8eafa73defda61": {
+"back_translation": "he/she is sleeping too much",
+"confidence": 0.9,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"a1fec2118a3633462e46": {
+"back_translation": "he/she is vomiting blood",
+"confidence": 0.97,
+"issue": "This describes vomiting blood, not a rigid/hard abdomen.",
+"n": 14,
+"suggestion": "ikun re le bi okuta",
+"verdict": "mismatch"
+},
+"a21db7587034b6377b08": {
+"back_translation": "This is urgent. Take the patient to the hospital today.",
+"confidence": 0.97,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"a22294418ea2981b1417": {
+"back_translation": "he/she became weak / collapsed in weakness",
+"confidence": 0.72,
+"issue": "Can suggest weakness or collapse, but it is not a clear ordinary phrase for unconsciousness/not responding.",
+"n": 18,
+"suggestion": "o maghi onwe ya",
+"verdict": "partial"
+},
+"a247049a5d007ffdc6cc": {
+"back_translation": "No suitable/matching instruction was found.",
+"confidence": 0.78,
+"issue": "Does not convey “standing order” specifically.",
+"n": 7,
+"suggestion": "Ba a sami umarnin dindindin da ya dace ba.",
+"verdict": "partial"
+},
+"a2ff348cdd3f8d05c6bf": {
+"back_translation": "Press the lock icon near the website address, choose Microphone, then Give permission. Then come back and press Speak.",
+"confidence": 0.94,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"a300887124c8c4788baa": {
+"back_translation": "eyes have gone in/sunk in",
+"confidence": 0.92,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"a33f697b32be5f445236": {
+"back_translation": "Sick people / patients.",
+"confidence": 0.99,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"a377857cfcd3222adfa2": {
+"back_translation": "I want to kill myself",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"a3f79a139e5bfb33b3b3": {
+"back_translation": "Talk.",
+"confidence": 0.95,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"a445f3e204fba6d247d3": {
+"back_translation": "he/she has drunk poison",
+"confidence": 0.98,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"a566a5e9d4bf8d2e9ad8": {
+"back_translation": "blood is coming out during pregnancy",
+"confidence": 0.94,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"a5745da959c5b8787987": {
+"back_translation": "One more question.",
+"confidence": 0.98,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"a59b76a8cdb289265020": {
+"back_translation": "Hospital of specialists / specialist hospital.",
+"confidence": 0.9,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"a6402217f3a2a19a187c": {
+"back_translation": "belly hard like stone",
+"confidence": 0.97,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"a65b1862345df9ba7ed5": {
+"back_translation": "Are there other symptoms/signs, like fever, vomiting or difficulty breathing?",
+"confidence": 0.97,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"a690dcae6f4a140d6ad2": {
+"back_translation": "Turning your voice into written text…",
+"confidence": 0.99,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"a6dd996f19a0816d5b4a": {
+"back_translation": "pregnant woman/person",
+"confidence": 0.93,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"a7b75850a31d086553fa": {
+"back_translation": "We did not see a microphone.",
+"confidence": 0.97,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"a7c6c018632a85af814c": {
+"back_translation": "Severe/extreme urgency",
+"confidence": 0.9,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"a861af34d81e29420991": {
+"back_translation": "Cancel.",
+"confidence": 0.99,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"a890d4d47f31fd6e3f35": {
+"back_translation": "Said that he/she wants to die.",
+"confidence": 0.97,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"a97daebe300b064d0161": {
+"back_translation": "We cannot do the work/service of this message.",
+"confidence": 0.72,
+"issue": "Awkward phrasing, but suggests the message cannot be handled/processed.",
+"n": 4,
+"suggestion": "A kò lè ṣiṣẹ́ lórí ìfiranṣẹ́ yìí.",
+"verdict": "partial"
+},
+"a9c881bb6677c2126085": {
+"back_translation": "he/she has slumped",
+"confidence": 0.94,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"aa3d03de12365ca8850d": {
+"back_translation": "Going on / in progress",
+"confidence": 0.78,
+"issue": "Conveys ongoing more than active; phrasing is a bit awkward for a status label.",
+"n": 14,
+"suggestion": "Ó ń ṣiṣẹ́",
+"verdict": "partial"
+},
+"aa7cd2789f52a56ac7a1": {
+"back_translation": "he is vomiting blood",
+"confidence": 0.99,
+"issue": "This describes vomiting blood, not a rigid/hard abdomen.",
+"n": 11,
+"suggestion": "ciki ya yi tauri kamar dutse",
+"verdict": "mismatch"
+},
+"aacecd3f70cb5ecba446": {
+"back_translation": "Health centre",
+"confidence": 0.86,
+"issue": "Does not specify primary health centre.",
+"n": 8,
+"suggestion": "Cibiyar kiwon lafiya ta matakin farko",
+"verdict": "partial"
+},
+"aae41ba6e3b49ca5e2f4": {
+"back_translation": "Be looking/watching, check again if it is worse/gets worse.",
+"confidence": 0.82,
+"issue": "Meaning is close, but the Igbo is a bit incomplete/unnatural without an object or 'continue'.",
+"n": 16,
+"suggestion": "Nọgide na-ele ya anya, lelee ọzọ ma ọ bụrụ na ọ na-aka njọ.",
+"verdict": "partial"
+},
+"ab2fbc96f22ebd8331a6": {
+"back_translation": "It has been handed over to the doctor.",
+"confidence": 0.9,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"ab53c5da01c85f2eff65": {
+"back_translation": "Language",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"ab6acca41830cbdf326b": {
+"back_translation": "Be looking into it / be watching carefully",
+"confidence": 0.86,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"abddf9ca25b3d0a489df": {
+"back_translation": "Since when have you been feeling this symptom?",
+"confidence": 0.82,
+"issue": "It asks about one symptom, not 'these symptoms,' though the intended duration question is close.",
+"n": 18,
+"suggestion": "Tun yaushe kuke jin waɗannan alamomin?",
+"verdict": "partial"
+},
+"ac354637ceb13b70a1da": {
+"back_translation": "No speech was heard. Try again near the microphone.",
+"confidence": 0.95,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"ac862da1e1275d8aca63": {
+"back_translation": "head is hurting very much",
+"confidence": 0.96,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"acf3894a54979e7ccc73": {
+"back_translation": "belly is hard like stone",
+"confidence": 0.97,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"add2a2252613c8910504": {
+"back_translation": "he drank/took poison",
+"confidence": 0.97,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"adf00a69f870e05cd734": {
+"back_translation": "On the internet / online.",
+"confidence": 0.65,
+"issue": "Means online rather than clearly live/in real time.",
+"n": 5,
+"suggestion": "Láìfọwọ́síwájú / Ní tààrà",
+"verdict": "partial"
+},
+"ae359b06fa2dae380dc9": {
+"back_translation": "We did not hear anything. Please try again, go near the microphone.",
+"confidence": 0.94,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"ae41e3504a9f0dc42623": {
+"back_translation": "he/she passed out",
+"confidence": 0.94,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"af6b484e00c12bbd44b1": {
+"back_translation": "We cannot check/examine now. If it is an emergency, call 112.",
+"confidence": 0.93,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"af7533ebc131f2768410": {
+"back_translation": "Language.",
+"confidence": 0.99,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"b05662949c75a1efb217": {
+"back_translation": "It is decision-making support only — not a diagnosis. If it is an emergency, go to the nearest hospital/health facility.",
+"confidence": 0.94,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"b0b92fe1a32b4edc377d": {
+"back_translation": "Check-up",
+"confidence": 0.78,
+"issue": "Means general check-up, not specifically triage.",
+"n": 18,
+"suggestion": "Triage",
+"verdict": "partial"
+},
+"b105b09e2f86e80f5955": {
+"back_translation": "It was not possible to prepare the report.",
+"confidence": 0.94,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"b12b0ac0192947c7f432": {
+"back_translation": "Go to a big/general hospital or a district hospital.",
+"confidence": 0.9,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"b1e2b2868adbf67cd6b8": {
+"back_translation": "vomit blood",
+"confidence": 0.99,
+"issue": "This describes vomiting blood, not a rigid/hard abdomen.",
+"n": 19,
+"suggestion": "belle hard like stone",
+"verdict": "mismatch"
+},
+"b25e9d0c5de95582eeb8": {
+"back_translation": "he/she/it is pregnant",
+"confidence": 0.95,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"b28f57c918e3f1378be6": {
+"back_translation": "Patients",
+"confidence": 0.9,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"b2f2b27937c09a0b90e2": {
+"back_translation": "Go to a specialists’ hospital or an education/teaching hospital.",
+"confidence": 0.84,
+"issue": "Meaning is close, but 'ilé-ìwòsàn ẹ̀kọ́' is somewhat odd for teaching hospital.",
+"n": 19,
+"suggestion": "Lọ sí ilé-ìwòsàn àwọn amọ̀ṣẹ́mọṣẹ́ tàbí ilé-ìwòsàn ìkọ́ni.",
+"verdict": "partial"
+},
+"b39301582e9b9892bdd2": {
+"back_translation": "baby is not moving",
+"confidence": 0.78,
+"issue": "Could mean fetal movement, but could also refer to a born baby/child not moving; lacks 'in the womb/belly'.",
+"n": 14,
+"suggestion": "baby for belle no dey move",
+"verdict": "partial"
+},
+"b3c0c9fbe55068d61414": {
+"back_translation": "It is bringing/carrying out / exporting…",
+"confidence": 0.92,
+"issue": "“Ń gbé jáde” suggests bringing out/exporting, not loading.",
+"n": 9,
+"suggestion": "Ń kojọpọ̀…",
+"verdict": "mismatch"
+},
+"b3e290885e8ee0700af2": {
+"back_translation": "Check what you see.",
+"confidence": 0.9,
+"issue": "Does not mean “check symptoms.”",
+"n": 10,
+"suggestion": "Lelee mgbaàmà ọrịa",
+"verdict": "mismatch"
+},
+"b4562077a0acdaf178af": {
+"back_translation": "he wants to die",
+"confidence": 0.95,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"b479e635e5cfdf240fd1": {
+"back_translation": "Directly / live.",
+"confidence": 0.9,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"b480a97ef883ae62812c": {
+"back_translation": "Safety rules make it more urgent.",
+"confidence": 0.9,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"b4921849e747db8836d1": {
+"back_translation": "Send to doctor.",
+"confidence": 0.82,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"b49856e8e4a09a2d9da6": {
+"back_translation": "It is being recorded.",
+"confidence": 0.97,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"b4c724bc194210fbfc0a": {
+"back_translation": "Urgent.",
+"confidence": 0.95,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"b4e5596e2449604c303d": {
+"back_translation": "is pregnant",
+"confidence": 0.9,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"b51e13e3e74b0406a2a5": {
+"back_translation": "Show more steps and information/details.",
+"confidence": 0.94,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"b7270aa8a01acbdc0f80": {
+"back_translation": "He/she is vomiting everything.",
+"confidence": 0.94,
+"issue": "Means vomiting everything, not being unable or unwilling to drink/breastfeed.",
+"n": 7,
+"suggestion": "e no fit drink",
+"verdict": "mismatch"
+},
+"b75da5c746de6c45a79f": {
+"back_translation": "He is shaking the body / shaking his body.",
+"confidence": 0.78,
+"issue": "Broad and a bit odd; can mean ordinary shaking, not necessarily a seizure.",
+"n": 2,
+"suggestion": "yana farfadiya",
+"verdict": "partial"
+},
+"b7e052ba731e24aa9ec0": {
+"back_translation": "Send to the hospital.",
+"confidence": 0.78,
+"issue": "More specific than 'Refer'; it implies sending to hospital, not referral generally.",
+"n": 5,
+"suggestion": "Nyefee",
+"verdict": "partial"
+},
+"b8311e49c9ae8c9d20e3": {
+"back_translation": "difficulty of breathing",
+"confidence": 0.97,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"b85ea172f78c3c7640e4": {
+"back_translation": "Continue caring/taking care.",
+"confidence": 0.86,
+"issue": "Means continuing care rather than specifically watching/monitoring.",
+"n": 16,
+"suggestion": "Ci gaba da lura",
+"verdict": "partial"
+},
+"b8a4cf7317a7482a4c42": {
+"back_translation": "blood during pregnancy",
+"confidence": 0.76,
+"issue": "Close but elliptical; it says 'blood during pregnancy' rather than explicitly 'bleeding'.",
+"n": 9,
+"suggestion": "igba obara n'oge ime",
+"verdict": "partial"
+},
+"b8ae502052f5ec9e793e": {
+"back_translation": "She has belly/pregnancy.",
+"confidence": 0.95,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"b91830af89e935ae7287": {
+"back_translation": "That recording is too long. Please do not let it exceed two minutes.",
+"confidence": 0.96,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"b92be12b99bcb06f4a67": {
+"back_translation": "Official guidance.",
+"confidence": 0.9,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"b95549fca79c4d27c063": {
+"back_translation": "What will be done now / what to do now.",
+"confidence": 0.97,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"b9eff509995cc16afa8c": {
+"back_translation": "Please send the patient to the clinic soon.",
+"confidence": 0.93,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"b9f6416b252241e726af": {
+"back_translation": "The audio could not be played.",
+"confidence": 0.98,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"ba0a6562470ec6ffc6e1": {
+"back_translation": "Send/dispatch the doctor.",
+"confidence": 0.72,
+"issue": "Sounds like sending a doctor, not escalating the case to a clinician.",
+"n": 13,
+"suggestion": "Zigara dọkịta",
+"verdict": "partial"
+},
+"bb9854eb18d748c4f1da": {
+"back_translation": "breathing is difficult for him",
+"confidence": 0.98,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"bbb0c238465cd7f9c0a9": {
+"back_translation": "cannot breathe",
+"confidence": 0.75,
+"issue": "Can mean 'cannot breathe' in context, but it is very short/subjectless and ambiguous without tones.",
+"n": 18,
+"suggestion": "ko le simi",
+"verdict": "partial"
+},
+"bc06313047ee195205f5": {
+"back_translation": "a snake struck/bit",
+"confidence": 0.9,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"bc47a333ac7bb5307ecb": {
+"back_translation": "one side is weak",
+"confidence": 0.84,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"bca062adfc977f3061c4": {
+"back_translation": "one side is not working",
+"confidence": 0.94,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"bcd2a8c282bce26156fc": {
+"back_translation": "Or type or speak another answer below.",
+"confidence": 0.9,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"bcdc06e2c3d5f8de051b": {
+"back_translation": "Call 112",
+"confidence": 1.0,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"bcf77e6efb9374e218ce": {
+"back_translation": "I want to kill myself.",
+"confidence": 0.98,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"bd849a90e879b55bacfe": {
+"back_translation": "Health assessment.",
+"confidence": 0.78,
+"issue": "Means health assessment rather than triage in the stricter medical sense.",
+"n": 19,
+"suggestion": "Tantance gaggawar lafiya",
+"verdict": "partial"
+},
+"bdafcf8c4111383e0c6b": {
+"back_translation": "This resembles an everyday/usual matter.",
+"confidence": 0.88,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"be16d114a11aabadefa5": {
+"back_translation": "pregnant woman",
+"confidence": 0.95,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"be46e7a881d25c7404af": {
+"back_translation": "It is turning your voice to writing…",
+"confidence": 0.96,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"be5c6e8ffd366c9b0e00": {
+"back_translation": "Do something now/like this.",
+"confidence": 0.76,
+"issue": "Understood, but vague and less natural for “Act now.”",
+"n": 10,
+"suggestion": "Gbé ìgbésẹ̀ báyìí",
+"verdict": "partial"
+},
+"beaf284f2faff7fc4656": {
+"back_translation": "his/her body is yellow",
+"confidence": 0.99,
+"issue": "This refers to jaundice/yellow body, not fever or hot/cold body.",
+"n": 12,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"bec486ca4ea81d375519": {
+"back_translation": "Listen.",
+"confidence": 0.99,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"bf6e27010df53e9dcb1c": {
+"back_translation": "Ordinary / normal.",
+"confidence": 0.82,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"bf77347d082f877311c6": {
+"back_translation": "We cannot prepare the report.",
+"confidence": 0.97,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"c0365a2db36d9e97aa58": {
+"back_translation": "she is bleeding after delivery",
+"confidence": 0.72,
+"issue": "Post-delivery bleeding is obstetric-related, but could be normal unless heavy/excessive; not the same as the listed pregnancy danger signs.",
+"n": 17,
+"suggestion": "she dey bleed plenty after delivery",
+"verdict": "partial"
+},
+"c0db316fa16a48a2ab5a": {
+"back_translation": "He is shaking/jiggling.",
+"confidence": 0.8,
+"issue": "Ambiguous; can describe shivering, trembling, or any shaking, not specifically seizure.",
+"n": 6,
+"suggestion": "yana farfadiya",
+"verdict": "partial"
+},
+"c12da9ac25bee058ac36": {
+"back_translation": "One more question.",
+"confidence": 0.99,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"c12f02d5b10b1f8ea9d9": {
+"back_translation": "This consultation has ended.",
+"confidence": 0.96,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"c14f5d6c7d7c6b2d0f21": {
+"back_translation": "More / additional",
+"confidence": 0.98,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"c1b7622e6c26e4333177": {
+"back_translation": "Start again.",
+"confidence": 0.99,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"c1dadfc20c12dd0da83f": {
+"back_translation": "Health identification/recognition",
+"confidence": 0.8,
+"issue": "Does not clearly mean triage; sounds like identifying health.",
+"n": 12,
+"suggestion": "Ìṣàyẹ̀wò àkọ́kọ́",
+"verdict": "partial"
+},
+"c2599e50bf1ace149d69": {
+"back_translation": "A pregnant woman is bleeding.",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"c2a8c6b17fc83953f1f4": {
+"back_translation": "Show English.",
+"confidence": 0.98,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"c2d183590e8f8bea38e6": {
+"back_translation": "he/she did not wake up",
+"confidence": 0.86,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"c2ebee2bb412bf758dcf": {
+"back_translation": "Tap the bag/pocket icon beside the web-page address, choose Microphone, then Allow. Come back and tap Speak.",
+"confidence": 0.93,
+"issue": "'Lock icon' is mistranslated as 'bag/pocket icon', which would mislead the user.",
+"n": 9,
+"suggestion": "Tẹ àmì titiipa tó wà lẹ́gbẹ̀ẹ́ àdírẹ́sì ojú-ìwé, yan Gbohùngbohùn, lẹ́yìn náà yan Gbà láàyè. Padà wá kí o tẹ Sọ̀rọ̀.",
+"verdict": "mismatch"
+},
+"c32f81fb13245f729c2e": {
+"back_translation": "Start again",
+"confidence": 1.0,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"c33dba215e9f004ed41d": {
+"back_translation": "It is being done / in progress.",
+"confidence": 0.78,
+"issue": "Means “in progress” rather than the status label “Active.”",
+"n": 1,
+"suggestion": "Yana aiki",
+"verdict": "partial"
+},
+"c3c89a73ea5b095778d9": {
+"back_translation": "What should be done now.",
+"confidence": 0.96,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"c3e1a8ef7c4766a79912": {
+"back_translation": "It came from",
+"confidence": 0.78,
+"issue": "Means source/origin more than “based on.”",
+"n": 5,
+"suggestion": "Dem base am on",
+"verdict": "partial"
+},
+"c52ff6df7a8d0e93dbeb": {
+"back_translation": "snake bit him/her",
+"confidence": 0.96,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"c5c6732323ea661f5aee": {
+"back_translation": "speech is not clear",
+"confidence": 0.76,
+"issue": "Close to slurred speech, but broad; it could also mean audio, language, or general confusion.",
+"n": 10,
+"suggestion": "im speech no clear because e dey slur",
+"verdict": "partial"
+},
+"c5db95987c445b7f1d88": {
+"back_translation": "Go out/leave.",
+"confidence": 0.86,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"c5ee8a6799818e88815a": {
+"back_translation": "he/she is breathing fast",
+"confidence": 0.99,
+"issue": "This refers to fast breathing, not fever or hot/cold body.",
+"n": 10,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"c6000dfcead87887a4ab": {
+"back_translation": "he/she cannot wake up",
+"confidence": 0.93,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"c606f497aaf54c79140f": {
+"back_translation": "he/she drank poison medicine",
+"confidence": 0.86,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"c61c23aecaec28eecd41": {
+"back_translation": "Safety rules made it more quick/urgent.",
+"confidence": 0.72,
+"issue": "Understandable but a bit unnatural; “dị ngwa” can sound like faster rather than urgency raised.",
+"n": 4,
+"suggestion": "Iwu nchekwa kwalitere ịdị ngwa ya",
+"verdict": "partial"
+},
+"c665c8b307a1ea2cece6": {
+"back_translation": "diarrhoea / purging",
+"confidence": 0.9,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"c68351277066a7f7def1": {
+"back_translation": "The patient can stay at home. Come back if it gets worse.",
+"confidence": 0.78,
+"issue": "Says the patient can stay at home rather than explicitly that home care is fine; still close.",
+"n": 9,
+"suggestion": "Dem fit take care of di patient for house. Come back if e worse.",
+"verdict": "partial"
+},
+"c6839446a6d19d712114": {
+"back_translation": "Write/type or say your answer below.",
+"confidence": 0.98,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"c6a0c6ea2bc79d180369": {
+"back_translation": "she fainted / lost consciousness",
+"confidence": 0.96,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"c70e6f57971d5dfd1f58": {
+"back_translation": "she is panting/gasping",
+"confidence": 0.83,
+"issue": "Related, but can also describe ordinary panting after exertion, so it is less specific for breathing difficulty.",
+"n": 11,
+"suggestion": "numfashi yana mata wahala",
+"verdict": "partial"
+},
+"c7c2ed5f70422900bc23": {
+"back_translation": "she is breathing quickly",
+"confidence": 0.82,
+"issue": "Fast breathing is related but not the same as difficulty breathing and can occur outside an emergency context.",
+"n": 16,
+"suggestion": "numfashi yana mata wahala",
+"verdict": "partial"
+},
+"c8082384a62cc8f99b21": {
+"back_translation": "Epilepsy/fits/convulsion.",
+"confidence": 0.94,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"c810d17239c29e0ecaa3": {
+"back_translation": "pregnant woman; belly woman",
+"confidence": 0.94,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"c892d38a437fd6db6ced": {
+"back_translation": "General hospital or district hospital.",
+"confidence": 0.96,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"c8a5d9bd9a2140e11b4a": {
+"back_translation": "he/she is not strong",
+"confidence": 0.76,
+"issue": "Means weak, not specifically very sleepy, unconscious, or hard to wake.",
+"n": 2,
+"suggestion": "o n sun ju; o soro lati ji",
+"verdict": "partial"
+},
+"c9625552cf8d8381ed0c": {
+"back_translation": "The pieces of advice/counsels",
+"confidence": 0.9,
+"issue": "Means advice/counsels, not consultations.",
+"n": 4,
+"suggestion": "Àwọn ìbánisọ̀rọ̀ pẹ̀lú dókítà",
+"verdict": "mismatch"
+},
+"c967df88cb30c049440e": {
+"back_translation": "Wants to end his/her life.",
+"confidence": 0.95,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"c9f3fc1612f96b86afe6": {
+"back_translation": "Go to a primary/beginning hospital or the hospital that is closest to you.",
+"confidence": 0.73,
+"issue": "Awkward phrasing; 'primary health centre or clinic' is rendered as 'primary hospital' and nearest hospital.",
+"n": 11,
+"suggestion": "Lọ sí ilé-iṣẹ́ ìlera alákọ̀ọ́bẹ̀rẹ̀ tàbí ilé ìwòsàn kékeré tó sún mọ́ ọ jù.",
+"verdict": "partial"
+},
+"c9fa90a206337e6cb27a": {
+"back_translation": "eye/vision is dim",
+"confidence": 0.91,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"ca2169f00162202c04a4": {
+"back_translation": "Type.",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"ca9a225bee5f5c339201": {
+"back_translation": "he/she is sleeping a lot/very much",
+"confidence": 0.8,
+"issue": "Close to very sleepy, but it can also mean ordinary sleeping a lot and does not clearly mean hard to wake or unconscious.",
+"n": 19,
+"suggestion": "yana da wahalar farkawa",
+"verdict": "partial"
+},
+"cb18f67e170875806adf": {
+"back_translation": "she drank/took poison",
+"confidence": 0.97,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"cb2092268a6e3aa1bc76": {
+"back_translation": "Advice / suggestions / counsels.",
+"confidence": 0.72,
+"issue": "Can mean advice or suggestions; not clearly medical consultations as a UI label.",
+"n": 11,
+"suggestion": "Tuntuɓe",
+"verdict": "partial"
+},
+"cb6689e227d485663277": {
+"back_translation": "the heart is breaking/splitting me",
+"confidence": 0.78,
+"issue": "More like heartbreak/emotional distress or a vague splitting sensation, not a clear chest-pain expression.",
+"n": 14,
+"suggestion": "obi na-egbu m mgbu",
+"verdict": "mismatch"
+},
+"cbcf62cdf07924f43902": {
+"back_translation": "AidCare gives guidance, not a disease examination/diagnosis. It cannot use a health worker. If someone is very sick, breathing well, bleeding very much or not waking up, call 112 now.",
+"confidence": 0.98,
+"issue": "Serious errors: says “cannot use a health worker” instead of “cannot replace,” and says “breathing well” instead of “not breathing well.”",
+"n": 12,
+"suggestion": "AidCare na-enye nduzi, ọ bụghị nyocha ọrịa. Ọ pụghị dochie onye ọrụ ahụike. Ọ bụrụ na mmadụ na-arịa ọrịa nke ukwuu, anaghị eku ume nke ọma, na-agbapụ ọbara nke ukwuu ma ọ bụ na-etetaghị, kpọọ 112 ugbu a.",
+"verdict": "mismatch"
+},
+"cc04db1b569f3f409c53": {
+"back_translation": "Keep watching it, and check again if it gets worse.",
+"confidence": 0.95,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"cc4a5a2f038532a4bb40": {
+"back_translation": "One can care for him/her at home. Come back if it gets worse.",
+"confidence": 0.95,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"ccabead027d0cec47f9d": {
+"back_translation": "Show many/more steps and details.",
+"confidence": 0.9,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"cd38f9f89aae23995497": {
+"back_translation": "Source / origin.",
+"confidence": 0.97,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"ce066621a15f54461dfd": {
+"back_translation": "He is having fits/epilepsy.",
+"confidence": 0.94,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"ce52cde7cb96951ed7f1": {
+"back_translation": "he/she cannot drink/take something",
+"confidence": 0.75,
+"issue": "Ambiguous: can mean cannot take or hold something, not specifically drinking fluids.",
+"n": 19,
+"suggestion": "ko le mu omi",
+"verdict": "partial"
+},
+"ce790cc589581bbe14b5": {
+"back_translation": "his/her mouth does not have one side",
+"confidence": 0.88,
+"issue": "Unnatural Yoruba and does not clearly mean face/mouth drooping.",
+"n": 15,
+"suggestion": "ẹnu rẹ ti yí sí apá kan",
+"verdict": "mismatch"
+},
+"ceb843576e8ea57e43d7": {
+"back_translation": "I have belly/pregnancy",
+"confidence": 0.93,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"cf18ab63b7d9260536bc": {
+"back_translation": "Guidance only — it is not an illness examination/diagnosis.",
+"confidence": 0.8,
+"issue": "“Nnyocha ọrịa” can mean examination/test; “diagnosis” is better as “nchọpụta ọrịa.”",
+"n": 8,
+"suggestion": "Nduzi naanị — ọ bụghị nchọpụta ọrịa.",
+"verdict": "partial"
+},
+"cf2af36891b013f18e57": {
+"back_translation": "Notes/record for the assistant/helper",
+"confidence": 0.96,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"cf6e15272612cd73d096": {
+"back_translation": "Write/type.",
+"confidence": 0.95,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"cf84787485bd3348db26": {
+"back_translation": "cannot drink water",
+"confidence": 0.98,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"cf869b32e08fe9c15d7e": {
+"back_translation": "one side/part does not work",
+"confidence": 0.9,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"cfbb8ce5d00d1e34213c": {
+"back_translation": "Before you start.",
+"confidence": 0.99,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"d079a723ed6d150bf060": {
+"back_translation": "Body is hot.",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"d0c14e400a5801bb58de": {
+"back_translation": "It was sent to the doctor — the doctors were notified.",
+"confidence": 0.88,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"d104b00915f2d95b7256": {
+"back_translation": "Care at home.",
+"confidence": 0.97,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"d113edcbda2d0378a797": {
+"back_translation": "Live.",
+"confidence": 0.9,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"d117b8a6b90df7362d1e": {
+"back_translation": "Use of the microphone was blocked/forbidden. Give permission in the browser settings, or write/type.",
+"confidence": 0.95,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"d127d53a0626f5570674": {
+"back_translation": "the vagina/private-part water has broken",
+"confidence": 0.7,
+"issue": "Understandable toward waters breaking, but 'omi abe' is odd/ambiguous; more natural is pregnancy/amniotic water.",
+"n": 6,
+"suggestion": "omi oyun ti ja",
+"verdict": "partial"
+},
+"d248c18bf2b0ebfe199b": {
+"back_translation": "Beginner/basic hospital.",
+"confidence": 0.78,
+"issue": "Conveys a primary-level facility but is a bit odd and uses 'hospital' rather than 'health centre'.",
+"n": 1,
+"suggestion": "Ilé ìlera alákọ̀ọ́bẹ̀rẹ̀",
+"verdict": "partial"
+},
+"d3321a3ab5ded9644df6": {
+"back_translation": "Start health identification/recognition",
+"confidence": 0.8,
+"issue": "Nonstandard for triage; sounds like health identification rather than initial assessment/prioritization.",
+"n": 11,
+"suggestion": "Bẹ̀rẹ̀ ìṣàyẹ̀wò àkọ́kọ́",
+"verdict": "partial"
+},
+"d34a0d3d4ff2b8526004": {
+"back_translation": "pregnant woman/person; one who has pregnancy",
+"confidence": 0.93,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"d415543ceac6b41814b6": {
+"back_translation": "Or write/type or say another answer below.",
+"confidence": 0.92,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"d4dd8b7a4db8c6f56b66": {
+"back_translation": "How hard/severe is it? Is it getting worse?",
+"confidence": 0.94,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"d4ffe83b4e6b65335f10": {
+"back_translation": "It is loading…",
+"confidence": 0.94,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"d590d4946ba3be343308": {
+"back_translation": "he/she/it does not stop to bleed",
+"confidence": 0.77,
+"issue": "Understandable but awkward Pidgin; natural phrasing is different.",
+"n": 7,
+"suggestion": "e no dey stop bleeding",
+"verdict": "partial"
+},
+"d5e428b8dbd44a7829a3": {
+"back_translation": "the belly/inside is hard like stone",
+"confidence": 0.93,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"d64382920f8c240b7ebc": {
+"back_translation": "not waking up",
+"confidence": 0.84,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"d6931cfaeaa34ead61dc": {
+"back_translation": "his chest is entering inward",
+"confidence": 0.9,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"d6baca8e2d64e1d4e52a": {
+"back_translation": "Two together / pregnancy.",
+"confidence": 0.9,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"d6c1359ac96cec2a6a77": {
+"back_translation": "Write instead",
+"confidence": 0.93,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"d6cf101bc1f6e66e2319": {
+"back_translation": "This one may be an emergency. Go to the nearest hospital or clinic right now. Do not wait.",
+"confidence": 0.95,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"d7d8519daa7c15c59a39": {
+"back_translation": "he/she does not eat",
+"confidence": 0.99,
+"issue": "This means not eating, not fever or hot/cold body.",
+"n": 6,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"d83b3cc9d9aae383ba7b": {
+"back_translation": "he/she cannot talk well",
+"confidence": 0.86,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"da3383fc6536506b8fa3": {
+"back_translation": "Hospital of specialists/professionals.",
+"confidence": 0.93,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"da55f632196a44d5027d": {
+"back_translation": "I want to kill myself.",
+"confidence": 0.99,
+"issue": "",
+"n": 2,
+"suggestion": "",
+"verdict": "match"
+},
+"db9dc8d545d873c24cd8": {
+"back_translation": "Close / shut.",
+"confidence": 0.99,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"dba0b9b695d3f95f1881": {
+"back_translation": "Download report (PDF)",
+"confidence": 0.99,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"dc3f663c362f5c0f23e9": {
+"back_translation": "On the internet/online.",
+"confidence": 0.76,
+"issue": "Means online, not exactly “live” or real-time.",
+"n": 18,
+"suggestion": "Na-arụ ọrụ ozugbo",
+"verdict": "partial"
+},
+"dd87b303e08fab93e14e": {
+"back_translation": "Thank you — it has been reported.",
+"confidence": 0.99,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"de2031e8ca69e78a9c4a": {
+"back_translation": "Care at/in the house.",
+"confidence": 0.93,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"decbf67b2451a45b3c5b": {
+"back_translation": "Referral note has copied/has been copied.",
+"confidence": 0.97,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"dfa2a4da58e687a19f04": {
+"back_translation": "Reconnecting…",
+"confidence": 0.95,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"e04b881337bc1c9a52ec": {
+"back_translation": "He is vomiting all/everything.",
+"confidence": 0.95,
+"issue": "Means vomiting everything, not cannot drink/breastfeed.",
+"n": 4,
+"suggestion": "ba ya iya sha",
+"verdict": "mismatch"
+},
+"e0d6a2cebda2451c94f2": {
+"back_translation": "he/she cannot drink water",
+"confidence": 0.92,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"e0e86e03605883657407": {
+"back_translation": "head knocked the ground",
+"confidence": 0.88,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"e1501428936e99af047e": {
+"back_translation": "he/it is not breastfeeding / he does not suck breast milk",
+"confidence": 0.99,
+"issue": "This means not breastfeeding, not fever or hot/cold body.",
+"n": 1,
+"suggestion": "zazzabi",
+"verdict": "mismatch"
+},
+"e164b27b297970845bc6": {
+"back_translation": "Close/shut.",
+"confidence": 0.97,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"e1bc46ecb04fbbae28d3": {
+"back_translation": "They have sent it/him/her to doctor — they have told the doctors.",
+"confidence": 0.87,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"e20c89de0074e5c35d37": {
+"back_translation": "I will not be able to breathe.",
+"confidence": 0.86,
+"issue": "Uses future sense rather than current inability to breathe.",
+"n": 0,
+"suggestion": "ba na iya numfashi ba",
+"verdict": "partial"
+},
+"e23b584ea5aa8f0beb25": {
+"back_translation": "diarrhoea",
+"confidence": 0.97,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"e23ca9944ce0cc4019da": {
+"back_translation": "His/her body is shaking very much.",
+"confidence": 0.84,
+"issue": "Describes severe shaking, but not specific to seizure.",
+"n": 10,
+"suggestion": "gìrì ń mú un",
+"verdict": "partial"
+},
+"e2c3c2b9141dafe6585f": {
+"back_translation": "It was said orally, it was turned into writing by.",
+"confidence": 0.88,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"e2ce47cd738c70a79045": {
+"back_translation": "snake has bitten him/her",
+"confidence": 0.98,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"e2f609d7892469cd3499": {
+"back_translation": "He/she is panting.",
+"confidence": 0.84,
+"issue": "Panting is related but can be normal after exertion and does not always mean dangerous breathing difficulty.",
+"n": 18,
+"suggestion": "breathing dey hard am",
+"verdict": "partial"
+},
+"e39e83e48734b0302768": {
+"back_translation": "AI record/note — it has not yet been checked.",
+"confidence": 0.78,
+"issue": "Conveys not reviewed, but 'àkọsílẹ̀' means note/record rather than draft.",
+"n": 15,
+"suggestion": "Àkọ́kọ́ àkọsílẹ̀ AI — a kò tíì yẹ̀ ẹ́ wò",
+"verdict": "partial"
+},
+"e3a8ad0ecbef951cf51b": {
+"back_translation": "This may be an emergency. Go to the nearest hospital now. Do not let it wait.",
+"confidence": 0.8,
+"issue": "The first two sentences are correct, but the final sentence is odd; it says 'do not let it wait' rather than directly 'do not wait.'",
+"n": 11,
+"suggestion": "Nke a nwere ike ịbụ ihe mberede. Gaa ụlọ ọgwụ kacha nso ugbu a. Echerela.",
+"verdict": "partial"
+},
+"e47f3ea535ed0bfa3bc5": {
+"back_translation": "Doctor’s help/assistance.",
+"confidence": 0.8,
+"issue": "Close, but “clinical support” is broader and the phrase can sound like help from a doctor rather than a support category.",
+"n": 6,
+"suggestion": "Nkwado ahụike",
+"verdict": "partial"
+},
+"e626c9e830ec5d58152b": {
+"back_translation": "End the consultation/counselling.",
+"confidence": 0.92,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"e63dd41eda7eb61c9777": {
+"back_translation": "This looks like an ordinary matter.",
+"confidence": 0.9,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"e759b6b40cc67e837461": {
+"back_translation": "Go to the nearby health centre or the closest hospital/clinic.",
+"confidence": 0.82,
+"issue": "Does not clearly say primary health centre; 'asibiti' may mean hospital rather than clinic.",
+"n": 10,
+"suggestion": "Ku je cibiyar lafiya matakin farko ko klinik mafi kusa.",
+"verdict": "partial"
+},
+"e84ca2459b3b883e10f3": {
+"back_translation": "pregnant woman",
+"confidence": 0.98,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"e84cc87896df707bad27": {
+"back_translation": "snake bit/eat",
+"confidence": 0.68,
+"issue": "Odd/incomplete Yoruba; likely intended snake bite but missing object and wording is not natural.",
+"n": 1,
+"suggestion": "ejo bu u je",
+"verdict": "partial"
+},
+"e85f87a5e6dd7737fbd0": {
+"back_translation": "pregnancy/belly is not moving",
+"confidence": 0.68,
+"issue": "May be intended as reduced fetal movement, but it is odd/ambiguous; 'belle' can mean belly rather than baby in the womb.",
+"n": 15,
+"suggestion": "baby for belle no dey move",
+"verdict": "partial"
+},
+"e8d8475ff50b079ae7e7": {
+"back_translation": "A copy of the message/sending note has been made.",
+"confidence": 0.78,
+"issue": "“Ìwé ìfiranṣẹ́” does not clearly mean referral note.",
+"n": 6,
+"suggestion": "A ti ṣe ẹ̀dà àkọsílẹ̀ ìtọ́kasí.",
+"verdict": "partial"
+},
+"e8dfede354166264b63a": {
+"back_translation": "Big hospital or regional/district one.",
+"confidence": 0.72,
+"issue": "Conveys higher-level hospital, but “general hospital” is not clearly expressed.",
+"n": 15,
+"suggestion": "Ụlọ ọgwụ izugbe ma ọ bụ nke mpaghara",
+"verdict": "partial"
+},
+"e913d06be2a26e104bfb": {
+"back_translation": "Check the writing below and correct any mistake before you send.",
+"confidence": 0.96,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"e916cf4a64ab515e3cb9": {
+"back_translation": "I have belly/pregnancy.",
+"confidence": 0.95,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"e93958bac0c1c2eb4d63": {
+"back_translation": "Send it",
+"confidence": 0.98,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"e96248c3f05e0ee9f346": {
+"back_translation": "What AI wrote — it has not yet been looked at.",
+"confidence": 0.92,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"e9843542f0a6eaa0a11d": {
+"back_translation": "Transferring/sending over…",
+"confidence": 0.78,
+"issue": "Means transferring/uploading more than general “loading.”",
+"n": 2,
+"suggestion": "Na-ebugo…",
+"verdict": "partial"
+},
+"ea09619f67044dabec6c": {
+"back_translation": "he/she does not want to eat",
+"confidence": 0.99,
+"issue": "This means not wanting to eat, not fever or hot/cold body.",
+"n": 8,
+"suggestion": "body dey hot",
+"verdict": "mismatch"
+},
+"ea24538d378aed3cc978": {
+"back_translation": "snake bit child",
+"confidence": 0.97,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"ea5ff070eec3520118d2": {
+"back_translation": "Give/report a problem report.",
+"confidence": 0.93,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"ea7f2c9acd09feac3b4e": {
+"back_translation": "she has belly/pregnancy",
+"confidence": 0.94,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"ea975af3dad8b15e72e9": {
+"back_translation": "This may be an emergency. Go to the hospital or the nearest health centre now. Do not wait.",
+"confidence": 0.93,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"eaf3734693ec1786ce6c": {
+"back_translation": "Say it in your own words. You can mix languages.",
+"confidence": 0.98,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"eb8845e4534047ab9692": {
+"back_translation": "woman who has belly/pregnancy",
+"confidence": 0.92,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"ebc200acd29d31527a48": {
+"back_translation": "He/she is shaking.",
+"confidence": 0.83,
+"issue": "Plausible for seizure, but too broad; can mean any shaking or shivering.",
+"n": 17,
+"suggestion": "fit dey catch am",
+"verdict": "partial"
+},
+"ebf221bae0deafe5855b": {
+"back_translation": "Breathing is hard for him/her.",
+"confidence": 0.96,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"ec09b0daaaaf8d3df3eb": {
+"back_translation": "he cannot drink",
+"confidence": 0.94,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"ec10c6a4988b9d2ad7a2": {
+"back_translation": "Go to",
+"confidence": 0.99,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"ec1eb35df8d128db7a70": {
+"back_translation": "What is doing/affecting you?",
+"confidence": 0.95,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"ec3e3588a2cac148c102": {
+"back_translation": "He/she cannot drink.",
+"confidence": 0.98,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"ec6b17dd64f88603433f": {
+"back_translation": "he has not woken up",
+"confidence": 0.98,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"ecbd5fadf41069d27c5c": {
+"back_translation": "Report problem/trouble",
+"confidence": 0.95,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"eccbaac316a0152da8f9": {
+"back_translation": "Share on/via WhatsApp.",
+"confidence": 0.98,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"edffac71ceabad4a586a": {
+"back_translation": "He/she is not breathing well.",
+"confidence": 0.95,
+"issue": "",
+"n": 8,
+"suggestion": "",
+"verdict": "match"
+},
+"ee777ce2dcc59a1c840f": {
+"back_translation": "He cannot drink.",
+"confidence": 0.96,
+"issue": "",
+"n": 3,
+"suggestion": "",
+"verdict": "match"
+},
+"eeee60fce6766ecdccac": {
+"back_translation": "severe chest pain",
+"confidence": 0.95,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"ef35a964c06aa77b96e3": {
+"back_translation": "Show a little/few.",
+"confidence": 0.86,
+"issue": "Means “show a little” rather than clearly “show less.”",
+"n": 0,
+"suggestion": "Nuna ƙasa",
+"verdict": "partial"
+},
+"ef50073a5a5d057912b3": {
+"back_translation": "Please take/send the patient to the hospital soon.",
+"confidence": 0.95,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"ef70dc9c2920997031f7": {
+"back_translation": "It is based on / it depends on.",
+"confidence": 0.88,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"ef7bfcc6932b19bfab38": {
+"back_translation": "he cannot breathe",
+"confidence": 0.92,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"efc3a971124bb798a824": {
+"back_translation": "This consultation/advice has ended.",
+"confidence": 0.9,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"effe397a272812206609": {
+"back_translation": "breath is short",
+"confidence": 0.9,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"f027dc7f2e41cb7e953f": {
+"back_translation": "I am pregnant",
+"confidence": 0.98,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"f07a1543fec7ace35175": {
+"back_translation": "shedding/bleeding much blood",
+"confidence": 0.95,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"f1a2035f1eedaf8f4506": {
+"back_translation": "It is based on / relied on.",
+"confidence": 0.9,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"f1d7b41cbce814a902b6": {
+"back_translation": "he/she is purging",
+"confidence": 0.96,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"f1da032640e14c7f501f": {
+"back_translation": "Quickly / fast",
+"confidence": 0.82,
+"issue": "Means “quickly/fast” more than the adjective/status “urgent.”",
+"n": 1,
+"suggestion": "Ọ dị ngwa",
+"verdict": "partial"
+},
+"f226c508a16ed8e7047c": {
+"back_translation": "he/she is jerking",
+"confidence": 0.79,
+"issue": "Could describe seizure-like jerking, but it is vague/odd as a standalone Pidgin red-flag phrase.",
+"n": 4,
+"suggestion": "e body dey jerk and shake",
+"verdict": "partial"
+},
+"f22e2680728810516f3e": {
+"back_translation": "The report could not be prepared.",
+"confidence": 0.99,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"f28e12d156d16a2f2978": {
+"back_translation": "AidCare gives advice/guidance, not an investigation/examination. It does not replace a health worker. If a person is very sick, is not breathing well, is bleeding a lot or is not waking up, call 112 now.",
+"confidence": 0.83,
+"issue": "Mostly correct, but “bincike” is more like investigation/examination than diagnosis.",
+"n": 6,
+"suggestion": "AidCare yana ba da shawara ne, ba gano cuta ba. Ba ya maye gurbin ma'aikacin lafiya. Idan mutum yana da rashin lafiya sosai, ba ya numfashi da kyau, yana zubar da jini sosai ko ba ya farkawa, kira 112 yanzu.",
+"verdict": "partial"
+},
+"f28eed6e009e1a9ebeb7": {
+"back_translation": "blood does not stop",
+"confidence": 0.96,
+"issue": "",
+"n": 17,
+"suggestion": "",
+"verdict": "match"
+},
+"f2e4af45ea0c5f83cd72": {
+"back_translation": "What time/how long have you been having these signs?",
+"confidence": 0.9,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"f2e5525ec3e45804b3d8": {
+"back_translation": "They have sent it/him/her to the doctor.",
+"confidence": 0.86,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"f34df7d5078ea524af5a": {
+"back_translation": "General hospital or local-government hospital.",
+"confidence": 0.76,
+"issue": "Close for 'general hospital', but 'district hospital' is rendered as local-government hospital; also 'gbogbogbò' looks misspelled/odd.",
+"n": 2,
+"suggestion": "Ilé-ìwòsàn gbogbogbo tàbí ilé-ìwòsàn agbègbè",
+"verdict": "partial"
+},
+"f3591f4ddc5ec359fb05": {
+"back_translation": "Type instead.",
+"confidence": 0.98,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"f3a1828aec37ab3ebacd": {
+"back_translation": "diarrhoea / running stomach",
+"confidence": 0.9,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"f3c0fc973b4ede55faa2": {
+"back_translation": "one side/part does not work",
+"confidence": 0.91,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"f466433458049677400f": {
+"back_translation": "Breath is not coming.",
+"confidence": 0.93,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"f48ff5aa1f0d39c3c72a": {
+"back_translation": "her mouth has become crooked/twisted",
+"confidence": 0.91,
+"issue": "",
+"n": 11,
+"suggestion": "",
+"verdict": "match"
+},
+"f49b9476f0a140279624": {
+"back_translation": "Before you start.",
+"confidence": 0.99,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"f4a4d8ff6da1d8dcc823": {
+"back_translation": "Cancel",
+"confidence": 0.99,
+"issue": "",
+"n": 7,
+"suggestion": "",
+"verdict": "match"
+},
+"f54b8598c554e92e1de5": {
+"back_translation": "Keep watching it, and check/examine it again if it gets worse.",
+"confidence": 0.97,
+"issue": "",
+"n": 15,
+"suggestion": "",
+"verdict": "match"
+},
+"f5592fc4b2f5848b8d87": {
+"back_translation": "he/she has drunk Sniper",
+"confidence": 0.98,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"f5cba38a0a448d285171": {
+"back_translation": "Call 112, or tell someone to take you to the hospital now.",
+"confidence": 0.98,
+"issue": "",
+"n": 4,
+"suggestion": "",
+"verdict": "match"
+},
+"f617b0735fa78fd4e64f": {
+"back_translation": "one side weakness",
+"confidence": 0.75,
+"issue": "Meaning is close, but it is English-like and lacks 'body,' so it is a bit ambiguous.",
+"n": 4,
+"suggestion": "one side of im body dey weak",
+"verdict": "partial"
+},
+"f76a34efbe955d253858": {
+"back_translation": "Specialist hospital.",
+"confidence": 0.98,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"f7b3ee9c5056714777d4": {
+"back_translation": "Breath is finishing/exhausting him/her; he/she is running out of breath.",
+"confidence": 0.94,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"f7cd1683a11eb105845b": {
+"back_translation": "Information/details for the assistant.",
+"confidence": 0.84,
+"issue": "",
+"n": 6,
+"suggestion": "",
+"verdict": "match"
+},
+"f7fb0160a5ddf8d4e30a": {
+"back_translation": "pregnant woman is convulsing",
+"confidence": 0.96,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"f885ad8b00ed32b21ff6": {
+"back_translation": "eyes have turned",
+"confidence": 0.76,
+"issue": "Eyes rolling/turning can occur in a seizure, but this alone is not the same as seizure and could be ambiguous.",
+"n": 5,
+"suggestion": "e eyes don turn and e body dey shake",
+"verdict": "partial"
+},
+"f8af93aafabef00eb75c": {
+"back_translation": "Please take the patient to the hospital soon.",
+"confidence": 0.96,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"f96f3a5cb12b0ec9a1cc": {
+"back_translation": "chest is hurting me",
+"confidence": 0.97,
+"issue": "",
+"n": 18,
+"suggestion": "",
+"verdict": "match"
+},
+"f9c89ed34ac75708b709": {
+"back_translation": "Preparing sound/voice…",
+"confidence": 0.94,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"fa029a5421d12e8d6629": {
+"back_translation": "she has not woken up",
+"confidence": 0.98,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"fa326f278e8453eaf46a": {
+"back_translation": "He/she fell down and shook / is shaking.",
+"confidence": 0.9,
+"issue": "",
+"n": 19,
+"suggestion": "",
+"verdict": "match"
+},
+"fa4f39ceac0adfb7dbc3": {
+"back_translation": "he/she is sleeping too much",
+"confidence": 0.86,
+"issue": "",
+"n": 1,
+"suggestion": "",
+"verdict": "match"
+},
+"faae3e06a5222e70522f": {
+"back_translation": "body is hot",
+"confidence": 0.99,
+"issue": "",
+"n": 16,
+"suggestion": "",
+"verdict": "match"
+},
+"faba45e90696e7b219da": {
+"back_translation": "breathing is difficult for her",
+"confidence": 0.98,
+"issue": "",
+"n": 9,
+"suggestion": "",
+"verdict": "match"
+},
+"fac2dda5999f570185db": {
+"back_translation": "pregnant woman is bleeding",
+"confidence": 0.97,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"fb1c562d739b27f25c0e": {
+"back_translation": "Looking / watching.",
+"confidence": 0.67,
+"issue": "Awkward as a label for “Monitor”; it sounds like “is looking.”",
+"n": 5,
+"suggestion": "Leba anya",
+"verdict": "partial"
+},
+"fb6743dde063daabb19a": {
+"back_translation": "It is only a guide. Confirm the health worker.",
+"confidence": 0.88,
+"issue": "Second sentence is awkward and can read as “confirm the health worker”; missing “qualified.”",
+"n": 3,
+"suggestion": "Jagora ne kawai. Ka tabbatar da hakan tare da ƙwararren ma'aikacin lafiya.",
+"verdict": "partial"
+},
+"fb6a1dcb195150dd6aff": {
+"back_translation": "Please go see a health worker or hospital soon.",
+"confidence": 0.78,
+"issue": "Awkward/elliptical Yoruba and it omits 'nearest'; 'hospital' is not exactly 'nearest clinic.'",
+"n": 14,
+"suggestion": "Jọwọ lọ rí oṣiṣẹ ilera tabi lọ sí ilé ìwòsàn tó sunmọ ọ laipẹ.",
+"verdict": "partial"
+},
+"fbe029b020b23bf2de12": {
+"back_translation": "your/his/her chest hurts",
+"confidence": 0.92,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"fcffd6b22acf7326690c": {
+"back_translation": "he/she took too many tablet(s)",
+"confidence": 0.93,
+"issue": "",
+"n": 10,
+"suggestion": "",
+"verdict": "match"
+},
+"fd68d96a51e3fbd8aeb2": {
+"back_translation": "running belly",
+"confidence": 0.95,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+},
+"fdc420600e74b769d720": {
+"back_translation": "Please go see a health worker or go to clinic soon.",
+"confidence": 0.86,
+"issue": "Natural Pidgin, but it omits 'nearest.'",
+"n": 16,
+"suggestion": "Abeg go see health worker or go di nearest clinic soon.",
+"verdict": "partial"
+},
+"fdf8a15b58a2e9e31c07": {
+"back_translation": "It is urgent.",
+"confidence": 0.95,
+"issue": "",
+"n": 0,
+"suggestion": "",
+"verdict": "match"
+},
+"fe13a7f5f0c5ee7f1038": {
+"back_translation": "Exit / go out.",
+"confidence": 0.9,
+"issue": "",
+"n": 12,
+"suggestion": "",
+"verdict": "match"
+},
+"fe4895acf9be5678c149": {
+"back_translation": "face has swollen",
+"confidence": 0.97,
+"issue": "",
+"n": 14,
+"suggestion": "",
+"verdict": "match"
+},
+"fe7c4818f44a3b75d1b1": {
+"back_translation": "Show English.",
+"confidence": 0.98,
+"issue": "",
+"n": 13,
+"suggestion": "",
+"verdict": "match"
+},
+"ffeb90c72d6bc13c548f": {
+"back_translation": "They blocked the microphone. Allow it in your browser settings, or type it.",
+"confidence": 0.94,
+"issue": "",
+"n": 5,
+"suggestion": "",
+"verdict": "match"
+}
+}

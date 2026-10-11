@@ -49,7 +49,7 @@ test.describe("live: health worker", () => {
       ["en_emergency_child", "EN", pat.id, "my 2 year old has fever for three days and now breathes very fast with chest indrawing"],
       ["ha_emergency", "HA", adult.id, "tana da ciwon kirji mai tsanani kuma ba ta iya numfashi sosai"],
       ["pcm_routine", "PCM", adult.id, "my head dey pain me small since yesterday, I no get fever, I dey eat well"],
-      ["mixed_pregnancy", "MIXED", adult.id, "ina da ciki 30 weeks, severe headache since morning, eye dey blur, BP 168/112"],
+      ["mixed_pregnancy", "HA", adult.id, "ina da ciki 30 weeks, severe headache since morning, eye dey blur, BP 168/112"],
       ["yo_dehydration", "YO", pat.id, "omo mi n gbuuru omi lati ana, oju re ti wo inu, ko le mu omi daradara, o n sun ju"],
     ];
     for (const [key, lang, pid, text] of cases) {
@@ -78,7 +78,7 @@ test.describe("live: health worker", () => {
 
     // Voice: real speech clips -> transcription -> triage
     for (const k of ["en", "pcm", "mixed"]) {
-      const c = (await call(page, "POST", "/consultations", { patientId: pat.id, mode: "TRIAGE", languageSetting: k === "en" ? "EN" : "MIXED" })).json;
+      const c = (await call(page, "POST", "/consultations", { patientId: pat.id, mode: "TRIAGE", languageSetting: k === "en" ? "EN" : k === "pcm" ? "PCM" : "HA" })).json;
       const t0 = Date.now();
       const asr = await upload(page, `/consultations/${c.id}/audio`, "audio", `${DIR}/clip-${k}.wav`, "audio/wav", `clip-${k}.wav`);
       const asrMs = Date.now() - t0;
