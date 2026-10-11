@@ -45,6 +45,10 @@ const ClinicalBase = z.object({
 export const ClinicalSupportResponseV1 = ClinicalBase.extend({
   schemaVersion: z.literal(1),
   rule_alerts: z.array(z.string()).optional(),
+  /** Deterministic: medicines named in the output, looked up in the Nigeria Essential Medicines List (which levels of care stock them). */
+  medicine_availability: z.array(z.object({
+    medicine: z.string(), on_neml: z.boolean(), lists: z.array(z.string()), forms: z.array(z.string()), source: z.string(),
+  })).optional(),
   documents_used: z.array(z.object({ documentId: z.string(), filename: z.string() })).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 });

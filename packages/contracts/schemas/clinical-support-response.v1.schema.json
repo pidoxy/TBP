@@ -250,6 +250,43 @@
         "type": "string"
       }
     },
+    "medicine_availability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "medicine": {
+            "type": "string"
+          },
+          "on_neml": {
+            "type": "boolean"
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "medicine",
+          "on_neml",
+          "lists",
+          "forms",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
     "documents_used": {
       "type": "array",
       "items": {

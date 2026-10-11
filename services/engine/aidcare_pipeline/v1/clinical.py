@@ -130,9 +130,40 @@ def _hit_label(h) -> str:
     return f"Safety rule: {words}" if h.category == "rule" else f"Red flag: {words} ('{h.matched}')"
 
 
+def load_neml(kb_dir) -> dict:
+    """{edition: {"source": str, "catalogue": {key: record}}} from <kb>/neml.json (built from the Nigeria Essential Medicines Lists)."""
+    import json
+    from pathlib import Path
+    if not kb_dir or not (Path(kb_dir) / "neml.json").exists():
+        return {}
+    raw = json.loads((Path(kb_dir) / "neml.json").read_text(encoding="utf-8"))
+    return {ed: {"source": v["source"], "catalogue": {m["key"]: m for m in v["medicines"]}} for ed, v in raw.items()}
+
+
+def medicine_availability(texts: list[str], neml: dict, child: bool) -> list[dict]:
+    """Deterministic NEML lookup for medicines named in the output. Children (under 12) are checked against the children's list first."""
+    from types import SimpleNamespace
+    from ..kb import neml as nm
+    from ..kb.neml import LIST_LABELS
+    order = (["children-1st-2020", "adult-8th-2024"] if child else ["adult-8th-2024", "children-1st-2020"])
+    out, seen = [], set()
+    for ed in [e for e in order if e in neml]:
+        cat = {k: SimpleNamespace(**v) for k, v in neml[ed]["catalogue"].items()}
+        for m in nm.find_in(" . ".join(texts), cat):
+            words = set(m.key.split())
+            if any(words <= set(k.split()) or set(k.split()) <= words for k in seen): continue      # 'zinc' vs 'zinc sulfate': one note
+            seen.add(m.key)
+            lists = [LIST_LABELS[l] for l in m.lists if l in LIST_LABELS]
+            if ed.startswith("children"): lists = [x.replace("national list", "national children's list") for x in lists]
+            out.append({"medicine": m.name, "on_neml": True, "lists": lists,
+                        "forms": m.forms[:3], "source": neml[ed]["source"] + (f", p.{m.pages[0]}" if m.pages else "")})
+    return out
+
+
 class ClinicalEngine:
-    def __init__(self, llm: LLM, retriever: Retriever, matcher: RedFlagMatcher, settings, kb_version: str):
+    def __init__(self, llm: LLM, retriever: Retriever, matcher: RedFlagMatcher, settings, kb_version: str, neml: dict | None = None):
         self.llm, self.retriever, self.matcher, self.settings, self.kb_version = llm, retriever, matcher, settings, kb_version
+        self.neml = neml or {}
 
     def turn(self, req: dict) -> dict:
         t0 = time.perf_counter()
@@ -223,5 +254,9 @@ class ClinicalEngine:
                      "llmRepaired": repaired, "redFlags": [h.id for h in hits], "latencyMs": {"total": int((time.perf_counter() - t0) * 1000)}},
         }
         if rule_alerts: out["rule_alerts"] = rule_alerts
+        if self.neml:
+            age_y = ctx0["age_months"] / 12 if ctx0.get("age_months") is not None else ctx0.get("age_years")
+            avail = medicine_availability([f"{m.get('drug_class_or_info', '')} {m.get('details', '')}" for m in meds], self.neml, child=age_y is not None and age_y < 12)
+            if avail: out["medicine_availability"] = avail
         # Clinical output never sets urgency; red flags surface as deterministic alerts.
         return out

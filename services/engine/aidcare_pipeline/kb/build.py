@@ -10,10 +10,11 @@ import json
 from pathlib import Path
 
 from . import CHUNKER_VERSION
-from .chunks import Chunk, write_chunks
+from .chunks import Chunk, chunk_id, write_chunks
 from .idsr import load_idsr_dir
 from .nso_json import load_summary_json
 from .nso_layout import load_nso_layout
+from . import neml as neml_mod
 from .nso_text import load_nso_text
 from .pdf_pages import load_pdf_pages
 from .synonyms import SYNONYM_VERSION
@@ -33,6 +34,10 @@ PDF_SOURCES = [
     ("KB-NCDC-IDSR-2019", "NCDC IDSR Technical Guidelines, 3rd ed. (2019)", "idsr-tg", "data/knowledge/raw/ncdc-idsr-2019.txt", "IDSR", 0.8, 10),
     ("KB-WHO-PEN-2020", "WHO PEN package for primary health care (2020)", "who-pen", "data/knowledge/raw/who-pen-2020.txt", "Guideline", 0.85, 4),
     ("KB-NG-HTN-2023", "Nigeria Hypertension Guidelines 2023-2028 (FMOH)", "ng-htn", "data/knowledge/raw/ng-htn-2023.txt", "Guideline", 0.85, 6),
+]
+NEML_SOURCES = [
+    ("KB-NG-NEML-ADULT-2024", "Nigeria Essential Medicines List for Adults, 8th ed. (2024)", "adult-8th-2024", "data/knowledge/raw/ng-neml-adult-2024.txt"),
+    ("KB-NG-NEML-CHILDREN-2020", "Nigeria Essential Medicines List for Children, 1st ed. (2020)", "children-1st-2020", "data/knowledge/raw/ng-neml-children-2020.txt"),
 ]
 # OCR'd scans (clinical only). Pages below the confidence floor are dropped; chunks are marked `ocr` so the dose guard never
 # accepts a number from them (a misread digit must not be able to validate a dose).
@@ -77,6 +82,27 @@ def build(repo_root: Path, out: Path, include_raw: bool = True) -> dict:
             c = load_pdf_pages(tmp, sid, name, fam, stype, w, skip); tmp.unlink()
             for ch in c: ch.fields = {**ch.fields, "ocr": True}
             chunks += c; srcs.append({"id": sid, "kind": "ocr", "chunks": len(c), "sha256": _sha(p), "minConfidence": min_conf})
+    # Nigeria Essential Medicines List: a structured catalogue (neml.json) for deterministic availability notes, plus one chunk per
+    # medicine for clinical retrieval. Its text layer has recognition errors, so the chunks are marked `ocr` (never validate a dose).
+    catalogue = {}
+    for sid, name, edition, rel in NEML_SOURCES:
+        p = repo_root / rel
+        if include_raw and p.exists():
+            meds = neml_mod.parse(p.read_text(encoding="utf-8", errors="ignore").split("\f"), edition)
+            catalogue[edition] = {"source": name, "medicines": [{"name": m.name, "key": m.key(), "forms": m.forms[:6], "lists": sorted(m.lists),
+                                                                 "sections": sorted(x for x in m.sections if x), "complementary": m.complementary,
+                                                                 "pages": sorted(m.pages)} for m in meds.values()]}
+            c = []
+            for m in meds.values():
+                lists = ", ".join(neml_mod.LIST_LABELS[l] for l in sorted(m.lists))
+                text = f"[{name} — {m.name}]\nMedicine: {m.name}\nForms and strengths: {' | '.join(m.forms[:6])}\nListed on: {lists}" + \
+                       (f"\nTherapeutic group: {', '.join(sorted(x for x in m.sections if x))}" if m.sections else "")
+                c.append(Chunk(id=chunk_id(sid, m.key()), source_id=sid, source_name=name, source_type="Formulary", kind="list", family="neml",
+                               code=None, title=m.name, page=min(m.pages) if m.pages else None, text=text, heading_terms=m.name, weight=0.7,
+                               fields={"ocr": True, "lists": sorted(m.lists)}))
+            chunks += c; srcs.append({"id": sid, "kind": "list", "chunks": len(c), "sha256": _sha(p)})
+    if catalogue:
+        (out / "neml.json").write_text(json.dumps(catalogue, ensure_ascii=False) + "\n", encoding="utf-8")
     if not chunks:
         raise SystemExit("no knowledge sources found")
     chunks.sort(key=lambda c: (c.source_id, c.code or "", c.id))

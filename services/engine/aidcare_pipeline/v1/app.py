@@ -15,7 +15,7 @@ from ..safety import RedFlagMatcher, RuleEngine, SafetyLayer, floor_for_flags
 from ..safety.redflags import RedFlagHit
 from .tts_service import TtsFailed, TtsService
 from .asr_service import AsrAllFailed, AsrEmpty, AsrService
-from .clinical import ClinicalEngine
+from .clinical import ClinicalEngine, load_neml
 from .config import Settings
 from .llm import LLMError, build_llm
 from .ocr import ocr_bytes
@@ -100,7 +100,7 @@ def build_container(settings: Settings) -> Container:
     return Container(
         settings=settings, matcher=matcher, phrases=phrases, llm=llm, retrievers=retrievers, kb_version=kv, asr=AsrService(settings), tts=TtsService(settings),
         triage=TriageEngine(Services(llm, retrievers["chw"], matcher, phrases, settings, kv)),
-        clinical=ClinicalEngine(llm, retrievers["clinical"], matcher, settings, kv),
+        clinical=ClinicalEngine(llm, retrievers["clinical"], matcher, settings, kv, neml=load_neml(settings.kb_lexical_dir)),
     )
 
 

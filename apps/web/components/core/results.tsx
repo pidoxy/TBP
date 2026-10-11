@@ -139,6 +139,13 @@ export function ClinicalResult({ r, chat }: { r: ClinicalSupportResponseV1; chat
       {d.potential_conditions.length > 0 && <Section title={t('clin.conditions')}>{d.potential_conditions.map((c, i) => <Item key={i} k={`conditions:${i}`}><b>{c.name}</b> — {c.reasoning}<Sources s={c.source_ref} /></Item>)}</Section>}
       {d.suggested_investigations.length > 0 && <Section title={t('clin.investigations')}>{d.suggested_investigations.map((c, i) => <Item key={i} k={`investigations:${i}`}><b>{c.test}</b> — {c.rationale}<Sources s={c.source_ref} /></Item>)}</Section>}
       {d.medication_considerations_info.length > 0 && <Section title={t('clin.meds')}>{d.medication_considerations_info.map((c, i) => <Item key={i} k={`medications:${i}`}><b>{c.drug_class_or_info}</b> — {c.details}<Sources s={c.source_ref} /></Item>)}</Section>}
+      {r.medicine_availability && r.medicine_availability.length > 0 && (
+        <div className="rounded-lg border border-line bg-surface p-3" data-testid="neml">
+          <h3 className="mb-1 text-sm font-bold text-ink-2">{t('clin.neml')}</h3>
+          <ul className="space-y-1.5 text-[15px]">{r.medicine_availability.map((m) => (
+            <li key={m.medicine}><b>{m.medicine}</b> — {m.lists.join(', ')}{m.forms[0] ? <span className="text-ink-2"> · {m.forms[0]}</span> : null}
+              <span className="block font-mono text-[12px] text-muted">{m.source}</span></li>))}</ul>
+        </div>)}
       <ContextUsed r={r} />
       <div><div className="text-sm font-semibold text-muted">{t('clin.summary')}</div><p className="text-base">{d.differential_summary_for_doctor}</p></div>
       <ReviewBar chat={chat} items={items} />

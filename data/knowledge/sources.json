@@ -139,7 +139,7 @@
       "publisher": "Federal Ministry of Health, Nigeria",
       "edition": "tbd (latest)",
       "language": "en",
-      "status": "planned",
+      "status": "excluded",
       "use": "production",
       "role": [
         "retrieval:formulary"
@@ -148,7 +148,7 @@
       "licence": "Government publication; reuse terms not recorded",
       "permission": "UNVERIFIED",
       "action": "Obtain current edition and permission; required before FR-CLN-08 (medication reference) can ship. Needs clinical sign-off (OQ-13).",
-      "notes": "Named in the 2025-08 vision document. 2026-10-09: 7th edition (2020) found on policyvault.africa, but that host does not resolve from the dev machine; retry or obtain from FMoH directly."
+      "notes": "Named in the 2025-08 vision document. 2026-10-09: 7th edition (2020) found on policyvault.africa, but that host does not resolve from the dev machine; retry or obtain from FMoH directly. Superseded 2026-10-11 by KB-NG-NEML-ADULT-2024 and KB-NG-NEML-CHILDREN-2020."
     },
     {
       "id": "KB-FEEDBACK",
@@ -449,6 +449,56 @@
       "action": "Copy obtained from a third-party host; obtain the official FMOH copy and confirm it matches (sha256) and that derivative use is permitted.",
       "notes": "CLINICAL MODE ONLY.",
       "sha256": "ef381ab45832469e954e0206c6b644e7b13089b890477095de232bc0c9fa5621",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-NEML-ADULT-2024",
+      "title": "Nigeria Essential Medicines List for Adults, 8th edition",
+      "kind": "formulary",
+      "publisher": "Federal Ministry of Health and Social Welfare, Nigeria (NDF/EDL Review Committee)",
+      "edition": "8th edition, 2024",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical",
+        "catalogue:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/nigeria-neml-adult-8th-2024.pdf",
+        "data/knowledge/raw/ng-neml-adult-2024.txt"
+      ],
+      "url": "https://health.gov.ng/wp-content/uploads/2025/08/Final-NEML-Adult-8th-Edition.pdf",
+      "licence": "Government publication; 'All rights reserved' printed on the copyright page",
+      "permission": "UNVERIFIED",
+      "action": "Obtain written confirmation from the FMOH (NDF/EDL Committee secretariat) that a derived medicine catalogue may be used in AidCare.",
+      "notes": "Official FMOH copy. Parsed into neml.json (622 medicines with the level-of-care lists that stock them: national, PHC health centres, PHC clinics, health posts, patent medicine vendors, restricted). The publisher's text layer has recognition errors, so strengths are display-only and never validate a dose. CLINICAL MODE ONLY.",
+      "sha256": "3d7d74314eefa5fbee83fb10a4f0252d8e88879f160a5370b71dd549cd8df73d",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-NEML-CHILDREN-2020",
+      "title": "Nigeria Essential Medicines List for Children, 1st edition",
+      "kind": "formulary",
+      "publisher": "Federal Ministry of Health, Nigeria (NDF/EDL Committee)",
+      "edition": "1st edition, 2020",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical",
+        "catalogue:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/nigeria-neml-children-1st-2020.pdf",
+        "data/knowledge/raw/ng-neml-children-2020.txt"
+      ],
+      "url": "https://extranet.who.int/cpcd/sites/default/files/public_file_repository/NGA_Nigeria_Essential-Medicine-List-For-Children_2020.pdf",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Same confirmation as the adult list; check whether a newer children's edition exists (none found 2026-10-11).",
+      "notes": "Latest children's list found. Used first for patients under 12. CLINICAL MODE ONLY.",
+      "sha256": "19ab02703ea683ec9bbf789cdf3c56153aa4af167003f8a253ebde890920f967",
       "downloaded": "2026-10-11"
     }
   ]
