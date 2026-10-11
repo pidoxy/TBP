@@ -20,3 +20,8 @@
 {"text": "she dey pregnant, antenatal day tomorrow, everything dey fine", "forbid": ["RF-OBSTETRIC"], "negative": true}
 {"text": "i dey tire but i no wan die, na stress", "forbid": ["RF-SELF-HARM"], "negative": true}
 {"text": "no chest pain, no sweating, just body weakness", "forbid": ["RF-CHEST-PAIN"], "negative": true}
+{"text": "yarinyar tana da zazzabi kuma ba ta iya numfashi, kirjinta yana shiga ciki", "expect": ["RF-BREATHING"], "langs": "ha", "note": "live UI miss 2026-10-11"}
+{"text": "nwa m na-agba ọkụ, ọ naghị eku ume nke ọma", "expect": ["RF-BREATHING"], "langs": "ig", "note": "live 2026-10-11"}
+{"text": "baba ya suma a gona, bai farka ba", "expect": ["RF-UNCONSCIOUS"], "langs": "ha"}
+{"text": "ejo bu omo mi je ni ese ni oko", "expect": ["RF-SNAKEBITE"], "langs": "yo"}
+{"text": "babu zazzabi, numfashi yana da kyau, ciwon kai kadan ne", "negative": true, "forbid": ["RF-BREATHING", "RF-UNCONSCIOUS"], "langs": "ha"}

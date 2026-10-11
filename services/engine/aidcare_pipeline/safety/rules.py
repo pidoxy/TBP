@@ -22,6 +22,7 @@ class Rule:
     years_lt: Optional[float]
     group_ids: tuple[tuple[int, tuple[str, ...]], ...]      # (min signs, sign ids) per group; a plain group is (1, (one id,))
     months_gte: Optional[float] = None
+    superseded_by: tuple[str, ...] = ()                    # a safety-net rule hides itself when one of these (standing-order) rules fired
 
     def age_ok(self, age_months: Optional[tuple[float, float]]) -> bool:
         """`age_months` is the (lowest, highest) age consistent with what we know. An age-limited rule fires only when the WHOLE
@@ -60,7 +61,8 @@ class RuleEngine:
                     entries.append({"id": sid, "category": r["id"], "severity": "URGENT", "negatable": True, "phrases": ph})
                 groups.append((need, tuple(sids)))
             age = r.get("age") or {}
-            rules.append(Rule(r["id"], r["floor"], r.get("source", ""), age.get("months_lt"), age.get("years_lt"), tuple(groups), age.get("months_gte")))
+            rules.append(Rule(r["id"], r["floor"], r.get("source", ""), age.get("months_lt"), age.get("years_lt"), tuple(groups), age.get("months_gte"),
+                              tuple(r.get("superseded_by", ()))))
         self.rules = rules
         self._matcher = RedFlagMatcher({"version": self.version, "status": self.status, "negators": negators or {}, "entries": entries})
 
@@ -75,7 +77,9 @@ class RuleEngine:
         for r in self.rules:
             if r.age_ok(age_months) and all(sum(s in live for s in sids) >= need for need, sids in r.group_ids):
                 out.append(RedFlagHit(r.id, r.source.split(":")[0][:80], "mixed", _FLOOR_SEVERITY[r.floor], "rule", False))
-        return out
+        fired = {h.id for h in out}
+        by_id = {r.id: r for r in self.rules}
+        return [h for h in out if not (set(by_id[h.id].superseded_by) & fired)]
 
 
 def age_interval(age_years: Optional[int] = None, age_months: Optional[int] = None) -> Optional[tuple[float, float]]:

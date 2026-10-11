@@ -28,13 +28,15 @@ from .redflags import RedFlagHit
 
 _BP = re.compile(r"(?<![\d/])(\d{2,3})\s*(?:/|over|on)\s*(\d{2,3})(?![\d/])", re.I)
 _BP_CONTEXT = re.compile(r"\b(bp|b\.p\.|blood pressure|pressure|mmhg|hypertens\w*)\b", re.I)
-_PREGNANT = re.compile(r"\b(pregnan\w*|gestation\w*|antenatal|anc\b|g\d\s*p\d|get belle|carry belle|dey carry belle)", re.I)
+_PREGNANT = re.compile(r"\b(pregnan\w*|gestation\w*|antenatal|anc\b|g\d\s*p\d|get belle|carry belle|dey carry belle|"
+                       r"ina da ciki|tana da ciki|mai ciki|juna biyu|mo loyun|o loyun|aboyun|alaboyun|dị ime|di ime)", re.I)
 _POSTPARTUM = re.compile(r"\b(deliver(?:ed|y)\s+(?:a few|\d+|few|two|three)\s+days?|postpartum|post-partum|after (?:she )?deliver\w*|just delivered|gave birth)", re.I)
 _GA = re.compile(r"\b(\d{1,2})\s*(?:weeks?|wks?)\b", re.I)
-_ROW_V = re.compile(r"\b(headache|head ache|visual|vision|blurr\w*|epigastric|vomit\w*|nausea)", re.I)
-_ROW_VIII = re.compile(r"\b(headache|head ache|puff\w*|swollen face|swelling of the face|face (?:is |don )?swell\w*|oedema|edema|swelling (?:all over|of the body))", re.I)
+_LOCAL_HEADACHE = r"head dey pain|ciwon kai|kaina na ciwo|ori n fo|ori fifo|orí ń fọ́|isi ọwụwa|isi na-awa|isi na awa"
+_ROW_V = re.compile(r"\b(headache|head ache|visual|vision|blurr\w*|epigastric|vomit\w*|nausea|eye dey blur|" + _LOCAL_HEADACHE + ")", re.I)
+_ROW_VIII = re.compile(r"\b(headache|head ache|" + _LOCAL_HEADACHE + r"|puff\w*|swollen face|swelling of the face|face (?:is |don )?swell\w*|oedema|edema|swelling (?:all over|of the body))", re.I)
 _PP_ECLAMPSIA = re.compile(r"\b(severe headache|convuls\w*|fits?)\b", re.I)
-_HEADACHE_DIZZY = re.compile(r"\b(headache|head ache|head dey pain|ciwon kai|dizz\w*|giddi\w*)", re.I)
+_HEADACHE_DIZZY = re.compile(r"\b(headache|head ache|" + _LOCAL_HEADACHE + r"|dizz\w*|giddi\w*)", re.I)
 _CHEST_PAIN = re.compile(r"\b(chest pain|chest dey pain|pain in (?:the|his|her|my) chest)", re.I)
 _CHEST_WITH = re.compile(r"\b(nausea|vomit\w*|difficult(?:y)? (?:in )?breathing|short(?:ness)? of breath|radiat\w*|(?:to|into|down) (?:the |his |her |my )?(?:left |right )?(?:neck|jaw|arm|shoulder|back))", re.I)
 

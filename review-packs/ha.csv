@@ -111,29 +111,65 @@ safety-phrase,PUB_HOME_CARE,Rest and drink clean water. See a health worker if i
 red-flag-phrase,RF-BREATHING,breathing difficulty,ba zan iya numfashi ba,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,matsalar numfashi,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,wahalar numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,ba ta iya numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,ba ya iya numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,baya iya numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,bata iya numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,ba na iya numfashi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,numfashi yana masa wahala,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,numfashi yana mata wahala,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,yana haki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,tana haki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,kirjinsa yana shiga ciki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,kirjinta yana shiga ciki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,kirji yana shiga ciki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,yana numfashi da sauri,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,tana numfashi da sauri,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,ciwon zuciya,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,zuciya tana ciwo,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,ciwon kirji,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,ciwon kirji mai tsanani,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,kirjina yana ciwo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,kirjinsa yana ciwo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,kirjinta yana ciwo,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,yana girgiza jiki,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,yana farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,yana kamuwa da farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,ta kamu da farfadiya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,yana jijjiga,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,tana jijjiga,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,jikinsa yana karkarwa,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ya suma,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ta suma,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ya fadi ya suma,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,bai farka ba,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ba ta farka ba,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BLEEDING,severe bleeding,zubar jini mai yawa,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,jini yana zuba sosai,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,jini ba ya tsayawa,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-STROKE,stroke signs,bakinsa ya karkace,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-STROKE,stroke signs,bakinta ya karkace,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-STROKE,stroke signs,gefe daya ba ya aiki,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-STROKE,stroke signs,rauni a gefe daya,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,gefe daya na jikinsa ya mutu,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-POISONING,poisoning overdose,ya sha guba,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-POISONING,poisoning overdose,ta sha guba,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-POISONING,poisoning overdose,ya hadiye guba,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-POISONING,poisoning overdose,ya sha maganin kwari,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SELF-HARM,suicidal statements,yana so ya kashe kansa,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SELF-HARM,suicidal statements,tana so ta kashe kanta,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SELF-HARM,suicidal statements,ina so in kashe kaina,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SELF-HARM,suicidal statements,yana so ya mutu,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,yana son kashe kansa,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SELF-HARM,suicidal statements,tana son kashe kanta,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,mai juna biyu tana zubar da jini,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,tana da juna biyu tana zubar da jini,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,mai ciki tana zubar da jini,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,zubar jini lokacin ciki,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,ruwan haihuwa ya fashe,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,maciji ya sare,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,maciji ya cije,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,maciji ya cizo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,yana amai jini,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,tana amai jini,,,Would a patient/CHW really say this? Is it an emergency?

@@ -38,6 +38,10 @@ class Pregnancy(unittest.TestCase):
         self.assertEqual(ids("16 weeks pregnant, headache, BP 150/95"), [])
         self.assertEqual(ids("16 weeks pregnant, headache, BP 170/105"), ["RF-BP-SEVERE-HYPERTENSION"])
 
+    def test_pregnancy_said_in_local_languages(self):
+        self.assertEqual(ids("ina da ciki 30 weeks, severe headache, BP 168/112"), ["RF-BP-SEVERE-PREECLAMPSIA"])
+        self.assertEqual(ids("mo loyun, ori n fo mi, BP 165/112"), ["RF-BP-SEVERE-PREECLAMPSIA"])
+
     def test_6_3_postpartum_eclampsia(self):
         self.assertEqual(ids("delivered 3 days ago, now severe headache, BP 150/95"), ["RF-BP-POSTPARTUM-ECLAMPSIA"])
 

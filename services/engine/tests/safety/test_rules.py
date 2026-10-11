@@ -56,13 +56,20 @@ class Rules(unittest.TestCase):
         self.assertNotIn("RF-CHILD-DANGER-SIGN", zero)            # the standing-order row starts at 2 months: "0 years" may be younger
         self.assertIn("RF-CHILD-DANGER-SIGN-NO-FEVER", zero)      # the safety net covers every under-five
 
+    def test_local_language_signs(self):
+        # Yoruba: diarrhoea since yesterday, sunken eyes, cannot drink well, sleeping too much -> §2.6 row II severe dehydration
+        self.assertIn("RF-CHILD-SEVERE-DEHYDRATION", ids("omo mi n gbuuru omi lati ana, oju re ti wo inu, ko le mu omi daradara, o n sun ju", TODDLER))
+        self.assertIn("RF-CHILD-SEVERE-DEHYDRATION", ids("yaro yana gudawa, idanunsa sun shige, ba ya iya sha", TODDLER))
+        self.assertIn("RF-PREGNANCY-WARNING-SIGN", ids("ina da ciki, severe headache since morning", ADULT))
+
     def test_negation_blocks_a_rule(self):
         self.assertIsNone(floor("baby has no fever and is feeding well", INF))
         self.assertNotIn("RF-FEVER-STIFF-NECK", ids("he has fever but no stiff neck"))
 
     def test_general_danger_signs_in_children_under_five(self):
         # §2.3 FEVER row I: fever + danger sign (standing order); without fever: the labelled WHO IMCI safety net.
-        self.assertIn("RF-CHILD-DANGER-SIGN", ids("fever and the child vomits everything", TODDLER))
+        both = ids("fever and the child vomits everything", TODDLER)
+        self.assertIn("RF-CHILD-DANGER-SIGN", both); self.assertNotIn("RF-CHILD-DANGER-SIGN-NO-FEVER", both)   # one flag, the standing-order one
         self.assertEqual(floor("the child vomits everything", TODDLER), "URGENT")
         self.assertEqual(ids("the child vomits everything", TODDLER) & {"RF-CHILD-DANGER-SIGN", "RF-CHILD-DANGER-SIGN-NO-FEVER"}, {"RF-CHILD-DANGER-SIGN-NO-FEVER"})
         self.assertIsNone(floor("the child vomits everything", 9 * 12))                       # under-fives only

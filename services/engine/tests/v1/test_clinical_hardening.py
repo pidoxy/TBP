@@ -98,3 +98,16 @@ def test_candidate_conditions_only_widen_the_search_and_are_never_shown(api):
     assert "candidate_conditions" not in r["extracted_clinical_info"]
     ids = [g for g in seen["prompt"].split("[") if g[:1] == "G"]
     assert len({g.split("]")[0] for g in ids}) == len([g.split("]")[0] for g in ids])        # merged evidence keeps unique ids
+
+
+def test_lab_values_and_the_patients_own_medicines_survive_the_dose_guard(api):
+    def say(orig, self, task, system, prompt, payload):
+        out = orig(self, task, system, prompt, payload)
+        if task == "clinical_support":
+            out["differential_summary_for_doctor"] = "Hb 8.9 g/dL supports anaemia. She already takes metformin 500 mg twice daily."
+        return out
+    ctx = {**CTX, "current_medications": "metformin 500 mg twice daily"}
+    with patched(say):
+        r = api.post("/v1/clinical/turn", json=body("fatigue and pallor, Hb 8.9 g/dL", ctx)).json()
+    s = r["clinical_support_details"]["differential_summary_for_doctor"]
+    assert "8.9 g/dL" in s and "metformin 500 mg" in s

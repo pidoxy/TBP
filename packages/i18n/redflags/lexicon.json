@@ -85,14 +85,40 @@
         "ha": [
           "ba zan iya numfashi ba",
           "matsalar numfashi",
-          "wahalar numfashi"
+          "wahalar numfashi",
+          "ba ta iya numfashi",
+          "ba ya iya numfashi",
+          "baya iya numfashi",
+          "bata iya numfashi",
+          "ba na iya numfashi",
+          "numfashi yana masa wahala",
+          "numfashi yana mata wahala",
+          "yana haki",
+          "tana haki",
+          "kirjinsa yana shiga ciki",
+          "kirjinta yana shiga ciki",
+          "kirji yana shiga ciki",
+          "yana numfashi da sauri",
+          "tana numfashi da sauri"
         ],
         "yo": [
           "mi ko le jade",
-          "ko le mi"
+          "ko le mi",
+          "ko le mi daadaa",
+          "ko le mi daradara",
+          "o n mi hele",
+          "emi re n yara",
+          "o n mi kiakia",
+          "aya re n wole",
+          "aya n wo inu"
         ],
         "ig": [
-          "m enweghi ike iku ume"
+          "m enweghi ike iku ume",
+          "o naghị eku ume",
+          "ọ naghị eku ume nke ọma",
+          "o na-eku ume ngwa ngwa",
+          "ume na-agwụ ya",
+          "o siri ike iku ume"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §1.3.1 DIFFICULT BREATHING (newborn, severe); §2.5 COUGH/DIFFICULT BREATHING (p.59) row I (severe); §2.32 EMERGENCY CONDITIONS rows VII-VIII; §5.4 DIFFICULTY IN BREATHING"
@@ -118,16 +144,24 @@
         "ha": [
           "ciwon zuciya",
           "zuciya tana ciwo",
-          "ciwon kirji"
+          "ciwon kirji",
+          "ciwon kirji mai tsanani",
+          "kirjina yana ciwo",
+          "kirjinsa yana ciwo",
+          "kirjinta yana ciwo"
         ],
         "yo": [
           "aya n fo",
           "aya n dun",
-          "ijapoo okan"
+          "ijapoo okan",
+          "aya n dun mi",
+          "aya re n dun"
         ],
         "ig": [
           "obi na awa m",
-          "obi na-awa m"
+          "obi na-awa m",
+          "obi na-egbu m mgbu",
+          "mgbu obi"
         ]
       },
       "proximity": [
@@ -194,15 +228,22 @@
           "yana girgiza jiki",
           "yana farfadiya",
           "yana kamuwa da farfadiya",
-          "ta kamu da farfadiya"
+          "ta kamu da farfadiya",
+          "yana jijjiga",
+          "tana jijjiga",
+          "jikinsa yana karkarwa"
         ],
         "yo": [
           "o n gbon",
-          "ara re n mi gidigidi"
+          "ara re n mi gidigidi",
+          "giri n mu",
+          "o n gbon giri"
         ],
         "ig": [
           "o na-ama jijiji",
-          "ahu ya na-ama jijiji"
+          "ahu ya na-ama jijiji",
+          "akwụkwụ",
+          "ọ na-ama jijiji"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §2.4 CONVULSION; §2.32 EMERGENCY CONDITIONS (p.132) row I; §6.1 PRENATAL CARE (p.311) row IV (eclampsia); §1.3.5 (newborn convulsion, severe)"
@@ -249,16 +290,23 @@
         "ha": [
           "ya suma",
           "ta suma",
-          "ya fadi ya suma"
+          "ya fadi ya suma",
+          "bai farka ba",
+          "ba ta farka ba"
         ],
         "yo": [
           "won ko mo ara won",
           "o daku",
-          "o subu lule o si daku"
+          "o subu lule o si daku",
+          "ko ji mo",
+          "ko le ji"
         ],
         "ig": [
           "o dara n ala",
-          "o dara n ihu"
+          "o dara n ihu",
+          "ọ dara mbà",
+          "o nweghị nsụhọ",
+          "ọ naghị eteta"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §2.32 EMERGENCY CONDITIONS (p.132) row III; §5.17 HEAD INJURIES (p.273) rows I-II; §1.3 NEWBORN EMERGENCIES (no movement)"
@@ -293,13 +341,18 @@
           "blood dey commot non stop"
         ],
         "ha": [
-          "zubar jini mai yawa"
+          "zubar jini mai yawa",
+          "jini yana zuba sosai",
+          "jini ba ya tsayawa"
         ],
         "yo": [
-          "eje n jade pupo"
+          "eje n jade pupo",
+          "eje ko duro"
         ],
         "ig": [
-          "obara na ari obara"
+          "obara na ari obara",
+          "ọbara na-agba nke ukwuu",
+          "ọbara anaghị akwụsị"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §6.1 PRENATAL CARE (p.311) row III (antepartum haemorrhage, severe); §1.3.4 OTHER BLEEDING PROBLEMS (p.32) row I (severe); §2.16.1 WOUNDS (haemorrhage: stop bleeding, manage shock)"
@@ -349,15 +402,19 @@
           "bakinsa ya karkace",
           "bakinta ya karkace",
           "gefe daya ba ya aiki",
-          "rauni a gefe daya"
+          "rauni a gefe daya",
+          "gefe daya na jikinsa ya mutu"
         ],
         "yo": [
           "enu re ko ni apa kan",
-          "apa kan ko ṣiṣẹ"
+          "apa kan ko ṣiṣẹ",
+          "apa kan ko sise",
+          "enu re ti wo"
         ],
         "ig": [
           "onu ya gbagọrọ agbagọ",
-          "otu akụkụ adịghị arụ ọrụ"
+          "otu akụkụ adịghị arụ ọrụ",
+          "otu akụkụ ahụ anaghị arụ ọrụ"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §5.9 HEADACHE (p.258) row I: weakness on one side, facial paralysis, slurred speech -> Severe condition, suspect stroke, refer immediately"
@@ -407,7 +464,8 @@
         "ha": [
           "ya sha guba",
           "ta sha guba",
-          "ya hadiye guba"
+          "ya hadiye guba",
+          "ya sha maganin kwari"
         ],
         "yo": [
           "o mu majele",
@@ -416,7 +474,8 @@
         "ig": [
           "o richara ogwu nsi",
           "o ṅụrụ ọgwụ nsi",
-          "o riri nsi"
+          "o riri nsi",
+          "o ṅụrụ nsi"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §2.31 POISONING (p.130); §2.32 EMERGENCY CONDITIONS (p.132) row III (severe); §5.29 POISONING (p.298)"
@@ -457,7 +516,9 @@
           "yana so ya kashe kansa",
           "tana so ta kashe kanta",
           "ina so in kashe kaina",
-          "yana so ya mutu"
+          "yana so ya mutu",
+          "yana son kashe kansa",
+          "tana son kashe kanta"
         ],
         "yo": [
           "o fe pa ara re",
@@ -467,7 +528,8 @@
         "ig": [
           "o choro igbu onwe ya",
           "m choro igbu onwe m",
-          "achoro m inwu"
+          "achoro m inwu",
+          "ọ chọrọ igbu onwe ya"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §4.8 MENTAL HEALTH DISORDERS (p.222): suicidal tendencies; rows II-III refer immediately; §5.28 MENTAL HEALTH DISORDERS"
@@ -511,16 +573,21 @@
         "ha": [
           "mai juna biyu tana zubar da jini",
           "tana da juna biyu tana zubar da jini",
-          "mai ciki tana zubar da jini"
+          "mai ciki tana zubar da jini",
+          "zubar jini lokacin ciki",
+          "ruwan haihuwa ya fashe"
         ],
         "yo": [
           "aboyun n eje",
           "aboyun n ni convulsion",
-          "aboyun n gbon"
+          "aboyun n gbon",
+          "eje n jade nigba oyun",
+          "omi abe ti ja"
         ],
         "ig": [
           "nwanyi di ime na-ari obara",
-          "nwanyi di ime na-agba obara"
+          "nwanyi di ime na-agba obara",
+          "ọbara n'oge ime"
         ]
       },
       "source": "CHEW National Standing Orders (2024) §6.1 PRENATAL (ANTENATAL) CARE: danger signs in pregnancy (p.308); rows II-VI (pp.311-312)"
@@ -549,9 +616,20 @@
           "snake don bite am",
           "snake bite pikin"
         ],
-        "ha": [],
-        "yo": [],
-        "ig": []
+        "ha": [
+          "maciji ya sare",
+          "maciji ya cije",
+          "maciji ya cizo"
+        ],
+        "yo": [
+          "ejo bu je",
+          "ejo ge",
+          "ejo bu"
+        ],
+        "ig": [
+          "agwọ tara",
+          "agwọ tara ya"
+        ]
       },
       "source": "CHEW National Standing Orders (2024) §3.15 (p.170) row VII, §4.11 (p.234) row V, §5.16 (p.271) row V: snake bite -> Severe condition, suspect envenomation"
     },
@@ -577,9 +655,18 @@
           "belle hard like stone",
           "vomit blood"
         ],
-        "ha": [],
-        "yo": [],
-        "ig": []
+        "ha": [
+          "yana amai jini",
+          "tana amai jini"
+        ],
+        "yo": [
+          "inu le bi okuta",
+          "o n bi eje"
+        ],
+        "ig": [
+          "afọ siri ike dị ka nkume",
+          "ọ na-agbọ ọbara"
+        ]
       },
       "source": "CHEW National Standing Orders (2024) §5.24 ABDOMINAL DISORDERS (p.288) row I: abdominal pain with rigidity or vomiting blood -> Severe, suspect acute abdomen; §2.7 VOMITING (p.67) row IV (no stool passed: intestinal obstruction)"
     }

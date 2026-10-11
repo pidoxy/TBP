@@ -6,7 +6,9 @@ import re
 
 # 125mg, 2.5 ml, 500 mcg, 1 tablet, 2 sachets, 5 drops, 10 IU, "8 hourly" (frequency is also a dose parameter)
 _UNITS = r"(?:mg|mcg|µg|ug|g|kg|ml|l|iu|units?|tablets?|tabs?|caps?|capsules?|drops?|sachets?|puffs?|ampoules?|vials?|teaspoons?|tsp|tablespoons?)"
-DOSE = re.compile(rf"(?<![\w.])(\d+(?:[.,]\d+)?(?:\s?-\s?\d+(?:[.,]\d+)?)?)\s?({_UNITS})\b(?:\s?/\s?\d*\s?{_UNITS}\b)?", re.I)
+# A quantity "per decilitre / per litre" is a concentration (lab value: Hb 8.9 g/dL, glucose 110 mg/dL), not a dose.
+_CONC = r"(?!\s?/\s?(?:d\s?l|l)\b)"
+DOSE = re.compile(rf"(?<![\w.])(\d+(?:[.,]\d+)?(?:\s?-\s?\d+(?:[.,]\d+)?)?)\s?({_UNITS})\b{_CONC}(?:\s?/\s?\d*\s?{_UNITS}\b)?", re.I)
 FREQ = re.compile(r"(?<![\w.])(\d{1,2})\s?-?\s?(hourly|hrly|times (?:a|per|each) day|times daily|x\s?daily)\b", re.I)
 
 

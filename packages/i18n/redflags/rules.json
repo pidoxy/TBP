@@ -161,7 +161,10 @@
           ]
         }
       ],
-      "basis": "safety-net"
+      "basis": "safety-net",
+      "superseded_by": [
+        "RF-CHILD-DANGER-SIGN"
+      ]
     },
     {
       "id": "RF-FEVER-STIFF-NECK",
@@ -213,10 +216,27 @@
           "pcm": [
             "pregnant woman",
             "belle woman",
-            "woman wey get belle"
+            "woman wey get belle",
+            "I get belle",
+            "she get belle",
+            "carry belle"
           ],
           "ha": [
-            "juna biyu"
+            "juna biyu",
+            "ina da ciki",
+            "tana da ciki",
+            "mai ciki"
+          ],
+          "yo": [
+            "mo loyun",
+            "o loyun",
+            "aboyun",
+            "alaboyun"
+          ],
+          "ig": [
+            "dị ime",
+            "nwanyị dị ime",
+            "m dị ime"
           ]
         },
         {
@@ -344,7 +364,19 @@
             "e dey purge"
           ],
           "ha": [
-            "gudawa"
+            "gudawa",
+            "zawo"
+          ],
+          "yo": [
+            "gbuuru",
+            "n gbuuru",
+            "igbe gbuuru",
+            "igbe omi"
+          ],
+          "ig": [
+            "afo ọsịsa",
+            "afọ ọsịsa",
+            "ọsịsa"
           ]
         },
         {
@@ -360,6 +392,19 @@
               ],
               "pcm": [
                 "e dey sleep too much"
+              ],
+              "yo": [
+                "o n sun ju",
+                "ko lagbara",
+                "ara re ti rẹ"
+              ],
+              "ha": [
+                "yana bacci sosai",
+                "ya rasa kuzari"
+              ],
+              "ig": [
+                "ọ na-ehi ụra nke ukwuu",
+                "ike agwụla ya"
               ]
             },
             {
@@ -369,6 +414,19 @@
               ],
               "pcm": [
                 "eye don enter inside"
+              ],
+              "yo": [
+                "oju re ti wo inu",
+                "oju ti wo inu",
+                "oju re wo inu"
+              ],
+              "ha": [
+                "idanunsa sun shige",
+                "idanu sun shige"
+              ],
+              "ig": [
+                "anya ya abanyela",
+                "anya abanyela"
               ]
             },
             {
@@ -381,6 +439,19 @@
               ],
               "pcm": [
                 "e no fit drink"
+              ],
+              "yo": [
+                "ko le mu omi",
+                "ko le mu omi daradara",
+                "ko le mu nkan"
+              ],
+              "ha": [
+                "ba ya iya sha",
+                "ba ta iya sha"
+              ],
+              "ig": [
+                "enweghị ike ịṅụ mmiri",
+                "o nweghị ike ịṅụ"
               ]
             },
             {
@@ -417,7 +488,19 @@
             "e dey purge"
           ],
           "ha": [
-            "gudawa"
+            "gudawa",
+            "zawo"
+          ],
+          "yo": [
+            "gbuuru",
+            "n gbuuru",
+            "igbe gbuuru",
+            "igbe omi"
+          ],
+          "ig": [
+            "afo ọsịsa",
+            "afọ ọsịsa",
+            "ọsịsa"
           ]
         },
         {
@@ -499,7 +582,19 @@
             "e dey purge"
           ],
           "ha": [
-            "gudawa"
+            "gudawa",
+            "zawo"
+          ],
+          "yo": [
+            "gbuuru",
+            "n gbuuru",
+            "igbe gbuuru",
+            "igbe omi"
+          ],
+          "ig": [
+            "afo ọsịsa",
+            "afọ ọsịsa",
+            "ọsịsa"
           ]
         },
         {

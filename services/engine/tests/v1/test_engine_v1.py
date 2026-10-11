@@ -236,3 +236,19 @@ def test_providers_list_has_no_secrets(api):
     body = json.dumps(api.get("/v1/providers").json())
     assert "key" not in body.lower() or "no " in body.lower()
     assert "fake" in body
+
+
+def test_pdf_with_a_text_layer_is_read_exactly_not_ocrd():
+    """Lab values must come through digit-for-digit: a PDF's own text layer is used before any recognition."""
+    import shutil, subprocess
+    import pytest
+    from aidcare_pipeline.v1.ocr import ocr_bytes
+    if not shutil.which("pdftotext"):
+        pytest.skip("poppler not installed")
+    pdf = subprocess.run(["node", "-e", "const P=require('pdfkit');const d=new P();const c=[];d.on('data',x=>c.push(x));d.on('end',()=>process.stdout.write(Buffer.concat(c)));"
+                          "d.text('Haemoglobin 8.9 g/dL. Urine protein 2+. Random blood sugar 6.1 mmol/L.');d.end();"],
+                         capture_output=True, cwd=str(__import__('pathlib').Path(__file__).resolve().parents[4] / "services/api")).stdout
+    if not pdf.startswith(b"%PDF"):
+        pytest.skip("pdfkit not available")
+    r = ocr_bytes(pdf, "application/pdf", "real")
+    assert r["provider"] == "pdf-text" and "8.9 g/dL" in r["text"] and "6.1 mmol/L" in r["text"]

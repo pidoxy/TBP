@@ -110,17 +110,33 @@ safety-phrase,PUB_CALL_112,"Call 112, or ask someone to take you to a hospital n
 safety-phrase,PUB_HOME_CARE,Rest and drink clean water. See a health worker if it gets worse or does not clear in 2 days.,"Sinmi, kí o sì mu omi mímọ́. Lọ rí oníṣẹ́ ìlera tí ó bá burú sí i tàbí tí kò bá lọ láàárín ọjọ́ méjì.",,,STATIC safety text — highest priority
 red-flag-phrase,RF-BREATHING,breathing difficulty,mi ko le jade,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BREATHING,breathing difficulty,ko le mi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,ko le mi daadaa,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,ko le mi daradara,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,o n mi hele,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,emi re n yara,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,o n mi kiakia,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,aya re n wole,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BREATHING,breathing difficulty,aya n wo inu,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,aya n fo,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,aya n dun,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-CHEST-PAIN,chest pain,ijapoo okan,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,aya n dun mi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-CHEST-PAIN,chest pain,aya re n dun,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,o n gbon,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SEIZURE,seizure,ara re n mi gidigidi,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,giri n mu,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SEIZURE,seizure,o n gbon giri,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,won ko mo ara won,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,o daku,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,o subu lule o si daku,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ko ji mo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-UNCONSCIOUS,unconsciousness,ko le ji,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-BLEEDING,severe bleeding,eje n jade pupo,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-BLEEDING,severe bleeding,eje ko duro,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-STROKE,stroke signs,enu re ko ni apa kan,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-STROKE,stroke signs,apa kan ko ṣiṣẹ,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,apa kan ko sise,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-STROKE,stroke signs,enu re ti wo,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-POISONING,poisoning overdose,o mu majele,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-POISONING,poisoning overdose,o je majele,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-SELF-HARM,suicidal statements,o fe pa ara re,,,Would a patient/CHW really say this? Is it an emergency?
@@ -129,3 +145,10 @@ red-flag-phrase,RF-SELF-HARM,suicidal statements,o fe ku,,,Would a patient/CHW r
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,aboyun n eje,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,aboyun n ni convulsion,,,Would a patient/CHW really say this? Is it an emergency?
 red-flag-phrase,RF-OBSTETRIC,obstetric danger,aboyun n gbon,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,eje n jade nigba oyun,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-OBSTETRIC,obstetric danger,omi abe ti ja,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,ejo bu je,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,ejo ge,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-SNAKEBITE,envenomation,ejo bu,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,inu le bi okuta,,,Would a patient/CHW really say this? Is it an emergency?
+red-flag-phrase,RF-ACUTE-ABDOMEN,acute abdomen,o n bi eje,,,Would a patient/CHW really say this? Is it an emergency?

@@ -3,7 +3,7 @@ applied in code. The LLM can raise urgency but never lower it; citations come fr
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..safety import RedFlagMatcher, apply_urgency_floor, floor_for_flags, traffic_light_for
 from ..safety.floor import URGENCY_ORDER
@@ -113,11 +113,28 @@ class TriageEngine:
         all_user = " . ".join(user_texts + [text])
 
         pc = req.get("patient_context") or {}
-        hits = self.s.matcher.check(text, manual or "", *user_texts, age_years=pc.get("age_years"), age_months=pc.get("age_months"))
-        live = [h for h in hits if not h.negated]
-        floor = floor_for_flags(hits)
+        age = {"age_years": pc.get("age_years"), "age_months": pc.get("age_months")}
+        hits = self.s.matcher.check(text, manual or "", *user_texts, **age)
         lang, detected = self._lang_for_reply(setting, text, all_user)
         stages["safety"] = int((time.perf_counter() - t0) * 1000)
+
+        # Symptom extraction runs on EVERY turn, before deciding whether to ask a question: the model's English-normalised
+        # symptoms are checked against the same lexicon and rules (FR-TRI-03: "runs on transcript AND extracted symptoms"),
+        # so an emergency phrased in a way the local-language lexicon does not know yet is still caught, and never delayed
+        # by a follow-up question. A misreading can only add a flag (raise urgency), never remove one.
+        t = time.perf_counter()
+        llm_text = clean_patient_text(all_user)          # red-flag matching above used the original; the model sees defanged text
+        manual_c = clean_patient_text(manual, 4000) if manual else manual
+        ext = self.s.llm.complete_json("extract_symptoms", *prompts.extract_prompt(llm_text), {"text": llm_text})
+        symptoms = list(dict.fromkeys(str(x).strip().lower() for x in ext.get("symptoms", []) if str(x).strip()))
+        if symptoms:
+            have = {h.id for h in hits if not h.negated}
+            for h in self.s.matcher.check(" . ".join(symptoms), **age):
+                if not h.negated and h.id not in have:
+                    hits.append(replace(h, lang="extracted")); have.add(h.id)
+        live = [h for h in hits if not h.negated]
+        floor = floor_for_flags(hits)
+        stages["extract"] = int((time.perf_counter() - t) * 1000)
 
         # One focused question at a time; a live red flag always ends questioning (docs/06 §4.3).
         if not live and not self._sufficient(text, history):
@@ -125,15 +142,9 @@ class TriageEngine:
             if q:
                 return {"status": "ASKING", "next_question": q, "language": lang, "red_flags": [_hit_contract(h) for h in hits]}
 
-        t = time.perf_counter()
-        llm_text = clean_patient_text(all_user)          # red-flag matching above used the original; the model sees defanged text
-        manual_c = clean_patient_text(manual, 4000) if manual else manual
-        ext = self.s.llm.complete_json("extract_symptoms", *prompts.extract_prompt(llm_text), {"text": llm_text})
-        symptoms = list(dict.fromkeys(str(x).strip().lower() for x in ext.get("symptoms", []) if str(x).strip()))
         if setting == "mixed" and ext.get("dominant_language") in ("en", "ha", "yo", "ig", "pcm"):
             _, _, conf = detect(all_user)
             if conf < 0.3: lang = ext["dominant_language"]
-        stages["extract"] = int((time.perf_counter() - t) * 1000)
 
         # Retrieval: symptoms are English-normalised; the live red-flag categories also steer retrieval.
         t = time.perf_counter()

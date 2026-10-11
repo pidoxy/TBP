@@ -101,3 +101,30 @@ def test_allergy_mentioned_in_advice_raises_a_deterministic_warning(api):
     assert r["meta"]["allergyConflicts"] == ["paracetamol"]
     clean = api.post("/v1/triage/turn", json=req("headache and cough for two days", "en", history=PRIOR, patient_context={**ctx, "allergies": "latex"})).json()["result"]
     assert clean["meta"]["allergyConflicts"] == [] and not any(n.startswith("ALLERGY") for n in clean["triage_recommendation"]["important_notes_for_chw"])
+
+
+def test_extracted_symptoms_raise_red_flags_in_any_language(api):
+    """A Hausa emergency phrased outside the lexicon: the model's English extraction ('difficulty breathing') fires the flag,
+    and no follow-up question delays it."""
+    from tests.v1.conftest import req
+    def ext(orig, self, task, system, prompt, payload):
+        if task == "extract_symptoms":
+            return {"symptoms": ["fever", "difficulty breathing", "chest indrawing"], "unclear_phrases": [], "dominant_language": "ha"}
+        return orig(self, task, system, prompt, payload)
+    with patched(ext):
+        r = api.post("/v1/triage/turn", json=req("yarinyar tana zafi kuma tana fama", "ha", history=[])).json()
+    assert r["status"] == "COMPLETE"
+    rf = [f for f in r["result"]["red_flags"] if f["id"] == "RF-BREATHING"]
+    assert rf and rf[0]["lang"] == "extracted" and r["result"]["triage_recommendation"]["urgency_level"] in ("URGENT", "EMERGENCY")
+
+
+def test_extracted_negated_symptoms_do_not_raise(api):
+    from tests.v1.conftest import req
+    from tests.v1.test_engine_v1 import PRIOR
+    def ext(orig, self, task, system, prompt, payload):
+        if task == "extract_symptoms":
+            return {"symptoms": ["cough", "no difficulty breathing"], "unclear_phrases": [], "dominant_language": "en"}
+        return orig(self, task, system, prompt, payload)
+    with patched(ext):
+        r = api.post("/v1/triage/turn", json=req("mild cough for two days, breathing is fine", "en", history=PRIOR)).json()
+    assert not any(f["id"] == "RF-BREATHING" and not f.get("negated") for f in r["result"]["red_flags"])

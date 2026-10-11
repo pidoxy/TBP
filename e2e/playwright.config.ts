@@ -7,7 +7,9 @@ const launchOptions = { channel, args: ["--use-fake-device-for-media-stream", "-
 
 export default defineConfig({
   globalSetup: "./global-setup.ts",
-  testDir: ".", testMatch: "*.spec.ts", timeout: 60_000, expect: { timeout: 15_000 }, retries: process.env.CI ? 1 : 0, workers: 1,
+  testDir: ".", testMatch: "*.spec.ts",
+  // zz-*.spec.ts call REAL providers (OpenAI/Sahara; a few cents per run): opt in with LIVE=1 and a stack started with PROVIDER_MODE=real.
+  testIgnore: process.env.LIVE === "1" ? [] : ["zz-*.spec.ts"], timeout: 60_000, expect: { timeout: 15_000 }, retries: process.env.CI ? 1 : 0, workers: 1,
   reporter: process.env.CI ? [["list"], ["html", { open: "never", outputFolder: "../playwright-report" }]] : "list",
   outputDir: "../test-results",
   use: { baseURL: process.env.WEB_URL ?? "http://localhost:3000", trace: "retain-on-failure", screenshot: "only-on-failure", launchOptions },

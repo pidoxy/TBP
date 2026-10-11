@@ -13,7 +13,7 @@ export const RetrievedGuideline = z.object({
 export const RedFlag = z.object({
   id: z.string(),
   matched: z.string(),
-  lang: z.string(),               // language code or "mixed"
+  lang: z.string(),               // language code, "mixed", or "extracted" (found in the model's English symptom list)
   severity: RedFlagSeverity,
   /** True when the mention is negated ("no chest pain"); negated hits never raise the urgency floor. */
   negated: z.boolean().optional(),

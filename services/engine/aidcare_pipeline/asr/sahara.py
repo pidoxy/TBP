@@ -49,9 +49,9 @@ class SaharaASR(ASRProvider):
 
         headers = {"Authorization": f"Bearer {self._key()}"}
         data = {"audio_file_name": os.path.basename(audio_path)}
-        # Only send a language hint Sahara supports; else let it default to "en".
-        if language and language in _LANG_MAP:
-            data["use_language_asr_input"] = _LANG_MAP[language]
+        # The field is REQUIRED (400 "use_language_asr_input is required" without it). For mixed / unknown speech send "en":
+        # Sahara's documented default, and in live tests (2026-10-11) the best transcript for Hausa-English and Pidgin code-switching.
+        data["use_language_asr_input"] = _LANG_MAP.get(language or "", "en")
 
         with open(audio_path, "rb") as fh:
             files = {"audio_file_blob": (os.path.basename(audio_path), fh,

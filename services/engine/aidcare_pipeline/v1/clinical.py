@@ -179,6 +179,13 @@ class ClinicalEngine:
         full_c = clean_patient_text(full); manual_c = clean_patient_text(manual, 4000) if manual else manual
         docs = [{**d, "text": clean_patient_text(str(d.get("text", "")), 1000)} for d in req.get("document_snippets", [])]
         info = coerce_extract(self.llm.complete_json("clinical_extract", *prompts.clinical_extract_prompt(full_c, manual_c), {"text": full_c}))
+        # The model's English-normalised findings are checked against the same lexicon and rules (FR-TRI-03), so a danger sign
+        # phrased in a way the local-language lexicon does not know yet still raises a deterministic alert.
+        have = {h.id for h in hits}
+        for h in self.matcher.check(" . ".join(info["presenting_symptoms"] + info["key_examination_findings_verbalized"]),
+                                    age_years=ctx0.get("age_years"), age_months=ctx0.get("age_months")):
+            if not h.negated and h.id not in have:
+                hits.append(h); fired.append(_hit_label(h)); have.add(h.id)
 
         # Retrieval: symptoms + examination findings + the categories of any red flag that fired (so a pregnancy danger sign retrieves
         # the maternal standing orders, not just "headache").
@@ -222,7 +229,10 @@ class ClinicalEngine:
 
         conds = cite(sup["potential_conditions"]); invs = cite(sup["suggested_investigations"]); meds = cite(sup["medication_considerations_info"])
         # Dose guard (HZ-24): generated text may not carry doses that are absent from the retrieved sources.
-        src_text = "\n".join(e.text for e in entries if not (e.raw or {}).get("ocr"))   # OCR text never validates a dose
+        # Allowed numbers: retrieved guideline text (never OCR'd text) + what the patient, the clinician and the patient's own
+        # documents said (repeating the patient's current "metformin 500 mg" is not inventing a dose).
+        src_text = "\n".join([e.text for e in entries if not (e.raw or {}).get("ocr")] + [full, manual or ""] + [str(d.get("text", "")) for d in docs]
+                             + [str(ctx0.get("current_medications") or "")])
         ptr = "See the cited source for dosing."; replaced = 0
         for lst, keys in ((conds, ("reasoning",)), (invs, ("rationale",)), (meds, ("details", "drug_class_or_info"))):
             for it in lst:
