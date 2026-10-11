@@ -287,7 +287,7 @@
       "licence": "Government/professional-body publication; reuse terms not recorded",
       "permission": "UNVERIFIED",
       "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
-      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
+      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl. Since 2026-10-11 indexed from the layout-preserving extract (data/knowledge/raw/<family>.layout.txt via scripts/knowledge/extract_nso_layout.py): one chunk per standing-order table row with its four columns kept apart (kb/nso_layout.py); 92-95% of rows column-validated, the rest kept as whole rows. Text editions verified complete against the original PDFs (100% of word sequences present). The illustrated editions complement the same orders with pictures and are not indexed.",
       "sha256": "d798ddd1cbb448eb222e81764940b426c4e100355bf7c7cb6df6bb89a8786b77"
     },
     {
@@ -310,7 +310,7 @@
       "licence": "Government/professional-body publication; reuse terms not recorded",
       "permission": "UNVERIFIED",
       "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
-      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
+      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl. Since 2026-10-11 indexed from the layout-preserving extract (data/knowledge/raw/<family>.layout.txt via scripts/knowledge/extract_nso_layout.py): one chunk per standing-order table row with its four columns kept apart (kb/nso_layout.py); 92-95% of rows column-validated, the rest kept as whole rows. Text editions verified complete against the original PDFs (100% of word sequences present). The illustrated editions complement the same orders with pictures and are not indexed.",
       "sha256": "22c304d130f14fee818a4d130b597af391bcc629d29eff71c35fc3736dbdb0ef"
     },
     {
@@ -332,7 +332,7 @@
       "licence": "Government/professional-body publication; reuse terms not recorded",
       "permission": "UNVERIFIED",
       "action": "Text extracted from the official PDF by scripts/knowledge/extract_nso_pdfs.sh. Never committed (data/knowledge/raw is git-ignored) until permission is recorded; production builds must supply it from private storage.",
-      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl.",
+      "notes": "Full-text chunks (section-aware) that raise measured hit@3 from 0.68 (summary) to 0.95 on eval/retrieval/gold.jsonl. Since 2026-10-11 indexed from the layout-preserving extract (data/knowledge/raw/<family>.layout.txt via scripts/knowledge/extract_nso_layout.py): one chunk per standing-order table row with its four columns kept apart (kb/nso_layout.py); 92-95% of rows column-validated, the rest kept as whole rows. Text editions verified complete against the original PDFs (100% of word sequences present). The illustrated editions complement the same orders with pictures and are not indexed.",
       "sha256": "b94674c97efb4455a3c55cbf10023946b833ab3a77af9cdff948f7871c9ac679"
     },
     {
@@ -378,6 +378,78 @@
       "action": "Obtain written confirmation from NCDC that derivative use is permitted.",
       "notes": "Downloaded 2026-10-09 from ncdc.gov.ng (5.1 MB, 616 pp) to data/knowledge/raw/dl/ncdc-idsr-3rd-ed-2019.pdf; text via pdftotext. Clinical mode only. Complements the 5 digitised IDSR sheets (KB-IDSR-NG).",
       "sha256": "d37f2d6b079b876e2a96b70fa4d9436b64e57892f34a3ab15adbb43434abaf79"
+    },
+    {
+      "id": "KB-NG-STG-2016",
+      "title": "Nigeria Standard Treatment Guidelines, 2nd edition",
+      "kind": "guideline",
+      "publisher": "Federal Ministry of Health, Nigeria (with WHO)",
+      "edition": "2nd edition, 2016",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/nigeria-stg-2nd-ed-2016.pdf",
+        "data/knowledge/raw/nigeria-stg-2016.txt"
+      ],
+      "url": "https://extranet.who.int/cpcd/sites/default/files/public_file_repository/NGA_Nigeria_Nigeria-Standard-treatment-guidelines-2nd-Edition_2016.pdf",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Obtain written confirmation from FMOH (Department of Food and Drug Services / NEML) that derivative use in AidCare is permitted.",
+      "notes": "Scanned book (1089 pages, no text layer). OCR'd with tesseract 5.5 at 300 dpi (scripts/knowledge/ocr_pdf.py); mean confidence 90.5; pages below 80 excluded from the index; chunks are marked `ocr` so the dose guard never accepts a number from them. CLINICAL MODE ONLY.",
+      "sha256": "600317058abb291ee38cd8b9d29bd041fc887ae22207ca7ee8b24a81c9fb4387",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-WHO-PEN-2020",
+      "title": "WHO package of essential noncommunicable (PEN) disease interventions for primary health care",
+      "kind": "guideline",
+      "publisher": "World Health Organization",
+      "edition": "2020 (ISBN 978-92-4-000922-6)",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/who-pen-2020.pdf",
+        "data/knowledge/raw/who-pen-2020.txt"
+      ],
+      "url": "https://www.who.int/publications/i/item/9789240009226",
+      "licence": "CC BY-NC-SA 3.0 IGO (non-commercial, share-alike) — NON-COMMERCIAL ONLY unless WHO grants permission",
+      "permission": "UNVERIFIED",
+      "action": "Commercial deployment needs WHO permission (WHO Press / permissions page) or removal of this source.",
+      "notes": "Text layer extracted with pdftotext. CLINICAL MODE ONLY.",
+      "sha256": "81658315b0efed4e0d101a3b56a1771e78ed72845bebe985ca7f6a9f71d49383",
+      "downloaded": "2026-10-11"
+    },
+    {
+      "id": "KB-NG-HTN-2023",
+      "title": "Guidelines for Prevention and Management of Hypertension in Nigeria 2023-2028",
+      "kind": "guideline",
+      "publisher": "Federal Ministry of Health, Nigeria",
+      "edition": "2023-2028",
+      "language": "en",
+      "status": "local-only",
+      "use": "production",
+      "role": [
+        "retrieval:clinical"
+      ],
+      "paths": [
+        "data/knowledge/raw/dl/nigeria-htn-guidelines-2023-2028.pdf",
+        "data/knowledge/raw/ng-htn-2023.txt"
+      ],
+      "url": "https://www.differentiatedservicedelivery.org/wp-content/uploads/HTN-GUIDELINES-2023_2028_21AUG_OK_131023.pdf",
+      "licence": "Government publication; reuse terms not recorded",
+      "permission": "UNVERIFIED",
+      "action": "Copy obtained from a third-party host; obtain the official FMOH copy and confirm it matches (sha256) and that derivative use is permitted.",
+      "notes": "CLINICAL MODE ONLY.",
+      "sha256": "ef381ab45832469e954e0206c6b644e7b13089b890477095de232bc0c9fa5621",
+      "downloaded": "2026-10-11"
     }
   ]
 }

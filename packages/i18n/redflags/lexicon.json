@@ -94,7 +94,8 @@
         "ig": [
           "m enweghi ike iku ume"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §1.3.1 DIFFICULT BREATHING (newborn, severe); §2.5 COUGH/DIFFICULT BREATHING (p.59) row I (severe); §2.32 EMERGENCY CONDITIONS rows VII-VIII; §5.4 DIFFICULTY IN BREATHING"
     },
     {
       "id": "RF-CHEST-PAIN",
@@ -154,7 +155,8 @@
           ],
           "window": 4
         }
-      ]
+      ],
+      "source": "CHEW National Standing Orders (2024) §5.8 CHEST PAIN (pp.256-257) rows I, III, V: Severe condition, refer immediately"
     },
     {
       "id": "RF-SEIZURE",
@@ -202,7 +204,8 @@
           "o na-ama jijiji",
           "ahu ya na-ama jijiji"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §2.4 CONVULSION; §2.32 EMERGENCY CONDITIONS (p.132) row I; §6.1 PRENATAL CARE (p.311) row IV (eclampsia); §1.3.5 (newborn convulsion, severe)"
     },
     {
       "id": "RF-UNCONSCIOUS",
@@ -257,7 +260,8 @@
           "o dara n ala",
           "o dara n ihu"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §2.32 EMERGENCY CONDITIONS (p.132) row III; §5.17 HEAD INJURIES (p.273) rows I-II; §1.3 NEWBORN EMERGENCIES (no movement)"
     },
     {
       "id": "RF-BLEEDING",
@@ -297,7 +301,8 @@
         "ig": [
           "obara na ari obara"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §6.1 PRENATAL CARE (p.311) row III (antepartum haemorrhage, severe); §1.3.4 OTHER BLEEDING PROBLEMS (p.32) row I (severe); §2.16.1 WOUNDS (haemorrhage: stop bleeding, manage shock)"
     },
     {
       "id": "RF-STROKE",
@@ -354,7 +359,8 @@
           "onu ya gbagọrọ agbagọ",
           "otu akụkụ adịghị arụ ọrụ"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §5.9 HEADACHE (p.258) row I: weakness on one side, facial paralysis, slurred speech -> Severe condition, suspect stroke, refer immediately"
     },
     {
       "id": "RF-POISONING",
@@ -412,7 +418,8 @@
           "o ṅụrụ ọgwụ nsi",
           "o riri nsi"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §2.31 POISONING (p.130); §2.32 EMERGENCY CONDITIONS (p.132) row III (severe); §5.29 POISONING (p.298)"
     },
     {
       "id": "RF-SELF-HARM",
@@ -462,7 +469,8 @@
           "m choro igbu onwe m",
           "achoro m inwu"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §4.8 MENTAL HEALTH DISORDERS (p.222): suicidal tendencies; rows II-III refer immediately; §5.28 MENTAL HEALTH DISORDERS"
     },
     {
       "id": "RF-OBSTETRIC",
@@ -514,7 +522,8 @@
           "nwanyi di ime na-ari obara",
           "nwanyi di ime na-agba obara"
         ]
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §6.1 PRENATAL (ANTENATAL) CARE: danger signs in pregnancy (p.308); rows II-VI (pp.311-312)"
     },
     {
       "id": "RF-SNAKEBITE",
@@ -543,7 +552,8 @@
         "ha": [],
         "yo": [],
         "ig": []
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §3.15 (p.170) row VII, §4.11 (p.234) row V, §5.16 (p.271) row V: snake bite -> Severe condition, suspect envenomation"
     },
     {
       "id": "RF-ACUTE-ABDOMEN",
@@ -558,9 +568,6 @@
           "stomach is rock hard",
           "belly is rock hard",
           "abdomen is rigid",
-          "severe abdominal pain",
-          "severe stomach pain",
-          "severe belly pain",
           "vomiting blood",
           "vomiting bile and cannot pass stool",
           "cannot pass wind or stool"
@@ -568,13 +575,13 @@
         "pcm": [
           "belle dey hard like stone",
           "belle hard like stone",
-          "belle dey pain me pass",
           "vomit blood"
         ],
         "ha": [],
         "yo": [],
         "ig": []
-      }
+      },
+      "source": "CHEW National Standing Orders (2024) §5.24 ABDOMINAL DISORDERS (p.288) row I: abdominal pain with rigidity or vomiting blood -> Severe, suspect acute abdomen; §2.7 VOMITING (p.67) row IV (no stool passed: intestinal obstruction)"
     }
   ]
 }

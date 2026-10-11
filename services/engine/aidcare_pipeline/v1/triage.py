@@ -170,7 +170,7 @@ class TriageEngine:
             used = []
         final, source = apply_urgency_floor(llm_urg, floor)
         # Dose guard (HZ-24): any dose/frequency in the generated text must appear verbatim in the cited source text.
-        src_text = "\n".join(e.text for e in entries)
+        src_text = "\n".join(e.text for e in entries if not (e.raw or {}).get("ocr"))   # OCR text never validates a dose
         pointer = "See the cited standing order for the correct treatment and dose." + (f" ({used[0].ref})" if used else "")
         actions, n1 = guard(actions, src_text, pointer)
         notes, n2 = guard([str(n) for n in rec.get("important_notes_for_chw", [])], src_text, pointer)

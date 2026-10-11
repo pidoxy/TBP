@@ -13,6 +13,7 @@ from . import CHUNKER_VERSION
 from .chunks import Chunk, write_chunks
 from .idsr import load_idsr_dir
 from .nso_json import load_summary_json
+from .nso_layout import load_nso_layout
 from .nso_text import load_nso_text
 from .pdf_pages import load_pdf_pages
 from .synonyms import SYNONYM_VERSION
@@ -30,6 +31,13 @@ FULLTEXT_SOURCES = [
 PDF_SOURCES = [
     ("KB-WHO-IMCI-2014", "WHO IMCI chart booklet (2014)", "who-imci", "data/knowledge/raw/who-imci-2014.txt", "Guideline", 0.85, 0),
     ("KB-NCDC-IDSR-2019", "NCDC IDSR Technical Guidelines, 3rd ed. (2019)", "idsr-tg", "data/knowledge/raw/ncdc-idsr-2019.txt", "IDSR", 0.8, 10),
+    ("KB-WHO-PEN-2020", "WHO PEN package for primary health care (2020)", "who-pen", "data/knowledge/raw/who-pen-2020.txt", "Guideline", 0.85, 4),
+    ("KB-NG-HTN-2023", "Nigeria Hypertension Guidelines 2023-2028 (FMOH)", "ng-htn", "data/knowledge/raw/ng-htn-2023.txt", "Guideline", 0.85, 6),
+]
+# OCR'd scans (clinical only). Pages below the confidence floor are dropped; chunks are marked `ocr` so the dose guard never
+# accepts a number from them (a misread digit must not be able to validate a dose).
+OCR_SOURCES = [
+    ("KB-NG-STG-2016", "Nigeria Standard Treatment Guidelines, 2nd ed. (2016)", "ng-stg", "data/knowledge/raw/nigeria-stg-2016.txt", "Guideline", 0.75, 12, 80.0),
 ]
 
 
@@ -50,12 +58,25 @@ def build(repo_root: Path, out: Path, include_raw: bool = True) -> dict:
         srcs.append({"id": "KB-IDSR-NG", "kind": "summary", "chunks": len(c), "sha256": hashlib.sha256(b"".join(f.read_bytes() for f in sorted(idsr.glob("*.json")))).hexdigest()})
     for sid, name, fam, rel in FULLTEXT_SOURCES:
         p = repo_root / rel
-        if include_raw and p.exists():
+        lay = p.with_suffix(".layout.txt")       # table-aware extraction (one chunk per standing-order row) when available
+        if include_raw and lay.exists():
+            c = load_nso_layout(lay, sid, name, fam); chunks += c; srcs.append({"id": sid, "kind": "fulltext-rows", "chunks": len(c), "sha256": _sha(lay)})
+        elif include_raw and p.exists():
             c = load_nso_text(p, sid, name, fam); chunks += c; srcs.append({"id": sid, "kind": "fulltext", "chunks": len(c), "sha256": _sha(p)})
     for sid, name, fam, rel, stype, w, skip in PDF_SOURCES:
         p = repo_root / rel
         if include_raw and p.exists():
             c = load_pdf_pages(p, sid, name, fam, stype, w, skip); chunks += c; srcs.append({"id": sid, "kind": "fulltext", "chunks": len(c), "sha256": _sha(p)})
+    for sid, name, fam, rel, stype, w, skip, min_conf in OCR_SOURCES:
+        p = repo_root / rel; conf_p = Path(str(p) + ".conf.json")
+        if include_raw and p.exists() and conf_p.exists():
+            conf = json.loads(conf_p.read_text(encoding="utf-8"))
+            pages = p.read_text(encoding="utf-8", errors="ignore").split("\f")
+            kept = "\f".join(pg if conf.get(str(i), 0) >= min_conf else "" for i, pg in enumerate(pages, start=1))
+            tmp = out / f".{sid}.filtered.txt"; tmp.write_text(kept, encoding="utf-8")
+            c = load_pdf_pages(tmp, sid, name, fam, stype, w, skip); tmp.unlink()
+            for ch in c: ch.fields = {**ch.fields, "ocr": True}
+            chunks += c; srcs.append({"id": sid, "kind": "ocr", "chunks": len(c), "sha256": _sha(p), "minConfidence": min_conf})
     if not chunks:
         raise SystemExit("no knowledge sources found")
     chunks.sort(key=lambda c: (c.source_id, c.code or "", c.id))

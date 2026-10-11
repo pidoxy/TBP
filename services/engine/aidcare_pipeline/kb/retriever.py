@@ -17,7 +17,7 @@ RRF_K = 60
 HEAD_IDF_MIN = 1.2
 GENERIC_HEAD = frozenset(tokens("child children adult adults health care disorder disorders condition conditions visit first early middle management general section elderly newborn baby patient"))
 # Audience prior: the CHW product follows the CHEW orders first, then CHO, then JCHEW.
-REFERENCE_FAMILIES = frozenset({"who-imci", "idsr-tg"})
+REFERENCE_FAMILIES = frozenset({"who-imci", "idsr-tg", "ng-stg", "who-pen", "ng-htn"})   # clinical-only references: no heading shortcut (OCR / generic headings)
 FAMILY_WEIGHT = {"chew": 1.0, "cho": 0.95, "jchew": 0.9}
 
 # NSO section families → age window in days (None = no age semantics). Section number = first code segment.

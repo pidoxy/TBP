@@ -20,16 +20,19 @@ class Rule:
     source: str
     months_lt: Optional[float]
     years_lt: Optional[float]
-    group_ids: tuple[str, ...]
+    group_ids: tuple[tuple[int, tuple[str, ...]], ...]      # (min signs, sign ids) per group; a plain group is (1, (one id,))
+    months_gte: Optional[float] = None
 
     def age_ok(self, age_months: Optional[tuple[float, float]]) -> bool:
         """`age_months` is the (lowest, highest) age consistent with what we know. An age-limited rule fires only when the WHOLE
         interval is below the limit: "0 years" (0-11 months) is not "under 2 months"."""
-        if self.months_lt is None and self.years_lt is None:
+        if self.months_lt is None and self.years_lt is None and self.months_gte is None:
             return True
         if age_months is None:
             return False                                   # unknown age never satisfies an age-limited rule
-        hi = age_months[1]
+        lo, hi = age_months
+        if self.months_gte is not None and lo < self.months_gte:
+            return False
         if self.months_lt is not None and hi >= self.months_lt:
             return False
         if self.years_lt is not None and hi >= self.years_lt * 12:
@@ -44,12 +47,20 @@ class RuleEngine:
         for r in spec["entries"]:
             if r["floor"] not in _FLOOR_SEVERITY:
                 raise ValueError(f"rule {r['id']}: bad floor {r['floor']!r}")
-            gids = []
+            groups = []
             for i, g in enumerate(r["groups"]):
-                gid = f"{r['id']}::g{i}"; gids.append(gid)
-                entries.append({"id": gid, "category": r["id"], "severity": "URGENT", "negatable": True, "phrases": g})
+                # A group is a phrase list (any phrase), or {"min": n, "signs": [phrase lists]} = at least n DIFFERENT signs
+                # (the standing orders' "two or more of the following").
+                signs = g["signs"] if "signs" in g else [g]
+                need = int(g.get("min", 1)) if "signs" in g else 1
+                if need > len(signs): raise ValueError(f"rule {r['id']}: min {need} > {len(signs)} signs")
+                sids = []
+                for j, ph in enumerate(signs):
+                    sid = f"{r['id']}::g{i}s{j}"; sids.append(sid)
+                    entries.append({"id": sid, "category": r["id"], "severity": "URGENT", "negatable": True, "phrases": ph})
+                groups.append((need, tuple(sids)))
             age = r.get("age") or {}
-            rules.append(Rule(r["id"], r["floor"], r.get("source", ""), age.get("months_lt"), age.get("years_lt"), tuple(gids)))
+            rules.append(Rule(r["id"], r["floor"], r.get("source", ""), age.get("months_lt"), age.get("years_lt"), tuple(groups), age.get("months_gte")))
         self.rules = rules
         self._matcher = RedFlagMatcher({"version": self.version, "status": self.status, "negators": negators or {}, "entries": entries})
 
@@ -62,7 +73,7 @@ class RuleEngine:
         live = {h.id for h in self._matcher.check(*texts) if not h.negated}
         out: list[RedFlagHit] = []
         for r in self.rules:
-            if r.age_ok(age_months) and all(g in live for g in r.group_ids):
+            if r.age_ok(age_months) and all(sum(s in live for s in sids) >= need for need, sids in r.group_ids):
                 out.append(RedFlagHit(r.id, r.source.split(":")[0][:80], "mixed", _FLOOR_SEVERITY[r.floor], "rule", False))
         return out
 

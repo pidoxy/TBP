@@ -1,65 +1,522 @@
 {
-  "version": "0.1.0-draft",
-  "status": "DRAFT — engineer-authored from WHO IMCI 2014 and the National Standing Orders; every rule needs clinician sign-off before pilot (docs/08, docs/14)",
-  "notice": "Combination rules: a rule fires only when EVERY group has a non-negated phrase and the patient's age (when the rule has an age limit) fits. Unknown age never satisfies an age-limited rule. A rule can only RAISE urgency (floor), never lower it. Phrases use the same normalisation, negation and fuzzy matching as lexicon.json.",
+  "version": "0.2.0-draft",
+  "status": "DRAFT — every rule encodes a National Standing Orders (2024) table row or danger-sign list, cited by section, page and row; clinician sign-off still required before pilot",
+  "notice": "Combination rules: a rule fires only when EVERY group has a non-negated phrase and the patient's age (when the rule has an age limit) fits. Unknown age never satisfies an age-limited rule. A rule can only RAISE urgency (floor), never lower it. Phrases use the same normalisation, negation and fuzzy matching as lexicon.json. Every rule has a `basis`: 'nso' rules encode a National Standing Orders row; 'safety-net' rules (approved 2026-10-11, pending clinical-governor sign-off) cover a WHO IMCI danger sign the standing orders do not list on its own — they only raise urgency and say so in their source.",
   "entries": [
     {
-      "id": "RF-YOUNG-INFANT-ILLNESS", "floor": "URGENT", "age": { "months_lt": 2 },
-      "source": "WHO IMCI 2014, sick young infant: any sign of illness in a baby under 2 months needs urgent assessment",
-      "groups": [ {
-        "en": ["fever", "hot body", "high temperature", "not feeding", "not feeding well", "will not feed", "cannot suckle", "cant suckle", "refuses the breast", "not sucking", "convulsion", "convulsions", "fits", "fast breathing", "breathing fast", "difficulty breathing", "cannot breathe", "very sleepy", "floppy", "not moving", "vomiting everything", "cold to touch"],
-        "pcm": ["hot body", "body dey hot", "e no dey chop", "e no dey suck", "e no wan chop", "fit dey catch am", "e dey breathe fast", "breath dey hard", "e dey sleep too much"],
-        "ha": ["zazzabi", "ba ya shan nono", "farfadiya"]
-      } ]
-    },
-    {
-      "id": "RF-CHILD-DANGER-SIGN", "floor": "URGENT", "age": { "years_lt": 5 },
-      "source": "WHO IMCI 2014, general danger signs: unable to drink or breastfeed, vomits everything",
-      "groups": [ {
-        "en": ["cannot drink", "unable to drink", "not able to drink", "cannot breastfeed", "not able to breastfeed", "will not drink", "refuses to drink", "vomits everything", "vomiting everything", "vomits all", "throws up everything"],
-        "pcm": ["e no fit drink", "e no fit suck", "e dey vomit everything", "everything wey e drink e dey vomit"],
-        "ha": ["ba ya iya sha", "yana amai duka"]
-      } ]
-    },
-    {
-      "id": "RF-FEVER-STIFF-NECK", "floor": "URGENT",
-      "source": "Fever with neck stiffness suggests meningitis (National Standing Orders; WHO IMCI)",
+      "id": "RF-YOUNG-INFANT-ILLNESS",
+      "floor": "URGENT",
+      "age": {
+        "months_lt": 2
+      },
+      "source": "CHEW National Standing Orders (2024) §1.3 NEWBORN EMERGENCIES (p.28): danger signs in a newborn need immediate action and referral — abnormal temperature, poor sucking, fast breathing / severe chest in-drawing, yellowness, poor or no feeding, cord bleeding or redness, no movement or convulsion (rows §1.3.1-§1.3.5: severe)",
       "groups": [
-        { "en": ["fever", "hot body", "high temperature"], "pcm": ["hot body", "body dey hot"], "ha": ["zazzabi"] },
-        { "en": ["stiff neck", "neck stiffness", "neck is stiff", "cannot bend neck", "cant bend neck"], "pcm": ["neck dey stiff", "neck don hard", "neck no dey bend"] }
-      ]
+        {
+          "en": [
+            "fever",
+            "hot body",
+            "high temperature",
+            "cold to touch",
+            "body is cold",
+            "very cold",
+            "not feeding",
+            "not feeding well",
+            "will not feed",
+            "stopped feeding",
+            "poor feeding",
+            "cannot suckle",
+            "cant suckle",
+            "not sucking",
+            "poor sucking",
+            "refuses the breast",
+            "fast breathing",
+            "breathing fast",
+            "difficulty breathing",
+            "cannot breathe",
+            "chest indrawing",
+            "chest in-drawing",
+            "yellow eyes",
+            "yellow skin",
+            "yellow body",
+            "yellowness",
+            "jaundice",
+            "bleeding from the cord",
+            "cord is bleeding",
+            "red cord",
+            "redness around the cord",
+            "smelly cord",
+            "cord has pus",
+            "not moving",
+            "floppy",
+            "only moves when touched",
+            "convulsion",
+            "convulsions",
+            "fits"
+          ],
+          "pcm": [
+            "hot body",
+            "body dey hot",
+            "body cold",
+            "e no dey chop",
+            "e no dey suck",
+            "e no wan chop",
+            "fit dey catch am",
+            "e dey breathe fast",
+            "breath dey hard",
+            "e body yellow",
+            "cord dey bleed"
+          ],
+          "ha": [
+            "zazzabi",
+            "ba ya shan nono",
+            "farfadiya"
+          ]
+        }
+      ],
+      "basis": "nso"
     },
     {
-      "id": "RF-PREGNANCY-WARNING-SIGN", "floor": "URGENT",
-      "source": "Pre-eclampsia warning signs in pregnancy (National Standing Orders, maternal health)",
+      "id": "RF-CHILD-DANGER-SIGN",
+      "floor": "URGENT",
+      "age": {
+        "months_gte": 2,
+        "years_lt": 5
+      },
+      "source": "CHEW National Standing Orders (2024) §2.3 FEVER (p.53), row I: fever with any danger sign — vomiting everything, unable to drink or suckle, convulsion, stiff neck -> Very severe condition",
       "groups": [
-        { "en": ["pregnant", "pregnancy", "expecting a baby"], "pcm": ["pregnant woman", "belle woman", "woman wey get belle"], "ha": ["juna biyu"] },
-        { "en": ["severe headache", "bad headache", "strong headache", "blurred vision", "blurry vision", "swollen face", "swollen hands", "swelling of the face", "swelling of the hands"], "pcm": ["head dey pain well well", "eye dey dim", "face don swell", "hand don swell"] }
-      ]
+        {
+          "en": [
+            "fever",
+            "hot body",
+            "high temperature",
+            "temperature"
+          ],
+          "pcm": [
+            "hot body",
+            "body dey hot"
+          ],
+          "ha": [
+            "zazzabi"
+          ]
+        },
+        {
+          "en": [
+            "cannot drink",
+            "unable to drink",
+            "not able to drink",
+            "cannot breastfeed",
+            "not able to breastfeed",
+            "will not drink",
+            "refuses to drink",
+            "vomits everything",
+            "vomiting everything",
+            "vomits all",
+            "throws up everything"
+          ],
+          "pcm": [
+            "e no fit drink",
+            "e no fit suck",
+            "e dey vomit everything",
+            "everything wey e drink e dey vomit"
+          ],
+          "ha": [
+            "ba ya iya sha",
+            "yana amai duka"
+          ]
+        }
+      ],
+      "basis": "nso"
     },
     {
-      "id": "RF-CHILD-MALNUTRITION-SIGN", "floor": "URGENT", "age": { "years_lt": 5 },
-      "source": "WHO IMCI 2014: oedema of both feet or visible severe wasting = refer urgently",
-      "groups": [ {
-        "en": ["swollen feet", "swelling of both feet", "swollen both feet", "very thin", "skin and bones", "wasted", "wasting"],
-        "pcm": ["foot don swell", "both leg don swell", "e don dry reach bone"]
-      } ]
-    },
-    {
-      "id": "RF-HEAD-INJURY-DETERIORATING", "floor": "URGENT",
-      "source": "Head injury with vomiting, drowsiness, confusion or fits needs urgent assessment (National Standing Orders, head injuries)",
+      "id": "RF-CHILD-DANGER-SIGN-NO-FEVER",
+      "floor": "URGENT",
+      "age": {
+        "years_lt": 5
+      },
+      "source": "WHO IMCI 2014 general danger signs (unable to drink or breastfeed, vomits everything) — SAFETY NET, not a standing-order row: the National Standing Orders list these only with fever (§2.3 row I)",
       "groups": [
-        { "en": ["hit his head", "hit her head", "hit head", "fell on his head", "fell on her head", "head injury", "knocked his head", "knocked her head", "hit the ground with his head"], "pcm": ["hit head", "head knock ground", "head hit ground", "e knock head"] },
-        { "en": ["vomit", "vomiting", "vomited", "drowsy", "very sleepy", "confused", "fits", "convulsion", "unconscious", "bleeding from the ear", "bleeding from the nose"], "pcm": ["e dey vomit", "e dey sleep", "e dey confuse", "fit dey catch am"] }
-      ]
+        {
+          "en": [
+            "cannot drink",
+            "unable to drink",
+            "not able to drink",
+            "cannot breastfeed",
+            "not able to breastfeed",
+            "will not drink",
+            "refuses to drink",
+            "vomits everything",
+            "vomiting everything",
+            "vomits all",
+            "throws up everything"
+          ],
+          "pcm": [
+            "e no fit drink",
+            "e no fit suck",
+            "e dey vomit everything",
+            "everything wey e drink e dey vomit"
+          ],
+          "ha": [
+            "ba ya iya sha",
+            "yana amai duka"
+          ]
+        }
+      ],
+      "basis": "safety-net"
     },
     {
-      "id": "RF-CHILD-DIARRHOEA-DEHYDRATION", "floor": "REFER", "age": { "years_lt": 5 },
-      "source": "WHO IMCI 2014: diarrhoea with sunken eyes, very sleepy, no urine or intense thirst = dehydration, needs a health worker",
+      "id": "RF-FEVER-STIFF-NECK",
+      "floor": "URGENT",
+      "source": "CHEW National Standing Orders (2024) §2.3 FEVER (p.53) row I (child, stiff neck); §5.2 FEVER (p.243) row II (fever, headache, stiff neck -> Severe, suspect meningitis); §2.7 VOMITING (p.67) row I",
       "groups": [
-        { "en": ["diarrhoea", "diarrhea", "watery stool", "loose stool", "running stomach", "purging"], "pcm": ["running belle", "e dey stool water", "e dey purge"], "ha": ["gudawa"] },
-        { "en": ["sunken eyes", "very thirsty", "drinks eagerly", "no urine", "not passed urine", "has not passed urine", "very sleepy", "lethargic"], "pcm": ["eye don enter inside", "e no don piss", "e dey sleep too much"] }
-      ]
+        {
+          "en": [
+            "fever",
+            "hot body",
+            "high temperature"
+          ],
+          "pcm": [
+            "hot body",
+            "body dey hot"
+          ],
+          "ha": [
+            "zazzabi"
+          ]
+        },
+        {
+          "en": [
+            "stiff neck",
+            "neck stiffness",
+            "neck is stiff",
+            "cannot bend neck",
+            "cant bend neck"
+          ],
+          "pcm": [
+            "neck dey stiff",
+            "neck don hard",
+            "neck no dey bend"
+          ]
+        }
+      ],
+      "basis": "nso"
+    },
+    {
+      "id": "RF-PREGNANCY-WARNING-SIGN",
+      "floor": "URGENT",
+      "source": "CHEW National Standing Orders (2024) §6.1 PRENATAL (ANTENATAL) CARE: danger signs in pregnancy, e.g. severe headache, vaginal bleeding, severe abdominal pain, convulsion (p.308); rows V and VIII (headache, visual disturbance, puffiness of the face) (p.312)",
+      "groups": [
+        {
+          "en": [
+            "pregnant",
+            "pregnancy",
+            "expecting a baby"
+          ],
+          "pcm": [
+            "pregnant woman",
+            "belle woman",
+            "woman wey get belle"
+          ],
+          "ha": [
+            "juna biyu"
+          ]
+        },
+        {
+          "en": [
+            "bad headache",
+            "bleeding from the vagina",
+            "blurred vision",
+            "blurry vision",
+            "puffiness of the face",
+            "severe abdominal pain",
+            "severe headache",
+            "strong headache",
+            "swelling of the face",
+            "swelling of the hands",
+            "swollen face",
+            "swollen hands",
+            "vaginal bleeding",
+            "visual disturbance"
+          ],
+          "pcm": [
+            "head dey pain well well",
+            "eye dey dim",
+            "face don swell",
+            "hand don swell"
+          ]
+        }
+      ],
+      "basis": "nso"
+    },
+    {
+      "id": "RF-CHILD-MALNUTRITION-SIGN",
+      "floor": "URGENT",
+      "age": {
+        "years_lt": 5
+      },
+      "source": "CHEW National Standing Orders (2024) §2.10 MALNUTRITION (pp.72-73) rows I-III: bilateral pitting oedema or severe wasting (MUAC < 11.5 cm) -> Severe condition, suspect severe acute malnutrition",
+      "groups": [
+        {
+          "en": [
+            "swollen feet",
+            "swelling of both feet",
+            "swollen both feet",
+            "very thin",
+            "skin and bones",
+            "wasted",
+            "wasting"
+          ],
+          "pcm": [
+            "foot don swell",
+            "both leg don swell",
+            "e don dry reach bone"
+          ]
+        }
+      ],
+      "basis": "nso"
+    },
+    {
+      "id": "RF-HEAD-INJURY-DETERIORATING",
+      "floor": "URGENT",
+      "source": "CHEW National Standing Orders (2024) §2.17 DISORDERS AFFECTING THE HEAD (p.94) rows II-III (head trauma with nausea/vomiting, memory loss or reduced consciousness -> Severe); §5.17 HEAD INJURIES (p.273) rows I-II (bleeding from ear or nose, loss of consciousness -> Severe)",
+      "groups": [
+        {
+          "en": [
+            "hit his head",
+            "hit her head",
+            "hit head",
+            "fell on his head",
+            "fell on her head",
+            "head injury",
+            "knocked his head",
+            "knocked her head",
+            "hit the ground with his head"
+          ],
+          "pcm": [
+            "hit head",
+            "head knock ground",
+            "head hit ground",
+            "e knock head"
+          ]
+        },
+        {
+          "en": [
+            "vomit",
+            "vomiting",
+            "vomited",
+            "drowsy",
+            "very sleepy",
+            "confused",
+            "fits",
+            "convulsion",
+            "unconscious",
+            "bleeding from the ear",
+            "bleeding from the nose"
+          ],
+          "pcm": [
+            "e dey vomit",
+            "e dey sleep",
+            "e dey confuse",
+            "fit dey catch am"
+          ]
+        }
+      ],
+      "basis": "nso"
+    },
+    {
+      "id": "RF-CHILD-SEVERE-DEHYDRATION",
+      "floor": "URGENT",
+      "age": {
+        "years_lt": 5
+      },
+      "source": "CHEW National Standing Orders (2024) §2.6 DIARRHOEA (p.64) row II: two or more of lethargic/unconscious, sunken eyes, drinks poorly or unable to drink, skin pinch goes back very slowly -> Severe condition (Plan C / refer)",
+      "groups": [
+        {
+          "en": [
+            "diarrhoea",
+            "diarrhea",
+            "watery stool",
+            "loose stool",
+            "running stomach",
+            "purging"
+          ],
+          "pcm": [
+            "running belle",
+            "e dey stool water",
+            "e dey purge"
+          ],
+          "ha": [
+            "gudawa"
+          ]
+        },
+        {
+          "min": 2,
+          "signs": [
+            {
+              "en": [
+                "lethargic",
+                "unconscious",
+                "very sleepy",
+                "hard to wake",
+                "difficult to wake"
+              ],
+              "pcm": [
+                "e dey sleep too much"
+              ]
+            },
+            {
+              "en": [
+                "sunken eyes",
+                "eyes are sunken"
+              ],
+              "pcm": [
+                "eye don enter inside"
+              ]
+            },
+            {
+              "en": [
+                "drinks poorly",
+                "drinking poorly",
+                "unable to drink",
+                "cannot drink",
+                "not able to drink"
+              ],
+              "pcm": [
+                "e no fit drink"
+              ]
+            },
+            {
+              "en": [
+                "skin pinch goes back very slowly",
+                "skin goes back very slowly"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "nso"
+    },
+    {
+      "id": "RF-CHILD-PERSISTENT-DIARRHOEA-DEHYDRATION",
+      "floor": "URGENT",
+      "age": {
+        "years_lt": 5
+      },
+      "source": "CHEW National Standing Orders (2024) §2.6 DIARRHOEA (p.64) row III: diarrhoea for 14 days or more with two or more of restless/irritable, sunken eyes, thirsty and drinks eagerly, skin pinch goes back slowly, dry mouth -> Severe condition",
+      "groups": [
+        {
+          "en": [
+            "diarrhoea",
+            "diarrhea",
+            "watery stool",
+            "loose stool",
+            "running stomach",
+            "purging"
+          ],
+          "pcm": [
+            "running belle",
+            "e dey stool water",
+            "e dey purge"
+          ],
+          "ha": [
+            "gudawa"
+          ]
+        },
+        {
+          "en": [
+            "two weeks",
+            "2 weeks",
+            "14 days",
+            "three weeks",
+            "3 weeks",
+            "more than two weeks",
+            "over two weeks",
+            "one month",
+            "a month"
+          ]
+        },
+        {
+          "min": 2,
+          "signs": [
+            {
+              "en": [
+                "restless",
+                "irritable"
+              ]
+            },
+            {
+              "en": [
+                "sunken eyes",
+                "eyes are sunken"
+              ],
+              "pcm": [
+                "eye don enter inside"
+              ]
+            },
+            {
+              "en": [
+                "very thirsty",
+                "drinks eagerly",
+                "thirsty"
+              ]
+            },
+            {
+              "en": [
+                "skin pinch goes back slowly",
+                "skin goes back slowly"
+              ]
+            },
+            {
+              "en": [
+                "dry mouth",
+                "dry tongue"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "nso"
+    },
+    {
+      "id": "RF-CHILD-DIARRHOEA-NO-URINE",
+      "floor": "URGENT",
+      "age": {
+        "months_gte": 2,
+        "years_lt": 5
+      },
+      "source": "CHEW National Standing Orders (2024) §2.32 EMERGENCY CONDITIONS (p.132) row II: acute diarrhoea with severe dehydration, unable to pass urine -> Severe condition, refer immediately",
+      "groups": [
+        {
+          "en": [
+            "diarrhoea",
+            "diarrhea",
+            "watery stool",
+            "loose stool",
+            "running stomach",
+            "purging"
+          ],
+          "pcm": [
+            "running belle",
+            "e dey stool water",
+            "e dey purge"
+          ],
+          "ha": [
+            "gudawa"
+          ]
+        },
+        {
+          "en": [
+            "no urine",
+            "not passed urine",
+            "has not passed urine",
+            "unable to pass urine",
+            "passing little urine"
+          ],
+          "pcm": [
+            "e no don piss"
+          ]
+        }
+      ],
+      "basis": "nso"
     }
-  ]
+  ],
+  "severity_mapping": "Standing-order 'Severe' / 'Very severe' condition -> URGENT; 'Moderate to severe' / 'Severe to moderate' -> REFER; 'Moderate' / 'Mild' -> no floor (treated and reviewed per the order)."
 }

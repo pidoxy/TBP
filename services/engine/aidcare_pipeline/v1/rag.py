@@ -137,7 +137,7 @@ class LexicalEngineRetriever:
 
 def _lex_entry(i: int, c, h) -> Entry:
     e = Entry(id=f"G{i + 1}", source_type=c.source_type, source_name=c.source_name, code=c.code, case=c.fields.get("case") or c.title, text=c.text, relevance=round(h.relevance, 3),
-              raw={"chunk_id": c.id, "page": c.page, "kind": c.kind})
+              raw={"chunk_id": c.id, "page": c.page, "kind": c.kind, "source_id": c.source_id, "family": c.family, "ocr": bool((c.fields or {}).get("ocr"))})
     e._citation = c.citation  # type: ignore[attr-defined]
     return e
 

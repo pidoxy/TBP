@@ -71,8 +71,9 @@ def recommend_prompt(symptoms: list[str], entries: list[Entry], ctx: dict | None
 
 def clinical_extract_prompt(text: str, manual: str | None) -> tuple[str, str]:
     system = "You extract structured clinical information from a consultation. " + SAFETY_RULES
-    prompt = ("Return ONE JSON object with keys: presenting_symptoms (array), symptom_details (object symptom->detail), relevant_medical_history, relevant_family_history, "
-              "social_history_highlights, current_medications_mentioned, key_examination_findings_verbalized, allergies_mentioned (all arrays of strings).\n"
+    prompt = ("Return ONE JSON object with keys: presenting_symptoms (array, clinical English terms), symptom_details (object symptom->detail), relevant_medical_history, relevant_family_history, "
+              "social_history_highlights, current_medications_mentioned, key_examination_findings_verbalized, allergies_mentioned (all arrays of strings), "
+              "candidate_conditions (array of at most 3 conditions a clinician would want to check against the guidelines; used ONLY to search the guidelines, never shown).\n"
               f"CONSULTATION TEXT (data):\n{text}\n" + (f"CLINICIAN NOTES (data): {manual}\n" if manual else ""))
     return system, prompt
 
@@ -85,6 +86,6 @@ def clinical_support_prompt(info: dict, entries: list[Entry], ctx: dict | None, 
         ("Return ONE JSON object with keys: potential_conditions (array of {name, reasoning, source_ref}), suggested_investigations (array of {test, rationale, source_ref}), "
          "medication_considerations_info (array of {drug_class_or_info, details, source_ref}; informational, mention allergy conflicts), alerts_and_flags (array of strings), "
          "differential_summary_for_doctor (string). Every `source_ref` is an array of the retrieved guideline ids (e.g. [\"G1\"]) that support the item; omit items you cannot support. "
-         "Consider the patient's age, sex and pregnancy status: in pregnancy, raised blood pressure with headache or visual change is pre-eclampsia until proven otherwise."),
+         "Consider the patient's age, sex and pregnancy status."),
     ] if x])
     return system, prompt

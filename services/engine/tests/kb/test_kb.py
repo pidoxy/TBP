@@ -87,3 +87,16 @@ def test_chw_scope_excludes_idsr(full_kb):
     for q in ("cholera outbreak case definition", "lassa fever surveillance"):
         for e in chw.retrieve([q], 5):
             assert e.source_type != "IDSR" and "IDSR" not in e.source_name
+
+
+def test_chw_scope_is_standing_orders_only():
+    """CHW mode relies solely on the National Standing Orders: every CHW citation must come from a standing-order source."""
+    from aidcare_pipeline.v1.rag import LexicalEngineRetriever
+    kb = Path(__file__).resolve().parents[4] / "services/engine/.kb"
+    if not (kb / "kb_chunks.jsonl").exists():
+        pytest.skip("local .kb not built")
+    chw = LexicalEngineRetriever("chw", kb)
+    for q in ("diabetes thirst frequent urination", "hypertension management", "asthma inhaler", "cholera outbreak", "snake bite",
+              "chest pain", "fever in a child", "tuberculosis cough", "sickle cell crisis", "peptic ulcer"):
+        for e in chw.retrieve([q], 5):
+            assert e.raw.get("source_id", "").startswith("KB-NSO") or e.ref.startswith(("CHEW National", "CHO National", "JCHEW National")), (q, e.ref)

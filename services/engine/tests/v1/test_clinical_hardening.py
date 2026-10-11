@@ -73,8 +73,8 @@ def test_age_limited_rules_apply_in_clinical_mode(api):
 
 def test_severe_bp_in_pregnancy_is_a_deterministic_alert_and_triage_floor(api):
     r = api.post("/v1/clinical/turn", json=body("28 weeks pregnant, severe headache, BP 165/112")).json()
-    assert "RF-BP-SEVERE-PREGNANCY" in r["meta"]["redFlags"] and any("165/112" in a for a in r["rule_alerts"])
-    s = api.post("/v1/safety/check", json={"text": "28 weeks pregnant, BP 165/112"}).json()
+    assert "RF-BP-SEVERE-PREECLAMPSIA" in r["meta"]["redFlags"] and any("165/112" in a and "Standing Orders" in a for a in r["rule_alerts"])
+    s = api.post("/v1/safety/check", json={"text": "28 weeks pregnant, headache, BP 165/112"}).json()
     assert s["floor"] == "URGENT"
 
 
@@ -84,3 +84,17 @@ def test_allergy_aware_mentions_are_not_conflicts_but_suggestions_are():
     assert allergy_terms_in("penicillin", "Contraindicated: amoxicillin.") == []
     assert allergy_terms_in("penicillin", "Consider amoxicillin for pneumonia.") == ["penicillin (amoxicillin)"]
     assert allergy_terms_in("sulfa", "Give cotrimoxazole. Note sulfa allergy.") == ["sulfa (cotrimoxazole)"]   # suggested, then mentioned: still a conflict
+
+
+def test_candidate_conditions_only_widen_the_search_and_are_never_shown(api):
+    seen = {}
+    def cand(orig, self, task, system, prompt, payload):
+        out = orig(self, task, system, prompt, payload)
+        if task == "clinical_extract": out["candidate_conditions"] = ["Anaemia", "x", "y", "z"]
+        if task == "clinical_support": seen["prompt"] = prompt
+        return out
+    with patched(cand):
+        r = api.post("/v1/clinical/turn", json=body("fatigue and pallor for a month")).json()
+    assert "candidate_conditions" not in r["extracted_clinical_info"]
+    ids = [g for g in seen["prompt"].split("[") if g[:1] == "G"]
+    assert len({g.split("]")[0] for g in ids}) == len([g.split("]")[0] for g in ids])        # merged evidence keeps unique ids

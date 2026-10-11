@@ -25,7 +25,20 @@ class Rules(unittest.TestCase):
         for r in spec["entries"]:
             self.assertNotIn(r["id"], seen); seen.add(r["id"]); self.assertTrue(r["id"].startswith("RF-"))
             self.assertIn(r["floor"], ("REFER", "URGENT", "EMERGENCY")); self.assertTrue(r["source"]); self.assertTrue(r["groups"])
-            for g in r["groups"]: self.assertTrue(g.get("en"), f"{r['id']}: every group needs English phrases")
+            for g in r["groups"]:
+                for sign in (g["signs"] if "signs" in g else [g]):
+                    self.assertTrue(sign.get("en"), f"{r['id']}: every group/sign needs English phrases")
+            # medical provenance: standing-order rules cite a section; safety nets say so and are never presented as standing orders
+            self.assertIn(r.get("basis"), ("nso", "safety-net"), r["id"])
+            if r["basis"] == "nso":
+                self.assertIn("National Standing Orders", r["source"]); self.assertIn("§", r["source"])
+            else:
+                self.assertIn("SAFETY NET", r["source"]); self.assertIn("not a standing-order row", r["source"])
+
+    def test_every_lexicon_flag_cites_the_standing_orders(self):
+        lex = json.loads((ROOT / "lexicon.json").read_text(encoding="utf-8"))
+        for e in lex["entries"]:
+            self.assertIn("National Standing Orders", e.get("source", ""), e["id"]); self.assertIn("§", e["source"], e["id"])
 
     def test_fever_alone_is_not_urgent_but_fever_in_a_young_infant_is(self):
         self.assertIsNone(floor("she has fever since yesterday", ADULT))
@@ -39,15 +52,20 @@ class Rules(unittest.TestCase):
         self.assertNotIn("RF-YOUNG-INFANT-ILLNESS", ids("baby has fever", 2))           # exactly two months is outside "under 2 months"
         yrs = {h.id for h in LAYER.check("baby has fever", age_years=0) if not h.negated}
         self.assertNotIn("RF-YOUNG-INFANT-ILLNESS", yrs)          # "0 whole years" spans 0-11 months: not enough to say under 2 months
-        self.assertIn("RF-CHILD-DANGER-SIGN", {h.id for h in LAYER.check("vomits everything", age_years=0) if not h.negated})   # but it IS under five
+        zero = {h.id for h in LAYER.check("vomits everything", age_years=0) if not h.negated}
+        self.assertNotIn("RF-CHILD-DANGER-SIGN", zero)            # the standing-order row starts at 2 months: "0 years" may be younger
+        self.assertIn("RF-CHILD-DANGER-SIGN-NO-FEVER", zero)      # the safety net covers every under-five
 
     def test_negation_blocks_a_rule(self):
         self.assertIsNone(floor("baby has no fever and is feeding well", INF))
         self.assertNotIn("RF-FEVER-STIFF-NECK", ids("he has fever but no stiff neck"))
 
     def test_general_danger_signs_in_children_under_five(self):
+        # §2.3 FEVER row I: fever + danger sign (standing order); without fever: the labelled WHO IMCI safety net.
+        self.assertIn("RF-CHILD-DANGER-SIGN", ids("fever and the child vomits everything", TODDLER))
         self.assertEqual(floor("the child vomits everything", TODDLER), "URGENT")
-        self.assertIsNone(floor("the child vomits everything", 9 * 12))                       # IMCI rule is for under-fives
+        self.assertEqual(ids("the child vomits everything", TODDLER) & {"RF-CHILD-DANGER-SIGN", "RF-CHILD-DANGER-SIGN-NO-FEVER"}, {"RF-CHILD-DANGER-SIGN-NO-FEVER"})
+        self.assertIsNone(floor("the child vomits everything", 9 * 12))                       # under-fives only
         self.assertEqual(floor("e no fit drink and e dey weak", TODDLER), "URGENT")
 
     def test_fever_with_stiff_neck_at_any_age_even_without_age(self):
@@ -61,8 +79,15 @@ class Rules(unittest.TestCase):
     def test_malnutrition_and_head_injury_and_dehydration(self):
         self.assertEqual(floor("both feet are swollen and he is very thin", TODDLER), "URGENT")
         self.assertEqual(floor("he hit his head on the floor and now he is vomiting", 8 * 12), "URGENT")
-        self.assertEqual(floor("loose stool and sunken eyes", TODDLER), "REFER")           # a floor, not an emergency
-        self.assertIsNone(floor("loose stool and sunken eyes", ADULT))
+        # §2.6 row II needs TWO or more severe signs; one sign alone is not a standing-order row.
+        self.assertIsNone(floor("loose stool and sunken eyes", TODDLER))
+        self.assertEqual(floor("watery stool, sunken eyes and he is very sleepy", TODDLER), "URGENT")
+        self.assertIsNone(floor("watery stool, sunken eyes and he is very sleepy", ADULT))
+        # §2.6 row III: 14 days or more with two or more signs of some dehydration
+        self.assertEqual(floor("diarrhoea for two weeks, very thirsty and sunken eyes", TODDLER), "URGENT")
+        self.assertIsNone(floor("diarrhoea for two days, very thirsty and sunken eyes", TODDLER))
+        # §2.32 row II: diarrhoea and unable to pass urine
+        self.assertEqual(floor("diarrhoea since yesterday and he has not passed urine", TODDLER), "URGENT")
 
     def test_rules_only_ever_raise(self):
         hit = [h for h in LAYER.check("baby has fever", age_months=INF) if h.id == "RF-YOUNG-INFANT-ILLNESS"][0]

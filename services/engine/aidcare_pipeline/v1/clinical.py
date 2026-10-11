@@ -9,6 +9,7 @@ from ..safety import RedFlagMatcher
 from . import prompts
 from .dose_guard import guard_text
 from .guard_io import clean_patient_text
+from ..safety.vitals import SOURCES as VITAL_SOURCES
 from .llm import LLM
 from .rag import Retriever
 
@@ -90,6 +91,7 @@ def _str_list(v) -> list[str]:
 def coerce_extract(info) -> dict:
     info = info if isinstance(info, dict) else {}
     out = {k: _str_list(info.get(k)) for k in _EXTRACT_LISTS}
+    out["candidate_conditions"] = _str_list(info.get("candidate_conditions"))[:3]
     sd = info.get("symptom_details")
     out["symptom_details"] = {str(k): str(v) for k, v in sd.items()} if isinstance(sd, dict) else {}
     return out
@@ -115,12 +117,15 @@ def coerce_support(sup) -> dict:
     }
 
 
-_LABELS = {"RF-BP-SEVERE-PREGNANCY": "Severe-range blood pressure in pregnancy ({m} mmHg)", "RF-BP-RAISED-PREGNANCY": "Raised blood pressure in pregnancy ({m} mmHg)",
-           "RF-BP-SEVERE": "Severe hypertension ({m} mmHg)"}
+_LABELS = {"RF-BP-SEVERE-PREECLAMPSIA": "Severe condition, suspect severe pre-eclampsia ({m} mmHg)",
+           "RF-BP-PREECLAMPSIA": "Moderate to severe condition, suspect mild pre-eclampsia ({m} mmHg); check urine protein",
+           "RF-BP-POSTPARTUM-ECLAMPSIA": "Severe condition, suspect postpartum eclampsia ({m} mmHg)",
+           "RF-BP-CHEST-PAIN": "Chest pain with BP {m} mmHg: severe condition, refer immediately",
+           "RF-BP-SEVERE-HYPERTENSION": "Severe condition, suspect severe hypertension ({m} mmHg)"}
 
 
 def _hit_label(h) -> str:
-    if h.id in _LABELS: return "Safety rule: " + _LABELS[h.id].format(m=h.matched)
+    if h.id in _LABELS: return "Safety rule: " + _LABELS[h.id].format(m=h.matched) + f" — {VITAL_SOURCES[h.id]}"
     words = h.id.replace("RF-", "").replace("-", " ").lower()
     return f"Safety rule: {words}" if h.category == "rule" else f"Red flag: {words} ('{h.matched}')"
 
@@ -146,12 +151,25 @@ class ClinicalEngine:
 
         # Retrieval: symptoms + examination findings + the categories of any red flag that fired (so a pregnancy danger sign retrieves
         # the maternal standing orders, not just "headache").
+        # Candidate conditions only widen the SEARCH for evidence (a lay "always thirsty" never matches the diabetes guideline by itself);
+        # they are removed from the extracted info shown to the clinician, and every suggestion still needs a retrieved citation.
+        candidates = info.pop("candidate_conditions", [])
         queries = list(dict.fromkeys(info["presenting_symptoms"] + info["key_examination_findings_verbalized"]
                                      + [h.id.replace("RF-", "").replace("-", " ").lower() for h in hits]))
         age = ctx0["age_months"] / 12 if ctx0.get("age_months") is not None else ctx0.get("age_years")
         entries = self.retriever.retrieve(queries, top_k=5, age_years=age, sex=ctx0.get("gender"))
+        # Each candidate condition is searched on its own (scored together with the symptoms it would be diluted), top 2 each, merged.
+        seen = {e.ref for e in entries}
+        for cand in candidates:
+            for e in self.retriever.retrieve([cand], top_k=2, age_years=age, sex=ctx0.get("gender")):
+                if e.ref not in seen: entries.append(e); seen.add(e.ref)
+        for i, e in enumerate(entries):
+            e.id = f"G{i + 1}"                                   # ids the model may cite, unique across the merged list
         mx, mr = self.settings.retrieval_max_distance, self.settings.retrieval_min_relevance
-        entries = [e for e in entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]
+        from ..kb.retriever import REFERENCE_FAMILIES
+        mref = getattr(self.settings, "retrieval_min_relevance_reference", mr)
+        thr = lambda e: mref if (e.raw or {}).get("family") in REFERENCE_FAMILIES else mr
+        entries = [e for e in entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= thr(e))]
         by_id = {e.id: e for e in entries}
 
         call = lambda: coerce_support(self.llm.complete_json(
@@ -173,7 +191,8 @@ class ClinicalEngine:
 
         conds = cite(sup["potential_conditions"]); invs = cite(sup["suggested_investigations"]); meds = cite(sup["medication_considerations_info"])
         # Dose guard (HZ-24): generated text may not carry doses that are absent from the retrieved sources.
-        src_text = "\n".join(e.text for e in entries); ptr = "See the cited source for dosing."; replaced = 0
+        src_text = "\n".join(e.text for e in entries if not (e.raw or {}).get("ocr"))   # OCR text never validates a dose
+        ptr = "See the cited source for dosing."; replaced = 0
         for lst, keys in ((conds, ("reasoning",)), (invs, ("rationale",)), (meds, ("details", "drug_class_or_info"))):
             for it in lst:
                 for k in keys:
