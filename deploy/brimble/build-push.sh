@@ -16,8 +16,8 @@ git diff --quiet HEAD -- services packages || echo "warning: uncommitted changes
 gh auth token | docker login ghcr.io -u "$OWNER" --password-stdin >/dev/null
 
 for svc in api engine; do
-  args=(); [ "$svc" = engine ] && args=(--build-arg REQUIRE_FULLTEXT=true)
-  docker buildx build --platform linux/amd64 -f "services/$svc/Dockerfile" "${args[@]}" \
+  fulltext=false; [ "$svc" = engine ] && fulltext=true      # (no empty arrays: macOS bash 3.2 + set -u rejects them)
+  docker buildx build --platform linux/amd64 -f "services/$svc/Dockerfile" --build-arg "REQUIRE_FULLTEXT=$fulltext" \
     -t "ghcr.io/$OWNER/aidcare-$svc:$SHA" -t "ghcr.io/$OWNER/aidcare-$svc:latest" --push .
 done
 echo "Pushed ghcr.io/$OWNER/aidcare-api:$SHA and ghcr.io/$OWNER/aidcare-engine:$SHA (also :latest)."
