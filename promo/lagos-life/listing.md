@@ -15,9 +15,9 @@ Paste these into the Vatar developer dashboard (lagoslife.app/developers/dashboa
 
 ## Short description (120 characters max)
 
-> Ask a health worker. Learn danger signs from Nigeria's Standing Orders, in Pidgin, Hausa, Yorùbá, Igbo & English.
+> Can you spot an emergency? Triage fictional patients by Nigeria's Standing Orders, in Pidgin, Hausa, Yorùbá & Igbo.
 
-(113 characters)
+(115 characters)
 
 ## Long description
 
