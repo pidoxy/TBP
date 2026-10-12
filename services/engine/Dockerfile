@@ -48,4 +48,5 @@ USER app
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request,os;urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('PORT','8080'))"
 # --factory: configuration is validated at startup; the process refuses to boot without ENGINE_INTERNAL_KEY.
-CMD ["sh", "-c", "exec uvicorn aidcare_pipeline.v1.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8080}"]
+# HOST=:: on hosts whose private network is IPv6 (Railway); "::" also accepts IPv4 on Linux.
+CMD ["sh", "-c", "exec uvicorn aidcare_pipeline.v1.app:create_app --factory --host ${HOST:-0.0.0.0} --port ${PORT:-8080}"]
