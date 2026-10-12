@@ -7,7 +7,7 @@ Paste these into the Vatar developer dashboard (lagoslife.app/developers/dashboa
 | Game name | AidCare Community Health Centre |
 | Studio | AidCare |
 | HTTPS address | `https://aidcare.pidoxy.com/chc` |
-| Webhook (optional) | `https://api.aidcare.pidoxy.com/api/v1/chc/webhook`, once the API is deployed |
+| Webhook (optional) | `https://aidcare.pidoxy.com/api/chc/webhook` |
 | Category | Education / Simulation |
 | Multiplayer | No (first version) |
 | Icon | `icon-512.png` (512 × 512 PNG) |
@@ -41,7 +41,7 @@ Paste these into the Vatar developer dashboard (lagoslife.app/developers/dashboa
 
 | Vatar check | How |
 |---|---|
-| SDK init, test purchase, server verifies, marks delivered | `apps/web/lib/chc/vatar.ts` with `services/api/src/modules/chc.ts` (`/chc/claim` re-checks with `GET /purchases/{id}`, then `POST …/deliver`); the webhook is signature-checked |
+| SDK init, test purchase, server verifies, marks delivered | `apps/web/lib/chc/vatar.ts` with `apps/web/lib/chc/server.ts` (`/api/chc/claim` re-checks with `GET /purchases/{id}`, then `POST …/deliver`); the webhook is signature-checked |
 | Loads inside the frame | `/chc` sends `frame-ancestors` for the five Lagos Life addresses (apps/web/next.config.mjs); every other page stays unframable |
 | Phone first, 375 × 812, touch | Single column, buttons at least 44 px tall, no hover-only controls (e2e/chc.spec.ts runs at 375 × 812) |
 | onPause / onResume | The shift timer stops while paused; the game has no sound |

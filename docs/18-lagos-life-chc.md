@@ -1,7 +1,7 @@
 # 18 — Community Health Centre in Lagos Life
 
 **Status 2026-10-12: Stage 1 built and tested locally, in demo mode.** Connecting to Lagos Life needs the owner's Vatar developer
-keys and a deployed API.
+keys and a Vercel deploy (the game server runs as Vercel functions; no separate backend).
 
 ## What it is
 
@@ -25,14 +25,14 @@ fictional.
 | Agreement with the real safety layer: Act-now statements raise an urgent red flag (English and Pidgin); no mild case raises one in any language; Hausa/Yorùbá/Igbo misses are listed as known gaps | `services/engine/tests/safety/test_chc_cases.py` |
 | Game page, with SDK wrapper and demo fallback | `apps/web/pages/chc.tsx`, `apps/web/lib/chc/*` |
 | Framing: `/chc` alone may be framed, only by the Lagos Life addresses, and may load Vatar's SDK | `apps/web/next.config.mjs` |
-| Server: session check, purchase check and delivery, webhook, anonymous counts | `services/api/src/modules/chc.ts`, `src/lib/vatar.ts`, tables `chc_entitlements` and `chc_case_stats` |
+| Server: session check, purchase check and delivery, webhook, anonymous counts. It runs as **Vercel functions** next to the page, so the game needs no separate backend; it talks to Neon over its serverless driver | `apps/web/lib/chc/server.ts` (handlers), `store-neon.ts`, `pages/api/chc/*`; tables `chc_entitlements`, `chc_case_stats` |
 
 No doses appear in the game; the "what the health worker does" lines follow each row's action without medicines or amounts.
 
 ## Testing with real players
 
 Players in live or test mode send anonymous counts per case, language and desk: plays, correct answers, and "does this sound
-right?" ratings for the drafted translations. There are no player ids, and nothing is sent in demo mode. `GET /api/v1/chc/stats`
+right?" ratings for the drafted translations. There are no player ids, and nothing is sent in demo mode. `GET /api/chc/stats`
 returns the totals. This measures understanding and language quality, not clinical accuracy.
 
 Building the case bank exposed one real gap in the live app: the English phrase "hard to wake" did not trigger the unconscious red
@@ -41,12 +41,13 @@ flag. It now does.
 ## Connecting it (owner)
 
 1. At lagoslife.app/developers, create a developer draft: game name, `https://aidcare.pidoxy.com/chc`, contact email, and
-   optionally the webhook `https://api.aidcare.pidoxy.com/api/v1/chc/webhook`. Accept the Developer Agreement.
-2. Put the test secrets on the API as `VATAR_SECRET` and `VATAR_WEBHOOK_SECRET` (in Secret Manager for Cloud Run; never in the web
-   app).
+   optionally the webhook `https://aidcare.pidoxy.com/api/chc/webhook`. Accept the Developer Agreement.
+2. Put the database url and the Vatar test secrets on the Vercel project (never in the page's code):
+   `grep '^DATABASE_URL=' .secrets/neon.env | cut -d= -f2- | tr -d '"\n' | vercel env add DATABASE_URL production`, then
+   `vercel env add VATAR_SECRET production` and `vercel env add VATAR_WEBHOOK_SECRET production` (each asks for the value).
 3. In the dashboard, create the product `health_officer_course` at ₦200 (one-off).
-4. Deploy the web app (Vercel) and the API (the API must be public for purchase checks), then play in the Vatar sandbox until the
-   integration checklist is ticked.
+4. Deploy the web app (`vercel --prod`), then play in the Vatar sandbox until the integration checklist is ticked. The game does
+   not need the separate API.
 5. Submit with the listing in `promo/lagos-life/listing.md`.
 
 ## Not in Stage 1

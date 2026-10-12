@@ -1,6 +1,5 @@
 import Head from 'next/head';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { API_URL } from '@/lib/api';
 import { CASES, LANGS, OUTCOMES, ORDER, cite, phrase, score, shift, type Case, type Lang, type Outcome } from '@/lib/chc/cases';
 import { connect, type Board, type Game } from '@/lib/chc/vatar';
 
@@ -38,7 +37,7 @@ export default function CommunityHealthCentre() {
   const flush = useCallback(() => {
     if (!game || game.mode === 'demo' || !queue.current.length) return;
     const events = queue.current.splice(0, 30);
-    fetch(`${API_URL}/api/v1/chc/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events }) }).catch(() => {});
+    fetch(`/api/chc/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events }) }).catch(() => {});
   }, [game]);
   const track = useCallback((e: Event) => { queue.current.push(e); if (queue.current.length >= 10) flush(); }, [flush]);
   useEffect(() => { const t = setInterval(flush, 15_000); return () => clearInterval(t); }, [flush]);
@@ -46,7 +45,7 @@ export default function CommunityHealthCentre() {
   const claim = useCallback(async (g: Game, purchaseId: string) => {
     const session = await g.session();
     if (!session) return;
-    const r = await fetch(`${API_URL}/api/v1/chc/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session, purchaseId }) });
+    const r = await fetch(`/api/chc/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session, purchaseId }) });
     if (r.ok) setOwned((await r.json()).owned as string[]);
     else setNote('We could not confirm that purchase yet. It will appear when Lagos Life confirms it.');
   }, []);
@@ -61,7 +60,7 @@ export default function CommunityHealthCentre() {
       if (g.mode === 'demo') { if (store.get('chc_demo_course') === '1') setOwned([COURSE]); return; }
       const session = await g.session();
       if (session) {
-        const r = await fetch(`${API_URL}/api/v1/chc/session`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session }) }).catch(() => null);
+        const r = await fetch(`/api/chc/session`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session }) }).catch(() => null);
         if (r?.ok) setOwned((await r.json()).owned as string[]);
       }
       for (const p of await g.purchases().catch(() => [])) await claim(g, p.purchaseId);   // paid earlier, not yet delivered

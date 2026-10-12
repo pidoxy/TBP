@@ -91,7 +91,7 @@ All config is environment-driven, **validated at startup** (zod for Node, pydant
 |---|---|---|
 | `ENGINE_INTERNAL_KEY` | ✓ | verifies calls from API |
 | `PROVIDER_MODE` | — | `real` (default prod) or `fake` |
-| `CHC_ENABLED` (default `true`), `VATAR_API_BASE`, `VATAR_SECRET`, `VATAR_WEBHOOK_SECRET` | secrets from the Vatar developer dashboard | Lagos Life Community Health Centre (docs/18): session and purchase checks, webhook |
+| **Web (Vercel):** `DATABASE_URL` (Neon pooled), `VATAR_SECRET`, `VATAR_WEBHOOK_SECRET`, optional `VATAR_API_BASE`, `CHC_ENABLED` | Vatar developer dashboard; Neon | Lagos Life Community Health Centre game server, as Vercel functions `/api/chc/*` (docs/18) |
 | `ENABLE_MIXED_LANGUAGE` (API), `NEXT_PUBLIC_ENABLE_MIXED_LANGUAGE` (web) | `false` | offer the "Mixed (auto)" language setting; off for now (docs/13, 2026-10-11) |
 | `OPENAI_API_KEY`, `OPENAI_MODEL_EXTRACTION`, `OPENAI_MODEL_RECOMMEND` (default `gpt-5.6-luna`), `OPENAI_MODEL_FALLBACK` (default `gpt-4o-mini`), `OPENAI_REASONING_EFFORT` (default `low`), `OPENAI_ASR_MODEL` | per provider | LLM/ASR; local runs read services/engine/.env at start-up |
 | `GOOGLE_API_KEY`, `GEMINI_MODEL_*`, `GEMINI_ASR_MODEL` | per provider | Gemini |

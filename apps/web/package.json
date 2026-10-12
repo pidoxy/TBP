@@ -13,6 +13,7 @@
   "dependencies": {
     "@aidcare/contracts": "*",
     "@aidcare/i18n": "*",
+    "@neondatabase/serverless": "1.1.0",
     "@tailwindcss/postcss": "^4.1.7",
     "gtag": "^1.0.1",
     "html2canvas": "^1.4.1",
@@ -25,7 +26,8 @@
     "react-dom": "^19.0.0",
     "react-icons": "^5.5.0",
     "socket.io-client": "^4.8.1",
-    "tailwindcss": "^4.1.7"
+    "tailwindcss": "^4.1.7",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22",

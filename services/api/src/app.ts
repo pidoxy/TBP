@@ -10,7 +10,6 @@ import { adminRoutes } from "./modules/admin";
 import { consultationRoutes } from "./modules/consultations";
 import { reportRoutes } from "./modules/reports";
 import { publicRoutes } from "./modules/public";
-import { chcRoutes, chcWebhook } from "./modules/chc";
 import { speechRoutes } from "./modules/speech";
 import { healthRoutes } from "./modules/health";
 import { orgUserRoutes } from "./modules/org-users";
@@ -30,8 +29,6 @@ export function createApp(d: Deps): Express {
   app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
   app.use(cors({ origin: d.cfg.corsOrigins, credentials: true, allowedHeaders: ["content-type", "x-csrf-token", "x-request-id", "idempotency-key", "authorization"] }));
   app.use((_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); }); // PHI responses must not be cached
-  // Lagos Life webhook: signed over the raw body, so it is parsed before the JSON middleware.
-  app.post("/api/v1/chc/webhook", express.raw({ type: "application/json", limit: "64kb" }), chcWebhook(d));
   app.use(express.json({ limit: "256kb" }));
   app.use((req, _res, next) => { req.log = req.log ?? d.log; next(); });
 
@@ -45,7 +42,6 @@ export function createApp(d: Deps): Express {
   api.use(reportRoutes(d));
   api.use(speechRoutes(d));
   api.use(publicRoutes(d));
-  api.use(chcRoutes(d));
   api.use(adminRoutes(d));
   app.use("/api/v1", api);
 

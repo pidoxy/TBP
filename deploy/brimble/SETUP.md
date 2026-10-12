@@ -72,7 +72,6 @@ New project → **Docker image** → `ghcr.io/pidoxy/aidcare-api:latest`, same r
 | `PUBLIC_TRIAGE_DAILY_CAP` | `500` |
 | `ORG_DAILY_AI_TURNS` | `1000` |
 | `EMAIL_DRIVER` | `console` until Resend is ready; then `smtp` with `EMAIL_HOST=smtp.resend.com`, `EMAIL_PORT=587`, `EMAIL_USERNAME=resend`, `EMAIL_PASSWORD=<Resend key>`, `EMAIL_FROM=AidCare <no-reply@aidcare.pidoxy.com>` |
-| `VATAR_SECRET`, `VATAR_WEBHOOK_SECRET` | from the Lagos Life developer dashboard, when you have them |
 
 Domains → add `api.aidcare.pidoxy.com` and copy the DNS record it shows. It goes on Vercel, where pidoxy.com's DNS lives
 (`vercel dns add pidoxy.com api.aidcare CNAME <target>`).
