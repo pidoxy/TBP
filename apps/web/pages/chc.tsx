@@ -1,6 +1,8 @@
 import Head from 'next/head';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { CASES, LANGS, OUTCOMES, ORDER, cite, phrase, score, shift, type Case, type Lang, type Outcome } from '@/lib/chc/cases';
+import { answer } from '@/lib/chc/talk';
 import { connect, type Board, type Game } from '@/lib/chc/vatar';
 
 /* AidCare Community Health Centre, played inside Lagos Life (Vatar Games SDK) — or on its own as a demo.
@@ -14,7 +16,7 @@ const TONE: Record<Outcome, { bg: string; fg: string; ring: string; chip: string
   HEALTH_CENTRE: { bg: 'bg-refer', fg: 'text-refer-on', ring: 'ring-refer', chip: 'bg-refer-tint text-refer-fg' },
   HOME_CARE: { bg: 'bg-ok-line', fg: 'text-white', ring: 'ring-ok-line', chip: 'bg-ok-tint text-ok-fg' },
 };
-type Screen = 'home' | 'avatar' | 'visit' | 'shift' | 'course' | 'board';
+type Screen = 'home' | 'talk' | 'avatar' | 'visit' | 'shift' | 'course' | 'board';
 type Event = { caseId: string; lang: Lang; desk: 'avatar' | 'shift'; correct?: boolean; sounds?: 'ok' | 'off' };
 
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
@@ -89,6 +91,7 @@ export default function CommunityHealthCentre() {
       {screen === 'home' && (
         <Home name={game.player.name} lang={lang} setLang={setLang} hasCourse={hasCourse} note={note}
           go={(s, opts) => { if (opts?.senior !== undefined) setSenior(opts.senior); setScreen(s); }} />)}
+      {screen === 'talk' && <TalkDesk back={() => setScreen('home')} open={(c) => { setVisit(c); setScreen('visit'); }} />}
       {screen === 'avatar' && <AvatarDesk lang={lang} back={() => setScreen('home')} open={(c) => { setVisit(c); setScreen('visit'); }} />}
       {screen === 'visit' && visit && <Visit c={visit} lang={lang} track={track} back={() => { flush(); setScreen('avatar'); }} />}
       {screen === 'shift' && <Shift lang={lang} senior={senior && hasCourse} paused={paused} game={game} track={track} done={() => { flush(); setScreen('board'); }} back={() => { flush(); setScreen('home'); }} />}
@@ -136,7 +139,8 @@ function Home({ name, lang, setLang, hasCourse, note, go }: { name: string; lang
               className={`min-h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold ${lang === l.code ? 'border-brand-800 bg-brand-800 text-white' : 'border-line-strong bg-surface text-ink'}`}>{l.label}</button>))}
         </div>
       </fieldset>
-      <Tile title="Someone is sick" body="Your avatar, or someone you know in Lagos. Tell the health worker what is wrong: home care, the health centre, or the hospital now?" onClick={() => go('avatar')} accent />
+      <Tile title="Ask the health worker" body="Type a symptom to find the closest training case. Practice only: for a real person, use real triage or call 112." onClick={() => go('talk')} accent />
+      <Tile title="Someone is sick" body="Your avatar, or someone you know in Lagos. Tell the health worker what is wrong: home care, the health centre, or the hospital now?" onClick={() => go('avatar')} />
       <Tile title="Work a shift" body={`Be the health officer: ${SHIFT_SECONDS} seconds a patient, scored on the Standing Orders.`} onClick={() => go('shift', { senior: false })} />
       <Tile title={hasCourse ? 'Senior shift' : 'Health Officer course · ₦200'} body={hasCourse ? `${SENIOR_SECONDS} seconds a patient, double points, every case.` : 'Unlock the senior shift and your Health Officer badge.'} onClick={() => go(hasCourse ? 'shift' : 'course', hasCourse ? { senior: true } : undefined)} />
       <button type="button" onClick={() => go('board')} className="min-h-12 rounded-md border-[1.5px] border-line-strong bg-surface font-semibold">Leaderboard</button>
@@ -156,6 +160,59 @@ function Tile({ title, body, onClick, accent }: { title: string; body: string; o
 
 function Back({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
   return <button type="button" onClick={onClick} className="mb-3 self-start text-sm font-semibold text-brand-800 underline underline-offset-4">← {label}</button>;
+}
+
+/** Practice desk: the typed text never leaves the page and never gets an outcome. It shows an emergency notice when the text holds a
+ *  danger sign (lib/chc/talk.ts, same lexicon as the real safety layer) and the closest FICTIONAL training case to practise. */
+function TalkDesk({ back, open }: { back: () => void; open: (c: Case) => void }) {
+  const [text, setText] = useState('');
+  const [asked, setAsked] = useState('');
+  const res = useMemo(() => (asked ? answer(asked) : null), [asked]);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const clean = text.trim().slice(0, 240);
+    if (!clean) return;
+    setAsked(clean); setText('');
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <Back onClick={back} />
+      <h2 className="text-xl font-bold">Ask the health worker</h2>
+      <Bubble>This is a <span className="font-semibold">practice desk</span>. Tell me what is wrong in a few words and I will show you the closest <span className="font-semibold">training case</span>. I cannot check a real person.</Bubble>
+      <form onSubmit={submit} className="flex flex-col gap-2">
+        <label className="text-sm font-semibold text-ink-2" htmlFor="chc-talk">What is happening?</label>
+        <textarea id="chc-talk" value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={240}
+          placeholder="e.g. my child has fever and vomits everything"
+          className="min-h-24 resize-none rounded-lg border-[1.5px] border-line-strong bg-surface px-3 py-3 text-base leading-snug outline-none focus:border-brand-800" />
+        <button type="submit" className="min-h-12 rounded-md bg-brand-800 font-semibold text-white">Show the closest training case</button>
+      </form>
+      {res && (
+        <>
+          <Bubble me>{asked}</Bubble>
+          {res.emergency && (
+            <section role="alert" className="rounded-lg border-2 border-act bg-act-tint p-4 text-act-fg">
+              <p className="font-bold">This may be an emergency.</p>
+              <p className="mt-1 text-sm">If this is real and happening now, call <span className="font-bold">112</span> or go to the nearest hospital now. Do not wait inside the game.</p>
+            </section>)}
+          {res.match ? (
+            <section aria-label="Closest training case" className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 text-[15px]">
+              <p className="text-sm font-semibold text-muted">Closest training case</p>
+              <p className="font-bold">{res.match.title}</p>
+              <p className="rounded-md bg-info-bg px-3 py-2 text-sm text-info-fg">{res.match.learn}</p>
+              <p className="text-xs text-muted">Source: {cite(res.match)}.</p>
+              <button type="button" onClick={() => open(res.match!)} className="min-h-12 rounded-md bg-brand-800 font-semibold text-white">Practise this case</button>
+            </section>
+          ) : (
+            <Bubble>I do not have a close training case for that. Try other words, or pick a case under “Someone is sick”.</Bubble>
+          )}
+          <section aria-label="Real life" className="grid gap-1 rounded-lg border border-line bg-surface p-3 text-sm">
+            <p className="font-semibold">Is this about a real person?</p>
+            <p className="text-ink-2">Leave Lagos Life and use the real symptom check at <span className="font-bold">aidcare.pidoxy.com/triage</span>. For danger signs, call <span className="font-bold">112</span> or go to the nearest hospital.</p>
+          </section>
+        </>)}
+      <p className="text-xs leading-relaxed text-muted">What you type here stays on this page. It is not saved or sent anywhere, and it creates no medical record.</p>
+    </div>
+  );
 }
 
 function AvatarDesk({ lang, back, open }: { lang: Lang; back: () => void; open: (c: Case) => void }) {

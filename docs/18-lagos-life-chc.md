@@ -10,6 +10,11 @@ the game's own "Games" app. AidCare's game is the **Community Health Centre**: t
 chemist and the General Hospital, run by AidCare's community health worker agent. It is phone-first, text only, and every patient is
 fictional.
 
+- **Ask the health worker (practice desk):** the player types a short concern. The text stays in the page (it is not sent anywhere
+  or stored) and is matched locally to the closest *fictional training case* to practise. It never shows an outcome for the typed
+  text: it shows an emergency notice (112) when the text contains a danger sign from the same reviewed red-flag lexicon the real
+  safety layer uses, in every language, or when the closest case is an emergency, and it always points to the real symptom check
+  (aidcare.pidoxy.com/triage) for a real person. Logic and tests: `apps/web/lib/chc/talk.ts`, `test/chc-talk.test.ts`.
 - **Someone is sick (Desk 1):** the player brings in their avatar, or someone they know, describes the illness in English, Pidgin,
   Hausa, Yorùbá or Igbo, guesses where to go, and gets the answer: Act now, Health centre today, or Home care. The answer shows the
   reviewed phrase-bank sentence in their language, where to go, what the health worker does, the danger sign to learn, and the
@@ -23,7 +28,7 @@ fictional.
 |---|---|
 | Case bank: 25 cases, each citing one CHEW National Standing Orders (2024) row; outcomes must match the row's judgement (Severe → Act now, Moderate → Health centre, Mild → Home care) | `scripts/chc/cases_source.py` → `scripts/chc/build_cases.py` → `packages/i18n/chc/cases.json` |
 | Agreement with the real safety layer: Act-now statements raise an urgent red flag (English and Pidgin); no mild case raises one in any language; Hausa/Yorùbá/Igbo misses are listed as known gaps | `services/engine/tests/safety/test_chc_cases.py` |
-| Game page, with SDK wrapper and demo fallback | `apps/web/pages/chc.tsx`, `apps/web/lib/chc/*` |
+| Game page with the practice desk, SDK wrapper and demo fallback | `apps/web/pages/chc.tsx`, `apps/web/lib/chc/*` |
 | Framing: `/chc` alone may be framed, only by the Lagos Life addresses, and may load Vatar's SDK | `apps/web/next.config.mjs` |
 | Server: session check, purchase check and delivery, webhook, anonymous counts. It runs as **Vercel functions** next to the page, so the game needs no separate backend; it talks to Neon over its serverless driver | `apps/web/lib/chc/server.ts` (handlers), `store-neon.ts`, `pages/api/chc/*`; tables `chc_entitlements`, `chc_case_stats` |
 
@@ -52,5 +57,6 @@ flag. It now does.
 
 ## Not in Stage 1
 
-Real-life symptom checks inside the game (Desk 2), the in-world centre building, and the "Community Health" career all need
-Vatar's agreement, plus a data agreement for Desk 2. See the brief at https://claude.ai/artifact/XmdQKWzQFbypt4sW6WLA5A.
+Live AI symptom checks inside the game, the in-world centre building, and the "Community Health" career all need Vatar's agreement,
+plus a data agreement before any real health text is sent to AidCare servers. See the brief at
+https://claude.ai/artifact/XmdQKWzQFbypt4sW6WLA5A.

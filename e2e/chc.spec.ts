@@ -17,6 +17,31 @@ test("someone is sick: describe it, guess, and get the Standing Orders answer in
   await expect(page.getByText(/You said “Home care”/)).toBeVisible();
 });
 
+test("ask the health worker (practice desk): training case, emergency notice, real-life pointer, no outcome for typed text", async ({ page }) => {
+  await page.goto("/chc");
+  await page.getByRole("button", { name: /Ask the health worker/ }).click();
+  await page.getByLabel("What is happening?").fill("my child has fever and vomits everything");
+  await page.getByRole("button", { name: "Show the closest training case" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "emergency" })).toContainText("This may be an emergency");          // the closest training case is an act-now case
+  const tc = page.getByRole("region", { name: "Closest training case" });
+  await expect(tc).toContainText("CHEW National Standing Orders (2024)");
+  await expect(page.getByRole("region", { name: "Real life" })).toContainText("aidcare.pidoxy.com/triage");
+  await expect(page.getByText("is not saved or sent anywhere")).toBeVisible();
+  await expect(page.getByRole("region", { name: /^Result:/ })).toHaveCount(0);               // never an outcome card for typed text
+});
+
+test("ask the health worker: a Hausa danger sign raises the emergency notice; a mild complaint does not", async ({ page }) => {
+  await page.goto("/chc");
+  await page.getByRole("button", { name: /Ask the health worker/ }).click();
+  await page.getByLabel("What is happening?").fill("yana farfadiya");
+  await page.getByRole("button", { name: "Show the closest training case" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "emergency" })).toContainText("call 112");
+  await page.getByLabel("What is happening?").fill("catarrh and sneezing for two days");
+  await page.getByRole("button", { name: "Show the closest training case" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "emergency" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Closest training case" })).toBeVisible();
+});
+
 test("a shift: three choices per patient, feedback with the citation, a running score", async ({ page }) => {
   await page.goto("/chc");
   await page.getByRole("button", { name: /Work a shift/ }).click();

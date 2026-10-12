@@ -15,13 +15,15 @@ Paste these into the Vatar developer dashboard (lagoslife.app/developers/dashboa
 
 ## Short description (120 characters max)
 
-> Someone is sick? Ask the health worker. Learn the danger signs from Nigeria's Standing Orders, in Pidgin, Hausa & more.
+> Ask a health worker. Learn danger signs from Nigeria's Standing Orders, in Pidgin, Hausa, Yorùbá, Igbo & English.
 
-(117 characters)
+(113 characters)
 
 ## Long description
 
 > The AidCare Community Health Centre is Lagos's missing step between the chemist and the General Hospital.
+>
+> **Ask the health worker:** type what is wrong in a few words and find the closest fictional training case to practise. Nothing you type leaves the page. If your words include a danger sign, the game tells you to call 112, and it always points to real triage for a real person.
 >
 > **Someone is sick:** bring in your avatar, or anyone you know in Lagos, and describe what is wrong in English, Pidgin, Hausa, Yorùbá or Igbo. The community health worker checks them, asks what you think, then tells you: home care, the health centre today, or "Act now: go to the hospital". Every answer comes from Nigeria's National Standing Orders for community health workers, and shows the exact row it comes from.
 >
@@ -46,5 +48,5 @@ Paste these into the Vatar developer dashboard (lagoslife.app/developers/dashboa
 | Phone first, 375 × 812, touch | Single column, buttons at least 44 px tall, no hover-only controls (e2e/chc.spec.ts runs at 375 × 812) |
 | onPause / onResume | The shift timer stops while paused; the game has no sound |
 | Honest products | One ₦200 one-off item, no timers or tricks; the guidance itself is free |
-| No outside payments, logins or personal data | Payments only through `Vatar.purchase`; no accounts or cookies; only the per-game pseudonym and display name are used; patients are fictional |
+| No outside payments, logins or personal data | Payments only through `Vatar.purchase`; no accounts or cookies; only the per-game pseudonym and display name are used; patients are fictional; text typed on the practice desk stays in the page (not sent or stored) |
 | No gambling | No stakes or prizes |
