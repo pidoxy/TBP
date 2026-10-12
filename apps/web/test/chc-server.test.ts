@@ -48,6 +48,14 @@ describe('community health centre server (Vercel functions)', () => {
     expect((await session(d, { session: 's-t_xyz789' }, ip)).json).toMatchObject({ owned: ['health_officer_course'] });
   });
 
+  it('answers 200 to a signed webhook for a purchase Vatar does not know (its test webhook), and 503 for other failures', async () => {
+    const sign = (b: Buffer) => 'sha256=' + createHmac('sha256', WHSEC).update(b).digest('hex');
+    const body = Buffer.from(JSON.stringify({ type: 'purchase.paid', data: { purchaseId: 'pur_nope' } }));
+    expect((await webhook(d, body, sign(body))).status).toBe(200);
+    const broken = { ...vatar, getPurchase: async () => { throw new VatarError(500, 'boom'); } };
+    expect((await webhook({ ...d, vatar: broken }, body, sign(body))).status).toBe(503);
+  });
+
   it('keeps anonymous counts per case and language, and accepts nothing that identifies a player', async () => {
     expect((await events(d, { events: [
       { caseId: 'chest-pain-arm', lang: 'ha', desk: 'shift', correct: true },

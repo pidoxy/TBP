@@ -172,6 +172,7 @@ export async function webhook(d: Deps, raw: Buffer, signature: string | undefine
     }
     return { status: 200 };
   } catch (e) {
+    if (e instanceof VatarError && e.status === 404) return { status: 200 };   // no such purchase (e.g. Vatar's test webhook): nothing to deliver, a retry cannot help
     d.log?.(`chc webhook: purchase check failed (${(e as Error).message}); Vatar will retry`);
     return { status: 503 };
   }
