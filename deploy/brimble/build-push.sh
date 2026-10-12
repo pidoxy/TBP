@@ -18,7 +18,9 @@ gh auth token | docker login ghcr.io -u "$OWNER" --password-stdin >/dev/null
 for svc in api engine; do
   fulltext=false; [ "$svc" = engine ] && fulltext=true      # (no empty arrays: macOS bash 3.2 + set -u rejects them)
   docker buildx build --platform linux/amd64 -f "services/$svc/Dockerfile" --build-arg "REQUIRE_FULLTEXT=$fulltext" \
-    -t "ghcr.io/$OWNER/aidcare-$svc:$SHA" -t "ghcr.io/$OWNER/aidcare-$svc:latest" --push .
+    --provenance=false --sbom=false --output type=registry,oci-mediatypes=false \
+    -t "ghcr.io/$OWNER/aidcare-$svc:$SHA" -t "ghcr.io/$OWNER/aidcare-$svc:latest" .
+  # Plain Docker v2 manifest, no attestation entry: Brimble's image check rejects OCI indexes with attestations.
 done
 echo "Pushed ghcr.io/$OWNER/aidcare-api:$SHA and ghcr.io/$OWNER/aidcare-engine:$SHA (also :latest)."
 echo "In Brimble: Redeploy both projects (they pull :latest)."
