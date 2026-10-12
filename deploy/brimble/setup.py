@@ -2,13 +2,16 @@
 """Create AidCare's backend on Brimble through its API (https://api.brimble.io/core), in the Germany region next to Neon:
 
   1. bucket `aidcare-documents` (Frankfurt, private) + an Editor credential  -> the API's document storage
-  2. project `aidcare-engine`  (Docker image, PRIVATE: reachable only on Brimble's internal network)
-  3. project `aidcare-api`     (Docker image, public) wired to the engine, Neon, and the bucket
+  2. project `aidcare-engine`  built from the private repo pidoxy/aidcare-engine-kb (engine + pre-built index; see sync-engine-repo.sh),
+                               PRIVATE: reachable only on Brimble's internal network
+  3. project `aidcare-api`     built from pidoxy/Engine (branch core/2.0, services/api/Dockerfile), public, wired to the engine,
+                               Neon and the bucket
+(The Hacker plan cannot run pre-built Docker images, so both services are built by Brimble from GitHub; Brimble's GitHub app must
+ have access to both repositories.)
   4. custom domain api.aidcare.pidoxy.com on the API (prints the DNS record to add on Vercel)
 
 Secrets go straight from local files into Brimble (encrypted at rest there); nothing secret is printed or written to disk.
   .secrets/brimble.env   BRIMBLE_API_KEY=…        (Brimble → Settings → API keys; scopes: project.*, storage.*, domain.*)
-                         GHCR_READ_TOKEN=…        (GitHub classic token with ONLY read:packages, for Brimble to pull the images)
   .secrets/neon.env      DATABASE_URL=…           (pooled Neon url)
   services/engine/.env   OPENAI_API_KEY=…
 ENGINE_INTERNAL_KEY and SESSION_SECRET are generated here. Re-running skips what already exists (matched by name).
@@ -28,6 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://api.brimble.io/core"
 OWNER = "pidoxy"
+API_REPO, API_BRANCH = "pidoxy/Engine", "core/2.0"
+ENGINE_REPO, ENGINE_BRANCH = "pidoxy/aidcare-engine-kb", "main"
 WEB_ORIGIN = "https://aidcare.pidoxy.com"
 API_DOMAIN = "api.aidcare.pidoxy.com"
 ENGINE, API, BUCKET = "aidcare-engine", "aidcare-api", "aidcare-documents"
@@ -76,7 +81,6 @@ def main() -> int:
     a = ap.parse_args()
     b_env, neon, eng = read_env(ROOT / ".secrets/brimble.env"), read_env(ROOT / ".secrets/neon.env"), read_env(ROOT / "services/engine/.env")
     missing = [n for n, v in [("BRIMBLE_API_KEY in .secrets/brimble.env", b_env.get("BRIMBLE_API_KEY")),
-                              ("GHCR_READ_TOKEN in .secrets/brimble.env", b_env.get("GHCR_READ_TOKEN")),
                               ("DATABASE_URL in .secrets/neon.env", neon.get("DATABASE_URL")),
                               ("OPENAI_API_KEY in services/engine/.env", eng.get("OPENAI_API_KEY"))] if not v]
     if missing: sys.exit("missing: " + ", ".join(missing))
@@ -94,23 +98,31 @@ def main() -> int:
     print("\n".join("  " + x for x in plan))
     if not a.apply:
         print("dry run: add --apply to create"); return 0
-    if ENGINE in projects and API not in projects:
-        sys.exit(f"{ENGINE} exists but {API} does not: the engine's key cannot be read back. Delete {ENGINE} in the dashboard and re-run.")
 
-    registry = {"username": OWNER, "token": b_env["GHCR_READ_TOKEN"]}
+    install = bm.call("GET", "/v1/accounts/GITHUB")["data"]["accounts"][0]["installationId"]
+
+    def repo_ref(full: str, branch: str) -> dict:
+        found = [x for x in bm.call("GET", "/v1/repos/GITHUB?search=" + full.split("/")[1])["data"]["repositories"] if x["full_name"] == full]
+        if not found: sys.exit(f"Brimble's GitHub app cannot see {full}: grant it access in GitHub → Settings → Applications → Brimble")
+        return {"id": found[0]["id"], "name": full, "branch": branch, "installationId": install, "git": "GITHUB"}
     engine_key, session_secret = secrets.token_urlsafe(48), secrets.token_urlsafe(48)
 
-    if ENGINE not in projects:
+    engine_new = ENGINE not in projects
+    if engine_new:
         r = bm.call("POST", "/v1/projects", {
-            "name": ENGINE, "git": "DOCKER", "serviceType": "web-service", "public": a.engine_public, "healthCheckPath": "/health",
-            "repo": {"name": f"ghcr.io/{OWNER}/aidcare-engine:latest", "branch": "latest", "git": "DOCKER"},
-            "registry_credentials": registry, "configurations": {**SIZE, "region": region},
+            "name": ENGINE, "git": "GITHUB", "installationId": install, "framework": "docker", "dockerfile": "Dockerfile",
+            "serviceType": "web-service", "public": a.engine_public, "healthCheckPath": "/health",
+            "repo": repo_ref(ENGINE_REPO, ENGINE_BRANCH), "configurations": {**SIZE, "region": region},
             "environments": [{"name": "ENV", "value": "production"}, {"name": "PROVIDER_MODE", "value": "real"},
                              {"name": "LLM_PROVIDER_ORDER", "value": "openai"}, {"name": "ENGINE_INTERNAL_KEY", "value": engine_key},
                              {"name": "OPENAI_API_KEY", "value": eng["OPENAI_API_KEY"]}]})["data"]
         projects[ENGINE] = r.get("project") or r
         print(f"  {ENGINE} created (private), first deployment started")
     eslug = projects[ENGINE].get("slug") or ENGINE
+    if API not in projects and not engine_new:
+        # The engine already exists but its key was never stored (it is generated per run): set a fresh one on it; the API gets the same.
+        bm.call("POST", f"/v1/envs/{projects[ENGINE].get('_id') or projects[ENGINE].get('id')}", {"environments": [{"name": "ENGINE_INTERNAL_KEY", "value": engine_key}]})
+        print(f"  {ENGINE}: engine key rotated")
 
     storage: list[dict] = []
     if API not in projects:
@@ -126,9 +138,9 @@ def main() -> int:
 
     if API not in projects:
         r = bm.call("POST", "/v1/projects", {
-            "name": API, "git": "DOCKER", "serviceType": "web-service", "public": True, "healthCheckPath": "/health",
-            "repo": {"name": f"ghcr.io/{OWNER}/aidcare-api:latest", "branch": "latest", "git": "DOCKER"},
-            "registry_credentials": registry, "configurations": {**SIZE, "region": region},
+            "name": API, "git": "GITHUB", "installationId": install, "framework": "docker", "dockerfile": "Dockerfile.api",
+            "serviceType": "web-service", "public": True, "healthCheckPath": "/health",
+            "repo": repo_ref(API_REPO, API_BRANCH), "configurations": {**SIZE, "region": region},
             "environments": [
                 {"name": "NODE_ENV", "value": "production"},
                 {"name": "ENGINE_URL", "value": f"http://{eslug}.service.brimble.internal:{{{{@{eslug}.SERVICE_PORT}}}}"},
