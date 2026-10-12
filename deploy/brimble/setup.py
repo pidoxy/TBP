@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Create AidCare's backend on Brimble through its API (https://api.brimble.io/core), in the Germany region next to Neon:
+
+  1. bucket `aidcare-documents` (Frankfurt, private) + an Editor credential  -> the API's document storage
+  2. project `aidcare-engine`  (Docker image, PRIVATE: reachable only on Brimble's internal network)
+  3. project `aidcare-api`     (Docker image, public) wired to the engine, Neon, and the bucket
+  4. custom domain api.aidcare.pidoxy.com on the API (prints the DNS record to add on Vercel)
+
+Secrets go straight from local files into Brimble (encrypted at rest there); nothing secret is printed or written to disk.
+  .secrets/brimble.env   BRIMBLE_API_KEY=…        (Brimble → Settings → API keys; scopes: project.*, storage.*, domain.*)
+                         GHCR_READ_TOKEN=…        (GitHub classic token with ONLY read:packages, for Brimble to pull the images)
+  .secrets/neon.env      DATABASE_URL=…           (pooled Neon url)
+  services/engine/.env   OPENAI_API_KEY=…
+ENGINE_INTERNAL_KEY and SESSION_SECRET are generated here. Re-running skips what already exists (matched by name).
+
+  python3 deploy/brimble/setup.py            # dry run: shows what it would create
+  python3 deploy/brimble/setup.py --apply    # creates it"""
+from __future__ import annotations
+
+import argparse
+import json
+import secrets
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = "https://api.brimble.io/core"
+OWNER = "pidoxy"
+WEB_ORIGIN = "https://aidcare.pidoxy.com"
+API_DOMAIN = "api.aidcare.pidoxy.com"
+ENGINE, API, BUCKET = "aidcare-engine", "aidcare-api", "aidcare-documents"
+SIZE = {"cpu": 1, "memory": 1, "storage": 1}
+
+
+def read_env(path: Path) -> dict[str, str]:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip().strip('"').strip("'")
+    return out
+
+
+class Brimble:
+    def __init__(self, key: str):
+        self.key = key
+
+    def call(self, method: str, path: str, body: dict | None = None) -> dict:
+        req = urllib.request.Request(BASE + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"x-brimble-key": self.key, "Content-Type": "application/json", "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read() or b"{}")
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:400]
+            sys.exit(f"Brimble {method} {path} -> {e.code}: {detail}")
+
+
+def items(resp: dict) -> list[dict]:
+    d = resp.get("data")
+    if isinstance(d, list): return d
+    if isinstance(d, dict):
+        for k in ("projects", "buckets", "data", "items", "docs"):
+            if isinstance(d.get(k), list): return d[k]
+    return []
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(); ap.add_argument("--apply", action="store_true"); a = ap.parse_args()
+    b_env, neon, eng = read_env(ROOT / ".secrets/brimble.env"), read_env(ROOT / ".secrets/neon.env"), read_env(ROOT / "services/engine/.env")
+    missing = [n for n, v in [("BRIMBLE_API_KEY in .secrets/brimble.env", b_env.get("BRIMBLE_API_KEY")),
+                              ("GHCR_READ_TOKEN in .secrets/brimble.env", b_env.get("GHCR_READ_TOKEN")),
+                              ("DATABASE_URL in .secrets/neon.env", neon.get("DATABASE_URL")),
+                              ("OPENAI_API_KEY in services/engine/.env", eng.get("OPENAI_API_KEY"))] if not v]
+    if missing: sys.exit("missing: " + ", ".join(missing))
+    bm = Brimble(b_env["BRIMBLE_API_KEY"])
+
+    regions = json.loads(urllib.request.urlopen(BASE + "/v1/regions", timeout=30).read())["data"]["providers"]
+    region = next(r["_id"] for p in regions for r in p["regions"] if r.get("type") == "web" and r.get("country") == "Germany" and r.get("available", True))
+    projects = {p.get("name"): p for p in items(bm.call("GET", "/v1/projects?limit=100"))}
+    buckets = {x.get("name"): x for x in items(bm.call("GET", "/v1/storage/buckets"))}
+    plan = [f"region Germany ({region})",
+            f"bucket {BUCKET}: {'exists' if BUCKET in buckets else 'create (fra, private) + Editor credential'}",
+            f"project {ENGINE}: {'exists' if ENGINE in projects else 'create (private, 1 vCPU / 1 GB)'}",
+            f"project {API}: {'exists' if API in projects else 'create (public, 1 vCPU / 1 GB)'}",
+            f"domain {API_DOMAIN} on {API}"]
+    print("\n".join("  " + x for x in plan))
+    if not a.apply:
+        print("dry run: add --apply to create"); return 0
+    if ENGINE in projects and API not in projects:
+        sys.exit(f"{ENGINE} exists but {API} does not: the engine's key cannot be read back. Delete {ENGINE} in the dashboard and re-run.")
+
+    registry = {"username": OWNER, "token": b_env["GHCR_READ_TOKEN"]}
+    engine_key, session_secret = secrets.token_urlsafe(48), secrets.token_urlsafe(48)
+
+    storage: list[dict] = []
+    if API not in projects:
+        bucket = buckets.get(BUCKET) or bm.call("POST", "/v1/storage/buckets", {"name": BUCKET, "region": "fra", "isPublic": False})["data"]
+        bid = bucket.get("id") or bucket.get("_id")
+        cred = bm.call("POST", f"/v1/storage/buckets/{bid}/credentials", {"role": "Editor"})["data"]
+        storage = [{"name": "STORAGE_DRIVER", "value": "s3"}, {"name": "STORAGE_ENDPOINT", "value": cred["endpoint"]},
+                   {"name": "STORAGE_REGION", "value": cred["region"]}, {"name": "STORAGE_BUCKET", "value": cred["bucketName"]},
+                   {"name": "STORAGE_FORCE_PATH_STYLE", "value": "true"},
+                   {"name": "STORAGE_KEY_ID", "value": cred["accessKeyId"]}, {"name": "STORAGE_SECRET", "value": cred["secretAccessKey"]}]
+        print(f"  bucket {BUCKET} ready, Editor credential created")
+
+    if ENGINE not in projects:
+        r = bm.call("POST", "/v1/projects", {
+            "name": ENGINE, "git": "DOCKER", "serviceType": "web-service", "public": False, "healthCheckPath": "/health",
+            "repo": {"name": f"ghcr.io/{OWNER}/aidcare-engine:latest", "branch": "latest", "git": "DOCKER"},
+            "registry_credentials": registry, "configurations": {**SIZE, "region": region},
+            "environments": [{"name": "ENV", "value": "production"}, {"name": "PROVIDER_MODE", "value": "real"},
+                             {"name": "LLM_PROVIDER_ORDER", "value": "openai"}, {"name": "ENGINE_INTERNAL_KEY", "value": engine_key},
+                             {"name": "OPENAI_API_KEY", "value": eng["OPENAI_API_KEY"]}]})["data"]
+        projects[ENGINE] = r.get("project") or r
+        print(f"  {ENGINE} created (private), first deployment started")
+    eslug = projects[ENGINE].get("slug") or ENGINE
+
+    if API not in projects:
+        r = bm.call("POST", "/v1/projects", {
+            "name": API, "git": "DOCKER", "serviceType": "web-service", "public": True, "healthCheckPath": "/health",
+            "repo": {"name": f"ghcr.io/{OWNER}/aidcare-api:latest", "branch": "latest", "git": "DOCKER"},
+            "registry_credentials": registry, "configurations": {**SIZE, "region": region},
+            "environments": [
+                {"name": "NODE_ENV", "value": "production"},
+                {"name": "ENGINE_URL", "value": f"http://{eslug}.service.brimble.internal:{{{{@{eslug}.SERVICE_PORT}}}}"},
+                {"name": "ENGINE_INTERNAL_KEY", "value": engine_key}, {"name": "SESSION_SECRET", "value": session_secret},
+                {"name": "DATABASE_URL", "value": neon["DATABASE_URL"]},
+                {"name": "APP_BASE_URL", "value": WEB_ORIGIN}, {"name": "CORS_ORIGIN", "value": WEB_ORIGIN},
+                {"name": "RATE_LIMIT_ENABLED", "value": "true"}, {"name": "PUBLIC_TRIAGE_DAILY_CAP", "value": "500"},
+                {"name": "ORG_DAILY_AI_TURNS", "value": "1000"}, {"name": "EMAIL_DRIVER", "value": "console"},
+                *storage]})["data"]
+        projects[API] = r.get("project") or r
+        print(f"  {API} created (public), first deployment started")
+    del engine_key, session_secret
+
+    api_id = projects[API].get("_id") or projects[API].get("id")
+    dom = bm.call("POST", f"/v1/domains/{api_id}", {"name": API_DOMAIN})
+    print(f"  domain {API_DOMAIN} added. DNS instructions from Brimble:")
+    print(json.dumps(dom.get("data"), indent=1)[:1500])
+    print(f"\nAPI project id {api_id}. Follow the deployments in the Brimble dashboard; then: curl https://{API_DOMAIN}/ready")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
