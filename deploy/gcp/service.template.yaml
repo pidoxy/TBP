@@ -50,7 +50,7 @@ spec:
             - { name: ENGINE_INTERNAL_KEY, valueFrom: { secretKeyRef: { name: aidcare-engine-key, key: latest } } }
             - { name: STORAGE_KEY_ID, valueFrom: { secretKeyRef: { name: aidcare-storage-key-id, key: latest } } }
             - { name: STORAGE_SECRET, valueFrom: { secretKeyRef: { name: aidcare-storage-secret, key: latest } } }
-            - { name: EMAIL_PASSWORD, valueFrom: { secretKeyRef: { name: aidcare-resend-key, key: latest } } }
+            - { name: EMAIL_PASSWORD, valueFrom: { secretKeyRef: { name: aidcare-resend-key, key: latest } } }${OPTIONAL_ENV}
           startupProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 3, failureThreshold: 20 }
         - name: engine
           image: ${IMAGE_ENGINE}:${TAG}

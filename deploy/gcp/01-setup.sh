@@ -44,4 +44,6 @@ if ! gcloud secrets versions list aidcare-storage-secret --limit 1 --format 'val
 fi
 # Owner-supplied (created empty; fill with: gcloud secrets versions add NAME --data-file=-  then paste, Ctrl-D)
 for s in aidcare-database-url aidcare-openai-key aidcare-resend-key; do secret "$s"; done
-echo "Setup done. Owner: add versions for aidcare-database-url (Neon POOLED url), aidcare-openai-key, aidcare-resend-key."
+# Optional: Lagos Life (Vatar) game secrets from the Vatar developer dashboard; 03-deploy wires them in once they have a version.
+for s in aidcare-vatar-secret aidcare-vatar-webhook-secret; do secret "$s"; done
+echo "Setup done. Owner: add versions for aidcare-database-url (Neon POOLED url), aidcare-openai-key, aidcare-resend-key (and later aidcare-vatar-secret, aidcare-vatar-webhook-secret)."
