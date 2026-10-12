@@ -31,7 +31,7 @@ OWNER = "pidoxy"
 WEB_ORIGIN = "https://aidcare.pidoxy.com"
 API_DOMAIN = "api.aidcare.pidoxy.com"
 ENGINE, API, BUCKET = "aidcare-engine", "aidcare-api", "aidcare-documents"
-SIZE = {"cpu": 1, "memory": 1, "storage": 1}
+SIZE = {"cpu": 0.5, "memory": 1, "storage": 1}   # Hacker plan = shared CPU in 0.5 units; a full vCPU needs a higher plan
 # Brimble sits behind Cloudflare, which rejects the default Python user agent (error 1010).
 UA = "aidcare-deploy/1.0 (+https://aidcare.pidoxy.com)"
 
@@ -71,7 +71,9 @@ def items(resp: dict) -> list[dict]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--apply", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--engine-public", action="store_true", help="give the engine a public URL too (still protected by its key), if the plan refuses private projects")
+    a = ap.parse_args()
     b_env, neon, eng = read_env(ROOT / ".secrets/brimble.env"), read_env(ROOT / ".secrets/neon.env"), read_env(ROOT / "services/engine/.env")
     missing = [n for n, v in [("BRIMBLE_API_KEY in .secrets/brimble.env", b_env.get("BRIMBLE_API_KEY")),
                               ("GHCR_READ_TOKEN in .secrets/brimble.env", b_env.get("GHCR_READ_TOKEN")),
@@ -86,8 +88,8 @@ def main() -> int:
     buckets = {x.get("name"): x for x in items(bm.call("GET", "/v1/storage/buckets"))}
     plan = [f"region Germany ({region})",
             f"bucket {BUCKET}: {'exists' if BUCKET in buckets else 'create (fra, private) + Editor credential'}",
-            f"project {ENGINE}: {'exists' if ENGINE in projects else 'create (private, 1 vCPU / 1 GB)'}",
-            f"project {API}: {'exists' if API in projects else 'create (public, 1 vCPU / 1 GB)'}",
+            f"project {ENGINE}: {'exists' if ENGINE in projects else 'create (' + ('public' if a.engine_public else 'private') + ', 0.5 vCPU / 1 GB)'}",
+            f"project {API}: {'exists' if API in projects else 'create (public, 0.5 vCPU / 1 GB)'}",
             f"domain {API_DOMAIN} on {API}"]
     print("\n".join("  " + x for x in plan))
     if not a.apply:
@@ -97,6 +99,18 @@ def main() -> int:
 
     registry = {"username": OWNER, "token": b_env["GHCR_READ_TOKEN"]}
     engine_key, session_secret = secrets.token_urlsafe(48), secrets.token_urlsafe(48)
+
+    if ENGINE not in projects:
+        r = bm.call("POST", "/v1/projects", {
+            "name": ENGINE, "git": "DOCKER", "serviceType": "web-service", "public": a.engine_public, "healthCheckPath": "/health",
+            "repo": {"name": f"ghcr.io/{OWNER}/aidcare-engine:latest", "branch": "latest", "git": "DOCKER"},
+            "registry_credentials": registry, "configurations": {**SIZE, "region": region},
+            "environments": [{"name": "ENV", "value": "production"}, {"name": "PROVIDER_MODE", "value": "real"},
+                             {"name": "LLM_PROVIDER_ORDER", "value": "openai"}, {"name": "ENGINE_INTERNAL_KEY", "value": engine_key},
+                             {"name": "OPENAI_API_KEY", "value": eng["OPENAI_API_KEY"]}]})["data"]
+        projects[ENGINE] = r.get("project") or r
+        print(f"  {ENGINE} created (private), first deployment started")
+    eslug = projects[ENGINE].get("slug") or ENGINE
 
     storage: list[dict] = []
     if API not in projects:
@@ -109,17 +123,6 @@ def main() -> int:
                    {"name": "STORAGE_KEY_ID", "value": cred["accessKeyId"]}, {"name": "STORAGE_SECRET", "value": cred["secretAccessKey"]}]
         print(f"  bucket {BUCKET} ready, Editor credential created")
 
-    if ENGINE not in projects:
-        r = bm.call("POST", "/v1/projects", {
-            "name": ENGINE, "git": "DOCKER", "serviceType": "web-service", "public": False, "healthCheckPath": "/health",
-            "repo": {"name": f"ghcr.io/{OWNER}/aidcare-engine:latest", "branch": "latest", "git": "DOCKER"},
-            "registry_credentials": registry, "configurations": {**SIZE, "region": region},
-            "environments": [{"name": "ENV", "value": "production"}, {"name": "PROVIDER_MODE", "value": "real"},
-                             {"name": "LLM_PROVIDER_ORDER", "value": "openai"}, {"name": "ENGINE_INTERNAL_KEY", "value": engine_key},
-                             {"name": "OPENAI_API_KEY", "value": eng["OPENAI_API_KEY"]}]})["data"]
-        projects[ENGINE] = r.get("project") or r
-        print(f"  {ENGINE} created (private), first deployment started")
-    eslug = projects[ENGINE].get("slug") or ENGINE
 
     if API not in projects:
         r = bm.call("POST", "/v1/projects", {

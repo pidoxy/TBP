@@ -5,9 +5,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
-def _repo_root() -> Path:
-    # <repo>/services/engine/aidcare_pipeline/v1/config.py
-    return Path(__file__).resolve().parents[4]
+def _repo_root(here: Path | None = None) -> Path:
+    # <repo>/services/engine/aidcare_pipeline/v1/config.py. In a container the package sits at /app/aidcare_pipeline/v1/config.py,
+    # which has no fifth parent: fall back to the filesystem root (the paths are then set by REDFLAG_LEXICON_PATH etc.).
+    parents = (here or Path(__file__)).resolve().parents
+    return parents[4] if len(parents) > 4 else parents[len(parents) - 1]
 
 
 @dataclass

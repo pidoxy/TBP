@@ -252,3 +252,11 @@ def test_pdf_with_a_text_layer_is_read_exactly_not_ocrd():
         pytest.skip("pdfkit not available")
     r = ocr_bytes(pdf, "application/pdf", "real")
     assert r["provider"] == "pdf-text" and "8.9 g/dL" in r["text"] and "6.1 mmol/L" in r["text"]
+
+
+def test_repo_root_survives_the_container_layout():
+    """/app/aidcare_pipeline/v1/config.py has no fifth parent; building Settings must not crash there (found by the first real container run)."""
+    from pathlib import Path
+    from aidcare_pipeline.v1.config import _repo_root
+    assert _repo_root(Path("/app/aidcare_pipeline/v1/config.py")) == Path("/")
+    assert _repo_root(Path("/r/services/engine/aidcare_pipeline/v1/config.py")) == Path("/r")
