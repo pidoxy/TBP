@@ -32,6 +32,8 @@ WEB_ORIGIN = "https://aidcare.pidoxy.com"
 API_DOMAIN = "api.aidcare.pidoxy.com"
 ENGINE, API, BUCKET = "aidcare-engine", "aidcare-api", "aidcare-documents"
 SIZE = {"cpu": 1, "memory": 1, "storage": 1}
+# Brimble sits behind Cloudflare, which rejects the default Python user agent (error 1010).
+UA = "aidcare-deploy/1.0 (+https://aidcare.pidoxy.com)"
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -50,7 +52,7 @@ class Brimble:
 
     def call(self, method: str, path: str, body: dict | None = None) -> dict:
         req = urllib.request.Request(BASE + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                     headers={"x-brimble-key": self.key, "Content-Type": "application/json", "Accept": "application/json"})
+                                     headers={"x-brimble-key": self.key, "Content-Type": "application/json", "Accept": "application/json", "User-Agent": UA})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read() or b"{}")
@@ -78,7 +80,7 @@ def main() -> int:
     if missing: sys.exit("missing: " + ", ".join(missing))
     bm = Brimble(b_env["BRIMBLE_API_KEY"])
 
-    regions = json.loads(urllib.request.urlopen(BASE + "/v1/regions", timeout=30).read())["data"]["providers"]
+    regions = json.loads(urllib.request.urlopen(urllib.request.Request(BASE + "/v1/regions", headers={"User-Agent": UA}), timeout=30).read())["data"]["providers"]
     region = next(r["_id"] for p in regions for r in p["regions"] if r.get("type") == "web" and r.get("country") == "Germany" and r.get("available", True))
     projects = {p.get("name"): p for p in items(bm.call("GET", "/v1/projects?limit=100"))}
     buckets = {x.get("name"): x for x in items(bm.call("GET", "/v1/storage/buckets"))}
