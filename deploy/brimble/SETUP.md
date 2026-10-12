@@ -1,89 +1,44 @@
-# Deploy AidCare's backend on Brimble
+# AidCare's backend on Brimble
 
-Two Brimble **web services** run pre-built Docker images from GitHub's private container registry:
+**Status 2026-10-12: deployed and live** at https://api.aidcare.pidoxy.com (`/ready` → database ok, engine ok).
 
-| Project | Image | Size | Public? |
+| Project | Built from | Size | Address |
 |---|---|---|---|
-| `aidcare-engine` | `ghcr.io/pidoxy/aidcare-engine:latest` | 1 vCPU, 1 GB | Its brimble.app URL exists, but every request needs the engine key; the API calls it on the private network |
-| `aidcare-api` | `ghcr.io/pidoxy/aidcare-api:latest` | 1 vCPU, 1 GB | Yes, `api.aidcare.pidoxy.com` |
+| `aidcare-api` | GitHub `pidoxy/Engine`, branch `core/2.0`, `Dockerfile.api` | 0.5 vCPU, 1 GB, Germany | `api.aidcare.pidoxy.com` (CNAME → `gateway.brimble.app` on Vercel DNS) |
+| `aidcare-engine` | private GitHub repo `pidoxy/aidcare-engine-kb` (engine code, red-flag files, **pre-built** knowledge index) | 0.5 vCPU, 1 GB, Germany | `aidcare-engine.brimble.app` |
 
-Neon stays the database. Uploaded documents go to a private Brimble bucket (S3-compatible). **Region: Germany** (Neon is in
-Frankfurt; every API request talks to the database, so keep them close).
+Neon stays the database. Documents go to the private bucket `aidcare-documents` (Frankfurt). About **$7–8 a month** on the
+Hacker plan ($3, plus $1 per vCPU-month and $1 per GB-month).
 
-Estimated cost is about **$7–8 a month**: Hacker plan $3, plus 2 × (1 vCPU at $1 and 1 GB at $1), plus a little bandwidth and
-storage. Set a spending limit in Billing.
+## Why it looks like this (Hacker plan limits found the hard way)
 
-## 0. Once, on your Mac
+- **No pre-built Docker images.** "Deploy Docker image" is locked on Hacker (the API answers `402 PLAN_UPGRADE_REQUIRED`), so both services
+  build from GitHub.
+- **The engine cannot build from the monorepo**: it needs the Standing Orders texts, which are not in git. `sync-engine-repo.sh` builds
+  the index locally and publishes engine + index to the **private** repo `aidcare-engine-kb`.
+- **No private network between services.** Hacker runs services outside Brimble's cluster scheduler, so the API cannot reach
+  `*.brimble.internal`. The engine therefore has a public HTTPS address, protected by a signed-request check (HMAC with
+  `ENGINE_INTERNAL_KEY`; real endpoints answer `401` without it, `/docs` is off). Moving to the Developer plan would allow a private engine.
+- **Only a root Dockerfile is accepted**: `Dockerfile.api` is a copy of `services/api/Dockerfile` (a test keeps them in sync).
+- **Variables apply on the next deploy**: after changing one, redeploy that project.
+- **Every push to `core/2.0` redeploys the API** (auto-deploy).
+- Brimble's API sits behind Cloudflare, which rejects Python's default user agent: scripts send their own.
 
-```bash
-gh auth refresh -h github.com -s write:packages,read:packages
-```
-```bash
-bash deploy/brimble/build-push.sh
-```
-```bash
-bash deploy/brimble/migrate.sh
-```
+## Files
 
-## 1. Brimble account
-
-Sign up at brimble.io, choose the **Hacker** plan (web services need a paid plan), add a card, and set a spending limit.
-
-## 2. Bucket for documents
-
-Object storage → **New bucket** `aidcare-documents` (private, Germany) → Credentials → **New credential**, role **Editor**.
-Copy the access key id and secret straight into the API's variables (step 4). The secret is shown only once.
-
-## 3. Engine project
-
-New project → **Docker image** → `ghcr.io/pidoxy/aidcare-engine:latest`.
-Registry credentials: username `pidoxy`, token = a GitHub token with `read:packages` (github.com/settings/tokens → classic → `read:packages` only).
-Service type **Web service**, region **Germany**, **1 vCPU / 1 GB**, health check path `/health`.
-
-| Variable | Value |
+| | |
 |---|---|
-| `ENV` | `production` |
-| `PROVIDER_MODE` | `real` |
-| `LLM_PROVIDER_ORDER` | `openai` |
-| `ENGINE_INTERNAL_KEY` | a long random string; create one with `openssl rand -base64 48`; **the same value goes on the API** |
-| `OPENAI_API_KEY` | your OpenAI key (secret) |
+| `setup.py` | creates the bucket, both projects, their variables and the domain (`--apply`); safe to re-run |
+| `set-email.py` | sets Resend SMTP on the API and redeploys (needs `RESEND_API_KEY` in `.secrets/brimble.env`) |
+| `sync-engine-repo.sh` | rebuilds the index and pushes the engine repo; Brimble redeploys the engine from it |
+| `migrate.sh` | applies database migrations to Neon (run before deploying a new schema) |
+| `build-push.sh`, `engine-repo/` | the Docker-image route (needs a higher plan), and the engine repo's Dockerfile |
 
-## 4. API project
-
-New project → **Docker image** → `ghcr.io/pidoxy/aidcare-api:latest`, same registry credentials, **Web service**, **Germany**,
-**1 vCPU / 1 GB**, health check path `/health`.
-
-| Variable | Value |
-|---|---|
-| `NODE_ENV` | `production` |
-| `ENGINE_URL` | `http://aidcare-engine.service.brimble.internal:{{@aidcare-engine.SERVICE_PORT}}` (use the engine's real slug from its dashboard URL) |
-| `ENGINE_INTERNAL_KEY` | same value as the engine |
-| `DATABASE_URL` | the Neon **pooled** url (the `DATABASE_URL` line in `.secrets/neon.env`) |
-| `SESSION_SECRET` | another `openssl rand -base64 48` |
-| `APP_BASE_URL` | `https://aidcare.pidoxy.com` |
-| `CORS_ORIGIN` | `https://aidcare.pidoxy.com` |
-| `STORAGE_DRIVER` | `s3` |
-| `STORAGE_ENDPOINT` | the bucket's endpoint (bucket page) |
-| `STORAGE_REGION` | the bucket's region (bucket page) |
-| `STORAGE_BUCKET` | `aidcare-documents` |
-| `STORAGE_FORCE_PATH_STYLE` | `true` |
-| `STORAGE_KEY_ID` / `STORAGE_SECRET` | the Editor credential from step 2 |
-| `RATE_LIMIT_ENABLED` | `true` |
-| `PUBLIC_TRIAGE_DAILY_CAP` | `500` |
-| `ORG_DAILY_AI_TURNS` | `1000` |
-| `EMAIL_DRIVER` | `console` until Resend is ready; then `smtp` with `EMAIL_HOST=smtp.resend.com`, `EMAIL_PORT=587`, `EMAIL_USERNAME=resend`, `EMAIL_PASSWORD=<Resend key>`, `EMAIL_FROM=AidCare <no-reply@aidcare.pidoxy.com>` |
-
-Domains → add `api.aidcare.pidoxy.com` and copy the DNS record it shows. It goes on Vercel, where pidoxy.com's DNS lives
-(`vercel dns add pidoxy.com api.aidcare CNAME <target>`).
-
-## 5. Check
-
-```bash
-curl -fsS https://api.aidcare.pidoxy.com/health && curl -fsS https://api.aidcare.pidoxy.com/ready
-```
-`/ready` reports `"db":"ok","engine":"ok"` when the API reaches both Neon and the engine over the private network.
+Secrets live in git-ignored `.secrets/brimble.env` (`BRIMBLE_API_KEY`, `RESEND_API_KEY`) and are sent straight to Brimble; nothing is printed.
 
 ## Updating
 
-Commit, then `bash deploy/brimble/build-push.sh`, run `deploy/brimble/migrate.sh` if there are new migrations, and click
-**Redeploy** on both projects (they pull `:latest`).
+- **API code:** push to `core/2.0`; Brimble rebuilds. Run `migrate.sh` first if the schema changed.
+- **Engine, red-flag files or knowledge index:** `bash deploy/brimble/sync-engine-repo.sh`, then redeploy `aidcare-engine`.
+- **A variable:** change it in the dashboard (or via the API), then redeploy that project.
+- **Check:** `curl -fsS https://api.aidcare.pidoxy.com/ready`.

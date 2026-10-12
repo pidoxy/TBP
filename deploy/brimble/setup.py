@@ -2,8 +2,10 @@
 """Create AidCare's backend on Brimble through its API (https://api.brimble.io/core), in the Germany region next to Neon:
 
   1. bucket `aidcare-documents` (Frankfurt, private) + an Editor credential  -> the API's document storage
-  2. project `aidcare-engine`  built from the private repo pidoxy/aidcare-engine-kb (engine + pre-built index; see sync-engine-repo.sh),
-                               PRIVATE: reachable only on Brimble's internal network
+  2. project `aidcare-engine`  built from the private repo pidoxy/aidcare-engine-kb (engine + pre-built index; see sync-engine-repo.sh).
+                               Public HTTPS address, but every real endpoint needs a signed request (HMAC with ENGINE_INTERNAL_KEY);
+                               /health and /ready are open, /docs is off. (Brimble's internal network between services does not
+                               connect on the Hacker plan: the API's pre-flight check cannot reach `*.brimble.internal`.)
   3. project `aidcare-api`     built from pidoxy/Engine (branch core/2.0, services/api/Dockerfile), public, wired to the engine,
                                Neon and the bucket
 (The Hacker plan cannot run pre-built Docker images, so both services are built by Brimble from GitHub; Brimble's GitHub app must
@@ -77,7 +79,6 @@ def items(resp: dict) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--engine-public", action="store_true", help="give the engine a public URL too (still protected by its key), if the plan refuses private projects")
     a = ap.parse_args()
     b_env, neon, eng = read_env(ROOT / ".secrets/brimble.env"), read_env(ROOT / ".secrets/neon.env"), read_env(ROOT / "services/engine/.env")
     missing = [n for n, v in [("BRIMBLE_API_KEY in .secrets/brimble.env", b_env.get("BRIMBLE_API_KEY")),
@@ -92,7 +93,7 @@ def main() -> int:
     buckets = {x.get("name"): x for x in items(bm.call("GET", "/v1/storage/buckets"))}
     plan = [f"region Germany ({region})",
             f"bucket {BUCKET}: {'exists' if BUCKET in buckets else 'create (fra, private) + Editor credential'}",
-            f"project {ENGINE}: {'exists' if ENGINE in projects else 'create (' + ('public' if a.engine_public else 'private') + ', 0.5 vCPU / 1 GB)'}",
+            f"project {ENGINE}: {'exists' if ENGINE in projects else 'create (public, key-protected, 0.5 vCPU / 1 GB)'}",
             f"project {API}: {'exists' if API in projects else 'create (public, 0.5 vCPU / 1 GB)'}",
             f"domain {API_DOMAIN} on {API}"]
     print("\n".join("  " + x for x in plan))
@@ -111,18 +112,20 @@ def main() -> int:
     if engine_new:
         r = bm.call("POST", "/v1/projects", {
             "name": ENGINE, "git": "GITHUB", "installationId": install, "framework": "docker", "dockerfile": "Dockerfile",
-            "serviceType": "web-service", "public": a.engine_public, "healthCheckPath": "/health",
+            "serviceType": "web-service", "public": True, "healthCheckPath": "/health",
             "repo": repo_ref(ENGINE_REPO, ENGINE_BRANCH), "configurations": {**SIZE, "region": region},
             "environments": [{"name": "ENV", "value": "production"}, {"name": "PROVIDER_MODE", "value": "real"},
                              {"name": "LLM_PROVIDER_ORDER", "value": "openai"}, {"name": "ENGINE_INTERNAL_KEY", "value": engine_key},
                              {"name": "OPENAI_API_KEY", "value": eng["OPENAI_API_KEY"]}]})["data"]
         projects[ENGINE] = r.get("project") or r
-        print(f"  {ENGINE} created (private), first deployment started")
+        print(f"  {ENGINE} created, first deployment started")
     eslug = projects[ENGINE].get("slug") or ENGINE
     if API not in projects and not engine_new:
         # The engine already exists but its key was never stored (it is generated per run): set a fresh one on it; the API gets the same.
         bm.call("POST", f"/v1/envs/{projects[ENGINE].get('_id') or projects[ENGINE].get('id')}", {"environments": [{"name": "ENGINE_INTERNAL_KEY", "value": engine_key}]})
-        print(f"  {ENGINE}: engine key rotated")
+        # Brimble only applies changed variables to a NEW deployment: without this the engine keeps the old key and rejects the API.
+        bm.call("POST", f"/v1/projects/{projects[ENGINE].get('_id') or projects[ENGINE].get('id')}/redeploy", {})
+        print(f"  {ENGINE}: engine key rotated, engine redeploying")
 
     storage: list[dict] = []
     if API not in projects:
@@ -143,7 +146,7 @@ def main() -> int:
             "repo": repo_ref(API_REPO, API_BRANCH), "configurations": {**SIZE, "region": region},
             "environments": [
                 {"name": "NODE_ENV", "value": "production"},
-                {"name": "ENGINE_URL", "value": f"http://{eslug}.service.brimble.internal:{{{{@{eslug}.SERVICE_PORT}}}}"},
+                {"name": "ENGINE_URL", "value": f"https://{eslug}.brimble.app"},
                 {"name": "ENGINE_INTERNAL_KEY", "value": engine_key}, {"name": "SESSION_SECRET", "value": session_secret},
                 {"name": "DATABASE_URL", "value": neon["DATABASE_URL"]},
                 {"name": "APP_BASE_URL", "value": WEB_ORIGIN}, {"name": "CORS_ORIGIN", "value": WEB_ORIGIN},
