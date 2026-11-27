@@ -150,3 +150,17 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  copilot:
+    # Tier 2, parked (docs/12 §3, WP-T2-01). Not a workspace and not a required check: a red build here never blocks Core.
+    name: copilot (tier 2, non-blocking build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    defaults: { run: { working-directory: apps/copilot } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/copilot/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npx next build

@@ -2,7 +2,7 @@
   "name": "aidcare",
   "private": true,
   "workspaces": [
-    "apps/*",
+    "apps/web",
     "services/api",
     "packages/*"
   ],

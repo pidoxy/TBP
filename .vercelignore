@@ -7,9 +7,6 @@
 !/apps
 /apps/*
 !/apps/web
-!/apps/triage
-/apps/triage/*
-!/apps/triage/package.json
 !/packages
 !/services
 /services/*

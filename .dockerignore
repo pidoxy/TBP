@@ -16,9 +16,6 @@
 !/apps/web
 /apps/web/*
 !/apps/web/package.json
-!/apps/triage
-/apps/triage/*
-!/apps/triage/package.json
 !/data
 /data/*
 !/data/knowledge

@@ -13,7 +13,6 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/i18n/package.json packages/i18n/
 COPY packages/types/package.json packages/types/
 COPY apps/web/package.json apps/web/
-COPY apps/triage/package.json apps/triage/
 # --ignore-scripts: the Prisma schema is not copied yet; the build stage generates the client explicitly.
 RUN npm ci --ignore-scripts --no-audit --no-fund --workspace=services/api --workspace=packages/database --workspace=packages/contracts --include-workspace-root
 

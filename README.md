@@ -13,7 +13,7 @@ The AI/ML engine powering [theaidcare.com](https://theaidcare.com). This repo co
 | `aidcare-backend/` | Python FastAPI — AI pipeline | Railway (`aidcare-triage-production.up.railway.app`) |
 | `aidcare-lang/` | Next.js — multilingual triage UI | Vercel (`lang.theaidcare.com`) |
 | `aidcare-pwa/` | Next.js — standalone triage PWA | Vercel (`triage.theaidcare.com`) |
-| `aidcare-copilot/` | Next.js — separate copilot project | Independent deployment |
+| `apps/copilot/` | Next.js — Copilot (Tier 2, parked; moved from `aidcare-copilot/`) | Vercel project `aidcare-copilot` |
 
 ---
 
