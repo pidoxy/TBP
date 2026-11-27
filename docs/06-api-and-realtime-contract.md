@@ -14,7 +14,7 @@
 | Base path | `/api/v1` |
 | Auth | Cookie session (`__Host-` prefixed access cookie, host-only on `api.aidcare.pidoxy.com`, `HttpOnly; Secure; SameSite=Lax`) + CSRF double-submit header `X-CSRF-Token` on unsafe methods. `Authorization: Bearer` supported for non-browser clients |
 | Request id | Client may send `X-Request-Id`; server always returns one |
-| Idempotency | `Idempotency-Key` header on `POST` that create resources; socket turns use `clientMsgId` |
+| Idempotency | `Idempotency-Key` header (8–128 of `[A-Za-z0-9_-]`) on `POST`s that create: patients, documents, consultations, flags, review resolution. Stored per user for 24 h. Same key + same request → first response replayed with `Idempotent-Replayed: true`; first call still running → `409 CONFLICT` (retryable); same key + different request → `422`; a failed first call releases the key. Socket and REST turns use `clientMsgId` |
 | Pagination | `?limit=1..100&cursor=…` → `{ items: [], nextCursor: string|null }` |
 | Time | Server returns UTC; client localises |
 | Versioning | Path version + `schemaVersion` inside AI payloads |
@@ -128,7 +128,7 @@
 | ID | Method & path | Notes |
 |---|---|---|
 | API-PUB-01 | `POST /public/triage/turn` `{sessionId?, languageSetting, text, history[]}` | returns same envelope as engine `TriageTurnResponse` minus patient context |
-| API-PUB-02 | `POST /public/asr` (multipart) | same limits; stricter rate limits |
+| API-PUB-02 | `POST /public/asr` (multipart `audio` ≤ 4 MB, `language`) → `{transcript, provider, fallbackUsed}` | **built 2026-11-26.** No cookie, nothing stored; own per-IP limit (`PUBLIC_ASR_PER_IP_10MIN`, default 10) and the shared daily public spend cap; empty speech → `ASR_EMPTY` |
 | API-PUB-03 | `POST /public/tts` | |
 | API-PUB-04 | `POST /public/triage/sessions` | persist (flag-gated) |
 Controls: per-IP + per-device-token rate limits, daily spend cap, bot challenge on first request, body ≤ 64 KB / audio ≤ 5 MB.
@@ -138,8 +138,9 @@ Controls: per-IP + per-device-token rate limits, daily spend cap, bot challenge 
 |---|---|---|
 | API-ADM-01 | `GET /admin/audit?actor=&action=&from=&to=&cursor=` | admin |
 | API-ADM-02 | `GET /admin/stats?from=&to=` | aggregates only |
-| API-ADM-03 | `GET /admin/review-queue` · `PATCH /admin/review-queue/:id` | platform reviewers |
-| API-OPS-01 | `GET /health` (liveness) · `GET /ready` (DB + engine + KB) | unauthenticated; no secrets |
+| API-ADM-03 | `GET /admin/review-queue?status=OPEN\|RESOLVED\|DISMISSED&reason=&cursor=&limit=` → `{openCount, items[], nextCursor}` · `PATCH /admin/review-queue/:id {status: RESOLVED\|DISMISSED, resolution}` | **built 2026-11-26.** Permissions `review.queue.read` / `review.queue.resolve` (CLINICIAN only: items carry a 200-character excerpt of the flagged message, which is clinical content — ADR-20). Open items oldest first; `raisedBy: null` = raised by the safety rules. Resolving is audited with status and reason only |
+| API-OPS-01 | `GET /health` (liveness) · `GET /ready` (DB + engine + job backlog) | unauthenticated; no secrets |
+| API-OPS-02 | `GET /metrics` (Prometheus text) | **built 2026-11-26.** Off unless `METRICS_TOKEN` is set; `Authorization: Bearer <token>`; labels are route templates, engine operations and job names only |
 
 ---
 

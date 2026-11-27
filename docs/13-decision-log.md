@@ -44,6 +44,15 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 
 ---
 
+### ADR-23 — Idempotency-Key on creating requests; offline replay through the same API
+- **Context:** FR-OFF-02 queues writes on the phone and sends them when signal returns; replies get lost on bad networks, so the same request can arrive twice.
+- **Decision:** Creating `POST`s accept `Idempotency-Key`; the API stores the first successful response for 24 h per user and replays it. The web offline queue (`apps/web/lib/offline/queue.ts`, IndexedDB) uses each queued item's id as its key, replays in order, fills ids of records created offline into later requests, stops on network/retryable/401 errors, and keeps rejected items (and their dependants) for the person to fix. The queue is cleared on sign-out because it holds patient details.
+- **Alternatives:** Client-generated UUID primary keys (schema change on every model, and server-side duplicate detection still needed); a separate sync endpoint (a second write path to keep safe).
+
+### ADR-24 — Metrics as a token-protected Prometheus endpoint
+- **Decision:** The API exports Prometheus text at `GET /metrics` with no client library; labels are low-cardinality and never identify a person or record (route templates, not URLs). Off unless `METRICS_TOKEN` is set.
+- **Alternatives:** OpenTelemetry SDK now (heavier; tracing stays the target in docs/11 §7.3); vendor agent (lock-in, cost).
+
 ## Proposed (recommended; confirm)
 
 ### ADR-08 — Requirements name capabilities, not vendors
@@ -66,6 +75,7 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 
 ### ADR-12 — Postgres-backed job queue for OCR and sweeps
 - **Decision:** Use a Postgres queue (e.g., pg-boss) inside the API; no Redis in pilot. Socket.io Redis adapter is added only when scaling past one API instance.
+- **Implemented 2026-11-26** as a small in-repo queue (`services/api/src/lib/jobs.ts`, table `jobs`) instead of pg-boss: claim with `FOR UPDATE SKIP LOCKED`, exponential backoff, stale-lock takeover, `dedupeKey` for one recurring job per time slot across instances. Payloads carry ids only. Chosen over pg-boss because it needs one table under Prisma migrations (A3, one schema owner) and about 150 lines we test directly.
 - **Alternatives:** Redis/BullMQ (extra infra), Engine background tasks (state in a stateless service).
 
 ### ADR-13 — Care note is always English; transcript is verbatim
@@ -141,3 +151,5 @@ Format: **Context → Decision → Consequences → Alternatives rejected**. Sta
 | 2026-10-11 | Engine LLM switched to gpt-5.6-luna (local-language benchmark, eval/language); gpt-4o-mini kept as fallback |
 | 2026-10-11 | Owner: leave out the "Mixed (auto)" language setting for now. Switched off by default (API `ENABLE_MIXED_LANGUAGE`, web `NEXT_PUBLIC_ENABLE_MIXED_LANGUAGE`); existing MIXED consultations keep working; red-flag detection still reads every language in any message |
 | 2026-10-12 | Owner: build the AidCare Community Health Centre for Lagos Life (Vatar Games SDK). Stage 1 is fictional NSO cases, shifts and a ₦200 course; real-life checks in the game wait for Vatar's agreement (docs/18) |
+| 2026-11-26 | Architecture gap pass against PRD §9: ADR-12 implemented (durable jobs + retention sweep), ADR-23 (idempotency + offline replay), ADR-24 (metrics); review-queue API and public voice input built |
+| 2026-11-26 | Owner: tidy the legacy folders. `apps/triage` deleted (public triage lives at `apps/web` `/triage`); `aidcare-copilot/` moved to `apps/copilot` (WP-T2-01) and kept out of the npm workspace (`workspaces` lists `apps/web` only), with a non-blocking CI build |

@@ -44,7 +44,7 @@ aidcare/
 ├─ apps/
 │  ├─ web/                  Next.js 15/16, TypeScript — the only user-facing Core app
 │  │   pages|app/           / (site)  /triage (public)  /app/** (workspace)  /admin/**
-│  └─ copilot/              Tier 2 (parked, flag-gated)   ← from aidcare-copilot/
+│  └─ copilot/              Tier 2 (parked; not a workspace, own lockfile)
 ├─ services/
 │  ├─ api/                  Express + TS + Prisma + socket.io — only public backend
 │  └─ engine/               FastAPI — internal AI service (stateless)
@@ -66,8 +66,8 @@ aidcare/
 | Today | Target | Notes |
 |---|---|---|
 | `apps/web` | `apps/web` | Keep; migrate JS → TS incrementally |
-| `apps/triage`, `apps/web/pages/codeswitch.tsx`, `apps/web/pages/triage.tsx` | `apps/web` `/triage` (+ language/mode selector) | One public triage; delete `apps/triage` |
-| `aidcare-copilot/` | `apps/copilot/` | Parked; see [12](12-copilot-tier.md) |
+| `apps/triage`, `apps/web/pages/codeswitch.tsx`, `apps/web/pages/triage.tsx` | `apps/web` `/triage` (+ language/mode selector) | One public triage; `apps/triage` deleted 2026-11-26 |
+| `aidcare-copilot/` | `apps/copilot/` | Moved 2026-11-26; parked, see [12](12-copilot-tier.md) |
 | `services/api` | same | Add auth hardening, RBAC, jobs, audit, rate limits |
 | `services/engine` | same | Remove DB ownership; add `safety/`, `translate/`; provider interfaces |
 | `packages/database` | same | Re-baseline migrations ([05 §6](05-data-model-and-migration.md)) |
@@ -310,7 +310,33 @@ All config via env validated at startup (zod / pydantic settings); the process r
 
 ---
 
-## 13. Migration from the current repo
+## 13. Conformance to PRD §9 (checked 2026-11-26)
+
+What the code does today against each architecture rule and contract in the PRD. "Gap" items are tracked in [10](10-delivery-plan.md) and [16](16-traceability.md).
+
+| PRD §9 item | Status | Where / what is missing |
+|---|---|---|
+| R1 One repo, one release | Met | web, api, engine, schema, KB and eval in this repo; one CI workflow |
+| R2 One public boundary | Met | browser → `services/api` only; engine HMAC-keyed (`services/api/src/engine/client.ts`) |
+| R3 One schema owner, stateless engine | Met | Prisma only; engine has no DB code (WP-12) |
+| R4 One source for contracts | Partly | Zod → JSON Schema with drift check; engine validates against the JSON Schemas in tests. Generated pydantic models still deferred |
+| R5 Surfaces are routes | Met | site, `/triage`, `/app`, `/admin` in `apps/web`, the only Core workspace app. Legacy `apps/triage` deleted; Copilot moved to `apps/copilot` outside the workspace (Tier 2, [12](12-copilot-tier.md)) |
+| R6 Providers are interfaces | Met (LLM, ASR, OCR); partly (TTS: one real provider) | engine registries + `ALLOWED_PROVIDERS` |
+| R7 Safety is a layer | Met | engine `safety/` + API second check + rule-only fallback |
+| R8 Fail toward caution | Met | degradation matrix §10; public cap still answers red flags |
+| R9 Reproducible knowledge | Met | `aidcare_pipeline.kb.build` in CI; source register gate (ADR-22) |
+| R10 Observable by default | Met for logs and metrics | request ids, pino redaction, `GET /metrics` (ADR-24). Dashboards, alert rules and tracing not set up |
+| §9.3 Data model, retention | Met | 12 domain models + `jobs`, `idempotency_keys`; hourly `retention.sweep` (docs/11 §8). Audit-log expiry and org purge not automated |
+| §9.4 Public API | Partly | all areas built incl. review queue and `POST /public/asr`. Not built: `POST /tts` and `POST /public/tts` (speech is per stored message: `POST /messages/:id/speech`), `POST /translate`, `POST /public/triage/sessions` (FEATURE_PUBLIC_PERSISTENCE) |
+| §9.4 Idempotency-Key | Met | `services/api/src/lib/idempotency.ts` (ADR-23) |
+| §9.5 Real-time | Partly | join/turn/setLanguage/escalate/leave, processing, documentStatus. `setViewLanguage` / `translation` wait for cross-language (FEATURE_CROSS_LANGUAGE, WP-49) |
+| §9.6 Engine v1 | Met except `/v1/translate` | WP-49 |
+| §9.7 Hosting | Kits written | Vercel (web), Brimble/Cloud Run kits (api, engine); Docker images not yet built in CI |
+| §9.8 Config and flags | Met | validated at start-up (API `config.ts`, engine `config.py`); `FEATURE_COPILOT` refused in production |
+| Jobs (ADR-12) | Met | durable Postgres queue: OCR survives restarts; any instance can work it |
+| Offline (FR-OFF-02) | Partly | queue + idempotent ordered replay in `apps/web/lib/offline/`; not yet wired into the screens (waits for the Figma UI pass); audio is not queued |
+
+## 14. Migration from the current repo
 
 1. Keep git history; no force-push.
 2. Create branch `core/2.0` from `feat/unified-consolidation`; cherry-pick/merge `feat/codeswitch-challenge` after review (WP-01).

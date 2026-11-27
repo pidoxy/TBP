@@ -83,6 +83,11 @@ All config is environment-driven, **validated at startup** (zod for Node, pydant
 | `PUBLIC_DAILY_SPEND_CAP`, rate-limit overrides | — | public endpoint guards |
 | `FEATURE_*` | — | see [04 §9](04-architecture.md) |
 | `LOG_LEVEL`, `SENTRY_DSN` | — | observability |
+| `METRICS_TOKEN` | — | enables `GET /metrics` (≥ 24 chars, Bearer); unset = endpoint off |
+| `JOBS_WORKER_ENABLED` | — | default `true`: this instance runs the durable job worker (ADR-12); set `false` on API-only replicas |
+| `JOBS_POLL_MS`, `JOBS_BACKOFF_MS`, `JOBS_STALE_LOCK_MS`, `JOBS_CONCURRENCY` | — | defaults 2 000 / 15 000 / 300 000 / 4. Retry n waits backoff × 2^(n-1); a job locked longer than the stale-lock time is taken over |
+| `PUBLIC_ASR_PER_IP_10MIN` | — | default 10: public voice clips per IP per 10 minutes |
+| `FEATURE_COPILOT` | — | default `false`; refused in production (Tier 2, docs/12) |
 | `PORT`, `NODE_ENV` | ✓ | runtime |
 | ~~`JWT_SECRET`, `JWT_EXPIRES_IN`~~ | replaced | (baseline 90-day JWT removed) |
 
@@ -173,6 +178,8 @@ Lessons from the Jun 10 2026 churn are encoded as rules:
 JSON logs (pino / structlog) with `requestId`, `userId` (uuid), `orgId`, `route`, `status`, `durationMs`, `provider`, `model`. Redaction list: `password`, `token`, `authorization`, `cookie`, `text`, `transcript`, `message`, `firstName`, `lastName`, `phone`, `address`.
 
 ### 7.2 Metrics (names)
+**Exported today** by the API at `GET /metrics` (token-protected): `aidcare_http_request_duration_ms` (method, route template, status class), `aidcare_engine_call_duration_ms` (op, outcome), `aidcare_job_duration_ms` (job, outcome: done/retry/failed), `aidcare_safety_floor_applied_total` (source), `aidcare_process_uptime_seconds`. The rest of this table is the target set.
+
 | Metric | Labels | Alert |
 |---|---|---|
 | `http_request_duration_ms` | route, status | p95 > 2× baseline 10 min |
@@ -209,7 +216,7 @@ Simple status page / banner; the web shows degraded-mode banners driven by `/rea
 | KB artifacts | Rebuilt from git; image-embedded |
 | Config | Infra as code for Railway/Vercel where possible; env matrix in this doc |
 | RPO / RTO targets *(proposed)* | RPO ≤ 15 min, RTO ≤ 4 h |
-| Retention jobs | Nightly: expire public sessions, audio, sessions, invites; weekly: purge soft-deleted orgs; each writes audit counts |
+| Retention jobs | **Built 2026-11-26** as the recurring job `retention.sweep` (hourly, one instance per slot, `services/api/src/lib/retention.ts`): expired public sessions; refresh sessions 7 days after expiry or revocation; email tokens 7 days after use or expiry; unaccepted invites 30 days after expiry; rate counters after 2 days; idempotency records after 24 h; finished jobs after 7 days (failed after 30). Logs counts only. Not in the sweep: audit logs (append-only at DB level; 24-month expiry needs a privileged operation) and soft-deleted organisations (to do). Raw audio is never stored, so there is nothing to expire |
 
 ---
 

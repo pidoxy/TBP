@@ -12,7 +12,7 @@ An "AI cognitive shield" for Nigerian doctors (built 2026-02-21, commit `3ee4954
 ### 1.1 Existing assets (parked)
 | Asset | Location today | Notes |
 |---|---|---|
-| Next.js 15 app (doctor login, scribe, shift, handover, stats, admin) | `aidcare-copilot/` | own auth/login; demo-grade |
+| Next.js 15 app (doctor login, scribe, shift, handover, stats, admin) | `apps/copilot/` (was `aidcare-copilot/` until 2026-11-26) | own auth/login; demo-grade; not a workspace, own lockfile |
 | Engine models | `services/engine/aidcare_pipeline/copilot_models.py` | tables `copilot_doctors`, `_shifts`, `_consultations`, `_burnout_scores`, `_handover_reports`; own declarative `Base` (caused the 2026-06-09 `Consultation` mapper collision) |
 | Engine CRUD | `copilot_crud.py` | |
 | SOAP generation | `soap_generation.py` | Gemini (`GEMINI_MODEL_SOAP`) |
@@ -121,7 +121,7 @@ Core should avoid decisions that would make this hard: no patient identity outsi
 ## 8. Tier-2 work packages (parking only; full plan later)
 | WP | Work | Size |
 |---|---|---|
-| WP-T2-01 | Move app to `apps/copilot`, README, non-blocking CI job | S |
+| WP-T2-01 | Move app to `apps/copilot`, README, non-blocking CI job (**done 2026-11-26**; the Vercel project `aidcare-copilot` needs Root Directory `apps/copilot` if it deploys from git) | S |
 | WP-T2-02 | Engine code to `tier2/copilot`, flag-gated mount, remove auto-create + `seed-demo` exposure | M |
 | WP-T2-03 | Document future Prisma `tier2.prisma` plan; no models yet | S |
 | WP-T2-04 | `requirePlan` helper + `Organization.plan` in schema (already in Core schema) | S |
