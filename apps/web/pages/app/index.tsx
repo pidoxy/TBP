@@ -15,6 +15,7 @@ import { useAsync } from '@/lib/useAsync';
 
 export default function Patients() {
   const t = useT(); const router = useRouter(); const { me, loading: authLoading, can } = useRequireAuth();
+  useEffect(() => { void router.prefetch('/app/sync'); }, [router]);   // a patient saved offline goes there next
   const [q, setQ] = useState(''); const [dq, setDq] = useState(''); const [creating, setCreating] = useState(false);
   useEffect(() => { const id = setTimeout(() => setDq(q.trim()), 250); return () => clearTimeout(id); }, [q]);
   const list = useAsync((s) => api.get<Page<Patient>>(`/patients?limit=50${dq ? `&q=${encodeURIComponent(dq)}` : ''}`, s), [dq, !!me]);
@@ -68,7 +69,7 @@ export default function Patients() {
               </li>))}
           </ul>
         </section>)}
-      {creating && <Modal title={t('patients.new')} onClose={() => setCreating(false)}><PatientForm onCancel={() => setCreating(false)} onSaved={(p) => { setCreating(false); void router.push(`/app/patients/${p.id}`); }} /></Modal>}
+      {creating && <Modal title={t('patients.new')} onClose={() => setCreating(false)}><PatientForm onCancel={() => setCreating(false)} onSaved={(p) => { setCreating(false); void router.push(`/app/patients/${p.id}`); }} onQueued={() => { setCreating(false); void router.push('/app/sync?queued=1'); }} /></Modal>}
     </AppShell>
   );
 }

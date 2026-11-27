@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { as, emergencyConsultation } from "./helpers";
 
-test("landing page: honest, with a way in", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Know how urgent it is");
-  await expect(page.getByRole("link", { name: "Sign up your clinic" }).first()).toHaveAttribute("href", "/signup");
-  await page.getByText("Does it work offline?").click();
-  await expect(page.getByText("AI triage needs a connection. Emergency guidance in all five languages is saved on your phone")).toBeVisible();
+test.describe("signed out", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });   // signed in, the main button says "Open AidCare" instead
+  test("landing page: honest, with a way in", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Know how urgent it is");
+    await expect(page.getByRole("link", { name: "Sign up your clinic" }).first()).toHaveAttribute("href", "/signup");
+    await page.getByText("Does it work offline?").click();
+    await expect(page.getByText("AI triage needs a connection. Emergency guidance in all five languages is saved on your phone")).toBeVisible();
+  });
 });
 
 test("unknown pages say what is safe and offer one next step", async ({ page }) => {

@@ -17,7 +17,7 @@ const FAQ = [
   ['What are the two modes?', 'Triage mode supports CHWs with urgent next-step decisions. Clinical support mode helps clinicians review escalated cases, alerts, investigations to consider, and source-backed notes.'],
   ['Does it work in Nigerian languages?', 'The interface and triage flow support English, Hausa, Yoruba, Igbo, and Nigerian Pidgin. Non-English copy is visibly marked as draft until reviewed by native speakers.'],
   ['What is the Lagos Life version?', 'The Lagos Life Community Health Centre is a fictional training mini game. It teaches danger signs and referral thinking, but it is not the clinical app and not medical care.'],
-  ['Does it work offline?', 'AI triage needs a connection. Emergency guidance in all five languages is saved on your phone after your first visit and works with no signal. Deeper offline capture and sync is part of the roadmap.'],
+  ['Does it work offline?', 'AI triage needs a connection. Emergency guidance in all five languages is saved on your phone after your first visit and works with no signal. You can also register patients with no signal; they are sent when you are back online.'],
 ] as const;
 
 const MODES = [

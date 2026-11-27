@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
+import { offlineQueue } from '@/lib/offline/queue';
 import { useT } from '@/lib/lang';
 import type { Patient } from '@/lib/types';
 import { Alert, Button, Field, Input, Select, Textarea } from './ui';
 
 const GENDERS = ['FEMALE', 'MALE', 'OTHER', 'PREFER_NOT_TO_SAY'] as const;
 
-export function PatientForm({ initial, onSaved, onCancel }: { initial?: Patient; onSaved(p: Patient): void; onCancel(): void }) {
+/** `onQueued` (create only): when there is no network the new patient is saved in the offline queue instead (FR-OFF-02) and sent,
+ *  with an Idempotency-Key, when the device is back online. */
+export function PatientForm({ initial, onSaved, onCancel, onQueued }: { initial?: Patient; onSaved(p: Patient): void; onCancel(): void; onQueued?(): void }) {
   const t = useT();
   const [f, setF] = useState({
     firstName: initial?.firstName ?? '', lastName: initial?.lastName ?? '', dateOfBirth: initial?.dateOfBirth?.slice(0, 10) ?? '', gender: initial?.gender ?? 'FEMALE',
@@ -21,7 +24,12 @@ export function PatientForm({ initial, onSaved, onCancel }: { initial?: Patient;
     e.preventDefault(); setBusy(true); setErr(null);
     const body = { ...f, phoneNumber: f.phoneNumber || null, allergies: f.allergies || null, medicalHistory: f.medicalHistory || null, currentMedications: f.currentMedications || null };
     try { onSaved(initial ? await api.patch<Patient>(`/patients/${initial.id}`, body) : await api.post<Patient>('/patients', body)); }
-    catch (x) { setErr(x as ApiError); } finally { setBusy(false); }
+    catch (x) {
+      if (!initial && onQueued && x instanceof ApiError && x.status === 0) {
+        await offlineQueue().enqueue({ method: 'POST', path: '/patients', body, label: t('sync.newPatient', { name: `${f.firstName} ${f.lastName}`.trim() }) });
+        onQueued();
+      } else setErr(x as ApiError);
+    } finally { setBusy(false); }
   }
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>

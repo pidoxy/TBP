@@ -88,5 +88,27 @@ export const en = {
   'pub.privacy': "We do not save what you type. It is processed by AI services to give guidance.",
   'pub.error': "We could not check this now. If it is an emergency, call 112.",
   'pub.footer': "Guidance only — not a diagnosis.",
+  // Review queue (FR-ADM-04) — clinicians only
+  'nav.review': 'Review',
+  'flag.reason.INCORRECT': 'Incorrect answer', 'flag.reason.UNSAFE': 'Could be unsafe', 'flag.reason.MISSED_RED_FLAG': 'Missed a danger sign',
+  'flag.reason.BAD_TRANSLATION': 'Wrong or poor language', 'flag.reason.BAD_TRANSCRIPT': 'Voice heard wrongly', 'flag.reason.OTHER': 'Other problem',
+  'review.title': 'Review queue', 'review.sub': 'AI answers your team or the safety rules reported. Decide each one and write what you did.',
+  'review.open': 'Waiting for review', 'review.status.OPEN': 'Waiting', 'review.status.RESOLVED': 'Resolved', 'review.status.DISMISSED': 'Dismissed',
+  'review.allReasons': 'All reasons', 'review.reason': 'Reason', 'review.raisedBy': 'Reported by', 'review.rules': 'Safety rules', 'review.waiting': 'Waiting',
+  'review.urgencyGiven': 'Urgency given', 'review.empty': 'Nothing is waiting for review.', 'review.emptyDone': 'No reviews here yet.',
+  'review.whatHappened': 'What happened', 'review.aiSaid': 'What AidCare answered', 'review.reporterNote': 'Note from the reporter', 'review.noExcerpt': 'No text was stored for this answer.',
+  'review.openConsultation': 'Open the consultation', 'review.decision': 'Your decision',
+  'review.decide.RESOLVED': 'There was a problem and I dealt with it', 'review.decide.DISMISSED': 'The answer was acceptable',
+  'review.resolution': 'What you did or found', 'review.resolutionHint': 'For example: “Called the CHW, child referred to the general hospital.” At least 3 characters.',
+  'review.save': 'Save review', 'review.saved': 'Review saved.', 'review.decidedBy': '{name} · {when}', 'review.raisedAgo': 'Reported {ago}',
+  // Offline sync (FR-OFF-01/02)
+  'nav.sync': 'Sync',
+  'sync.title': 'Sync', 'sync.offline': 'You are offline', 'sync.offlineShort': 'Offline', 'sync.online': 'You are online', 'sync.waitingCount': '{n} waiting to send', 'sync.allSent': 'Everything is sent.',
+  'sync.waiting': 'Waiting to send', 'sync.failed': 'Could not be sent', 'sync.statusWaiting': 'Waiting', 'sync.statusFailed': 'Not sent',
+  'sync.now': 'Try to sync now', 'sync.syncing': 'Sending…', 'sync.retry': 'Try again', 'sync.discard': 'Delete from this phone', 'sync.discardConfirm': 'Delete this item from the phone? It was never sent and cannot be recovered.',
+  'sync.safeTitle': 'Your work is safe', 'sync.safeBody': 'It is saved on this phone and sends by itself when you have signal. Signing out deletes anything not yet sent.',
+  'sync.stopped.auth': 'Sign in again to send the waiting items.', 'sync.stopped.retryable': 'The server is busy. We will try again shortly.', 'sync.stopped.offline': 'No connection. We will send when you have signal.',
+  'sync.dependency': 'Not sent because an earlier item failed.', 'sync.queuedPatient': 'Saved on this phone. It will be sent when you have signal.', 'sync.newPatient': 'New patient · {name}',
+  'sync.offlineBanner': 'Offline. You can register patients; they send when you have signal.', 'sync.pendingBanner': '{n} waiting to send',
 } as const;
 export type StringKey = keyof typeof en;

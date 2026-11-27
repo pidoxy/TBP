@@ -2,10 +2,11 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Menu, MessagesSquare, ScrollText, ShieldCheck, Users, UsersRound } from 'lucide-react';
+import { Check, ClipboardCheck, CloudOff, Menu, MessagesSquare, RefreshCw, ScrollText, ShieldCheck, Users, UsersRound } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { UI_LANGS, isDraft, type UiLang } from '@/lib/i18n';
 import { useLang, useT } from '@/lib/lang';
+import { useOfflineQueue } from '@/lib/offline/useOfflineQueue';
 import { cx, Spinner } from './ui';
 
 export function Splash() { return <div className="flex min-h-screen items-center justify-center text-brand-800"><Spinner /></div>; }
@@ -59,6 +60,20 @@ function AvatarMenu() {
   );
 }
 
+/** Header sync status (FR-OFF-01/02): hidden while online with nothing waiting; otherwise a plain link to the Sync page.
+ *  Mounting it also replays the offline queue when the app opens and whenever the device comes back online. */
+function SyncStatus() {
+  const t = useT(); const { online, pending, failed } = useOfflineQueue();
+  const waiting = pending.length + failed.length;
+  if (online && waiting === 0) return null;
+  const Icon = online ? RefreshCw : CloudOff;
+  return (
+    <Link href="/app/sync" className={cx('inline-flex h-11 items-center gap-1.5 rounded-md border px-3 text-sm font-semibold', failed.length ? 'border-refer text-refer-fg' : 'border-line-strong text-ink-2')}>
+      <Icon size={16} aria-hidden="true" /><span>{online ? t('sync.pendingBanner', { n: waiting }) : waiting ? `${t('sync.offlineShort')} · ${waiting}` : t('sync.offlineShort')}</span>
+    </Link>
+  );
+}
+
 export function DraftBanner() {
   const { lang, setLang, t } = useLang();
   if (!isDraft(lang)) return null;
@@ -71,11 +86,12 @@ export function DraftBanner() {
 }
 
 export function AppShell({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
-  const { t } = useLang(); const { me } = useAuth(); const router = useRouter();
+  const { t } = useLang(); const { me, can } = useAuth(); const router = useRouter();
   const isAdmin = me?.user.role === 'ORG_ADMIN';
   const nav = [
     { href: '/app', label: t('nav.patients'), icon: Users, show: true },
     { href: '/app/consultations', label: t('nav.consultations'), icon: MessagesSquare, show: !!me && !isAdmin },
+    { href: '/app/review', label: t('nav.review'), icon: ClipboardCheck, show: can('review.queue.read') },
     { href: '/admin/users', label: t('nav.team'), icon: UsersRound, show: isAdmin },
     { href: '/admin/audit', label: t('nav.audit'), icon: ScrollText, show: isAdmin },
   ].filter((n) => n.show);
@@ -92,7 +108,7 @@ export function AppShell({ title, children, wide }: { title: string; children: R
                 className={cx('inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold', active(n.href) ? 'bg-brand-50 text-brand-800' : 'text-ink-2 hover:bg-canvas')}>{n.label}</Link>
             ))}
           </nav>
-          <div className="ml-auto sm:ml-0"><AvatarMenu /></div>
+          <div className="ml-auto flex items-center gap-2 sm:ml-0">{me && <SyncStatus />}<AvatarMenu /></div>
         </div>
       </header>
       <DraftBanner />

@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, FileText, Building2, Check, ChevronDown, ChevronU
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/lang';
+import type { StringKey } from '@/lib/strings.en';
 import type { Chat } from '@/lib/types';
 import { SpeakButton } from './SpeakButton';
 import { Alert, Badge, Button, Field, Select, Textarea, cx } from './ui';
@@ -179,7 +180,7 @@ function ReviewBar({ chat, items }: { chat: Chat; items?: { key: string; decisio
       {err && <div className="mt-2"><Alert>{err}</Alert></div>}
       {flagOpen && (
         <div className="mt-2 flex flex-col gap-2">
-          <Field label={t('result.report')} htmlFor={`r-${chat.id}`}><Select id={`r-${chat.id}`} value={reason} onChange={(e) => setReason(e.target.value)}>{['INCORRECT', 'UNSAFE', 'MISSED_RED_FLAG', 'BAD_TRANSLATION', 'BAD_TRANSCRIPT', 'OTHER'].map((r) => <option key={r} value={r}>{r.replaceAll('_', ' ').toLowerCase()}</option>)}</Select></Field>
+          <Field label={t('result.report')} htmlFor={`r-${chat.id}`}><Select id={`r-${chat.id}`} value={reason} onChange={(e) => setReason(e.target.value)}>{['INCORRECT', 'UNSAFE', 'MISSED_RED_FLAG', 'BAD_TRANSLATION', 'BAD_TRANSCRIPT', 'OTHER'].map((r) => <option key={r} value={r}>{t(`flag.reason.${r}` as StringKey)}</option>)}</Select></Field>
           <Field label={t('result.reviewNote')} htmlFor={`n-${chat.id}`}><Textarea id={`n-${chat.id}`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16" /></Field>
           <div><Button variant="secondary" onClick={flag}>{t('common.send')}</Button></div>
         </div>)}

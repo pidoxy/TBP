@@ -1,17 +1,24 @@
-/* AidCare service worker — offline emergency guidance only (FR-OFF-03).
- * It caches exactly two things: the static /emergency page (with its CSS/JS) and Next's immutable /_next/static files.
- * It never caches API responses, patient data or any other page, and it only handles same-origin GET requests. */
-const CACHE = 'aid-static-v1';
+/* AidCare service worker — offline emergency guidance (FR-OFF-03) and the offline app shell (FR-OFF-01).
+ * It caches: the static /emergency page, the HTML shells of /app (patients) and /app/sync, and Next's immutable /_next/static
+ * files. Those pages are static and load all data in the browser, so their HTML holds no patient data. It never caches API
+ * responses or any other page, and it only handles same-origin GET requests. */
+const CACHE = 'aid-static-v2';
 const GUIDE = '/emergency';
+const SHELLS = [GUIDE, '/app', '/app/sync'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    const res = await fetch(GUIDE, { cache: 'reload' });
-    await cache.put(GUIDE, res.clone());
-    const html = await res.text();
-    const assets = [...new Set([...html.matchAll(/["'(](\/_next\/static\/[^"'()\s]+)/g)].map((m) => m[1]))];
-    await Promise.all(assets.map((u) => cache.add(u).catch(() => undefined)));       // a missing asset must not block install
+    for (const page of SHELLS) {
+      try {
+        const res = await fetch(page, { cache: 'reload' });
+        if (!res.ok) continue;
+        await cache.put(page, res.clone());
+        const html = await res.text();
+        const assets = [...new Set([...html.matchAll(/["'(](\/_next\/static\/[^"'()\s]+)/g)].map((m) => m[1]))];
+        await Promise.all(assets.map((u) => cache.add(u).catch(() => undefined)));   // a missing asset must not block install
+      } catch { /* the guidance page still installs if a shell cannot be fetched */ }
+    }
     await self.skipWaiting();
   })());
 });
@@ -45,11 +52,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const res = await fetch(req);
-        if (url.pathname === GUIDE && res.ok) (await caches.open(CACHE)).put(GUIDE, res.clone());
+        if (SHELLS.includes(url.pathname) && res.ok) (await caches.open(CACHE)).put(url.pathname, res.clone());
         return res;
       } catch {
-        // Offline: the guidance page itself, or — for any other page — the guidance page instead of a browser error.
-        return (await caches.match(GUIDE)) ?? Response.error();
+        // Offline: a cached shell for that page, or — for any other page — the guidance page instead of a browser error.
+        const shell = SHELLS.includes(url.pathname) ? await caches.match(url.pathname) : undefined;
+        return shell ?? (await caches.match(GUIDE)) ?? Response.error();
       }
     })());
   }
