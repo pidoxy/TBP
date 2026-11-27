@@ -11,6 +11,9 @@ import { makeLogger } from "./lib/logger";
 import { makeMailer, type Mailer } from "./lib/mailer";
 import { makeDb } from "./lib/prisma";
 import { makeStorage, type Storage } from "./lib/storage";
+import { makeMetrics } from "./lib/metrics";
+import { instrumentEngine } from "./engine/instrument";
+import { registerJobs } from "./jobs";
 
 export function buildDeps(cfg: Config = loadConfig(), overrides: Partial<{ engine: EngineClient; mailer: Mailer; storage: Storage}> = {}): Deps {
   const log = makeLogger(cfg.NODE_ENV === "test" ? "silent" : cfg.LOG_LEVEL);
@@ -18,8 +21,12 @@ export function buildDeps(cfg: Config = loadConfig(), overrides: Partial<{ engin
   const audit = makeAudit(unscopedDb, cfg.SESSION_SECRET);
   const mailer = overrides.mailer ?? makeMailer(cfg, log);
   const storage = overrides.storage ?? makeStorage(cfg);
-  const engine = overrides.engine ?? new HttpEngineClient({ baseUrl: cfg.ENGINE_URL, internalKey: cfg.ENGINE_INTERNAL_KEY, timeoutMs: cfg.ENGINE_TIMEOUT_MS });
+  const metrics = makeMetrics();
+  const engine = instrumentEngine(overrides.engine ?? new HttpEngineClient({ baseUrl: cfg.ENGINE_URL, internalKey: cfg.ENGINE_INTERNAL_KEY, timeoutMs: cfg.ENGINE_TIMEOUT_MS }), metrics);
   const auth = makeAuthService({ cfg, db: unscopedDb, audit, mailer });
   const mw = makeAuthMiddleware(cfg, unscopedDb);
-  return { cfg, log, db, unscopedDb, audit, mailer, storage, engine, auth, mw, jobs: makeJobs(log), events: makeEvents(), quota: makeQuota(unscopedDb) };
+  const jobs = makeJobs(unscopedDb, log, { pollMs: cfg.JOBS_POLL_MS, backoffMs: cfg.JOBS_BACKOFF_MS, staleLockMs: cfg.JOBS_STALE_LOCK_MS, concurrency: cfg.JOBS_CONCURRENCY, metrics });
+  const deps: Deps = { cfg, log, db, unscopedDb, audit, mailer, storage, engine, auth, mw, jobs, events: makeEvents(), quota: makeQuota(unscopedDb), metrics };
+  registerJobs(deps);
+  return deps;
 }

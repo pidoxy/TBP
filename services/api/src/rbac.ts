@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   "consultations.create.triage", "consultations.create.clinical", "consultations.read.metadata", "consultations.read.messages",
   "consultations.escalate", "messages.review", "messages.flag",
   "reports.generate", "admin.audit.read", "admin.stats.read",
+  "review.queue.read", "review.queue.resolve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -24,6 +25,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, ReadonlySet<Permission>> = {
   ]),
   CLINICIAN: new Set<Permission>([
     ...CLINICAL_COMMON, "users.list", "consultations.create.triage", "consultations.create.clinical", "messages.review",
+    "review.queue.read", "review.queue.resolve",   // flags are clinical content, so only clinicians work the queue (FR-ADM-04)
   ]),
   CHW: new Set<Permission>([...CLINICAL_COMMON, "consultations.create.triage"]),
 };

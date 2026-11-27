@@ -12,11 +12,12 @@ const io = attachRealtime(server, deps);
 
 // Liveness comes up immediately; dependencies are checked by /ready (docs/11 §6).
 server.listen(cfg.PORT, () => deps.log.info({ port: cfg.PORT, env: cfg.NODE_ENV }, "api listening"));
+if (cfg.JOBS_WORKER_ENABLED) deps.jobs.start();
 
 const shutdown = async (sig: string) => {
   deps.log.info({ sig }, "shutting down");
   io.close(); server.close();
-  await deps.jobs.drain().catch(() => undefined);
+  await deps.jobs.stop().catch(() => undefined);   // finish the attempt in hand; queued jobs wait in Postgres for the next instance
   await deps.unscopedDb.$disconnect();
   process.exit(0);
 };

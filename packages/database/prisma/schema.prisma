@@ -474,3 +474,53 @@ model ChcCaseStat {
   @@id([caseId, lang, desk])
   @@map("chc_case_stats")
 }
+
+// ───────── Background jobs and idempotency (platform tables, not tenant data) ─────────
+/// Durable job queue (ADR-12). Any API instance can run the worker: jobs are claimed with FOR UPDATE SKIP LOCKED, so each runs
+/// once, survives restarts and deploys, and a crashed worker's job is picked up again after its lock goes stale.
+/// Payloads carry ids only, never patient data.
+model Job {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  payload     Json      @default("{}")
+  status      JobStatus @default(QUEUED)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  runAt       DateTime  @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  dedupeKey   String?   @unique
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  @@index([status, runAt])
+  @@map("jobs")
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+
+  @@map("job_status")
+}
+
+/// Replay protection for creating requests (Idempotency-Key header, docs/06 §1). The offline queue on a phone may send the same
+/// request twice after a lost reply; the second call gets the first call's stored response instead of a duplicate record.
+/// Kept 24 hours. responseBody holds what the API already returned to this same user, and is deleted by the retention sweep.
+model IdempotencyKey {
+  userId         String   @db.Uuid
+  key            String
+  organizationId String   @db.Uuid
+  scope          String
+  requestHash    String
+  statusCode     Int?
+  responseBody   Json?
+  createdAt      DateTime @default(now())
+
+  @@id([userId, key])
+  @@index([createdAt])
+  @@map("idempotency_keys")
+}

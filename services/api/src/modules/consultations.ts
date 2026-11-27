@@ -6,6 +6,7 @@ import type { Consultation, Patient } from "@prisma/client";
 import type { Deps } from "../deps";
 import { AppError, asyncHandler, forbidden, notFound, invalid } from "../lib/errors";
 import { validate } from "../lib/validate";
+import { idempotent } from "../lib/idempotency";
 import { can } from "../rbac";
 import { makeTurnService } from "./turns";
 
@@ -40,6 +41,7 @@ export function consultationRoutes(d: Deps): Router {
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: cfg.MAX_UPLOAD_BYTES, files: 1 } });
 
   r.post("/consultations", a, mw.csrf, validate({ body: z.object({ patientId: z.string().uuid(), mode: z.enum(["TRIAGE", "CLINICAL"]), languageSetting: setting.default("EN") }) }),
+    idempotent(db, "consultations.create"),
     asyncHandler(async (req, res) => {
       mixedOff(req.body.languageSetting);
       const perm = req.body.mode === "TRIAGE" ? "consultations.create.triage" : "consultations.create.clinical";
@@ -157,6 +159,7 @@ export function consultationRoutes(d: Deps): Router {
 
   r.post("/messages/:id/flag", a, mw.csrf, mw.requirePerm("messages.flag"),
     validate({ params: idParam, body: z.object({ reason: z.enum(["INCORRECT", "UNSAFE", "MISSED_RED_FLAG", "BAD_TRANSLATION", "BAD_TRANSCRIPT", "OTHER"]), note: z.string().max(2000).optional() }) }),
+    idempotent(db, "messages.flag"),
     asyncHandler(async (req, res) => {
       const m = await db.chat.findFirst({ where: { id: (req.params.id as string), organizationId: req.auth!.orgId } });
       if (!m) throw notFound("Message");

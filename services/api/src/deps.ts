@@ -10,6 +10,7 @@ import type { EngineClient } from "./engine/client";
 import type { Jobs } from "./lib/jobs";
 import type { Events } from "./lib/events";
 import type { Quota } from "./lib/quota";
+import type { Metrics } from "./lib/metrics";
 
 /** Everything a module needs, injected once at startup (and replaced with fakes in tests). */
 export interface Deps {
@@ -26,4 +27,5 @@ export interface Deps {
   jobs: Jobs;
   events: Events;
   quota: Quota;           // shared counters (rate limits, daily AI caps) in Postgres
+  metrics: Metrics;       // Prometheus counters/histograms (GET /metrics)
 }

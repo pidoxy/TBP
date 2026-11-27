@@ -1,4 +1,5 @@
 import { Router } from "express";
+import multer from "multer";
 import { z } from "zod";
 import type { LanguageSetting } from "@aidcare/contracts";
 import type { Deps } from "../deps";
@@ -69,6 +70,33 @@ export function publicRoutes(d: Deps): Router {
       throw e;
     }
   }));
+
+  /** Public voice input (FR-PUB-03): transcribe one short clip for the public triage box. No account, nothing stored, the audio is
+   *  dropped as soon as the engine replies, and the caller edits the transcript before sending it as text. Own per-IP limit, and
+   *  it counts against the same daily public spend cap as triage. */
+  const audioUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: Math.min(cfg.MAX_UPLOAD_BYTES, 4 * 1024 * 1024), files: 1 } });
+  const asrPerIp = async (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
+    if (!cfg.RATE_LIMIT_ENABLED) return next();
+    try {
+      if ((await quota.hit(`pub:asr:${req.ip ?? "unknown"}`, 10 * 60_000)) > cfg.PUBLIC_ASR_PER_IP_10MIN) {
+        res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many recordings. Please type instead. If this is an emergency, call 112.", retryable: true } });
+        return;
+      }
+      next();
+    } catch (e) { next(e); }
+  };
+  r.post("/public/asr", (_q, _s, n) => (cfg.PUBLIC_TRIAGE_ENABLED ? n() : n(new AppError("NOT_FOUND", "Not available"))), asrPerIp, audioUpload.single("audio"),
+    validate({ body: z.object({ language: z.enum(LANGS) }).strict() }),
+    asyncHandler(async (req, res) => {
+      const lang = (req.body as { language: (typeof LANGS)[number] }).language;
+      if (lang === "MIXED" && !cfg.ENABLE_MIXED_LANGUAGE) throw new AppError("VALIDATION_FAILED", "Mixed language is not available yet; choose one language");
+      if (!req.file) throw new AppError("VALIDATION_FAILED", "audio is required");
+      if (!(await underCap())) throw new AppError("RATE_LIMITED", "Voice input is busy. Please type instead. If this is an emergency, call 112.");
+      const asr = await engine.asr(req.file.buffer, "public-audio", req.file.mimetype || "audio/webm", lang === "MIXED" ? "auto" : lang.toLowerCase(), String(req.id));
+      if (!asr.text.trim()) throw new AppError("ASR_EMPTY", "We could not hear any words. Try again closer to the phone, or type instead.");
+      log.info({ kind: "public.asr", provider: asr.provider, latencyMs: asr.latency_ms }, "public asr");
+      res.json({ transcript: asr.text, provider: asr.provider, fallbackUsed: asr.fallback_used });
+    }));
 
   const ruleResult = (s: NonNullable<Awaited<ReturnType<typeof engine.safetyCheck>>>, setting: LanguageSetting) => {
     const code = setting === "mixed" ? "en" : setting;

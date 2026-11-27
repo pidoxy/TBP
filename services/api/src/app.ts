@@ -26,6 +26,12 @@ export function createApp(d: Deps): Express {
     customProps: (req) => ({ orgId: (req as express.Request).auth?.orgId, userId: (req as express.Request).auth?.userId }),
     autoLogging: { ignore: (req) => req.url === "/health" },
   }));
+  // Latency per route template (never the raw URL: ids would explode label cardinality and could identify a record).
+  app.use((req, res, next) => {
+    const t = Date.now();
+    res.on("finish", () => { const route = req.route?.path ? `${req.baseUrl}${req.route.path}` : "unmatched"; if (route !== "/health") d.metrics.httpRequest(req.method, route, res.statusCode, Date.now() - t); });
+    next();
+  });
   app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
   app.use(cors({ origin: d.cfg.corsOrigins, credentials: true, allowedHeaders: ["content-type", "x-csrf-token", "x-request-id", "idempotency-key", "authorization"] }));
   app.use((_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); }); // PHI responses must not be cached

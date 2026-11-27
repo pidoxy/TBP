@@ -3,6 +3,7 @@ import multer from "multer";
 import { z } from "zod";
 import type { Deps } from "../deps";
 import { asyncHandler, invalid, notFound, AppError } from "../lib/errors";
+import { idempotent } from "../lib/idempotency";
 import { validate } from "../lib/validate";
 
 const idParam = z.object({ id: z.string().uuid() });
@@ -24,13 +25,13 @@ const ALLOWED_DOC_MIME = new Set(["application/pdf", "image/jpeg", "image/png"])
 
 export function patientRoutes(d: Deps): Router {
   const r = Router();
-  const { db, unscopedDb, mw, audit, storage, engine, cfg, log } = d;
+  const { db, mw, audit, storage, cfg } = d;
   const a = mw.authenticate;
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: cfg.MAX_UPLOAD_BYTES, files: 1 } });
 
   const view = (p: Awaited<ReturnType<typeof db.patient.findFirst>> & object) => ({ ...p });
 
-  r.post("/patients", a, mw.csrf, mw.requirePerm("patients.create"), validate({ body: PatientBody }), asyncHandler(async (req, res) => {
+  r.post("/patients", a, mw.csrf, mw.requirePerm("patients.create"), validate({ body: PatientBody }), idempotent(db, "patients.create"), asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof PatientBody>;
     const dup = await db.patient.findMany({
       where: { organizationId: req.auth!.orgId, lastName: { equals: b.lastName, mode: "insensitive" }, firstName: { equals: b.firstName, mode: "insensitive" }, dateOfBirth: b.dateOfBirth },
@@ -106,7 +107,7 @@ export function patientRoutes(d: Deps): Router {
   }));
 
   // ── Documents ──
-  r.post("/patients/:id/documents", a, mw.csrf, mw.requirePerm("documents.upload"), validate({ params: idParam }), upload.single("file"), asyncHandler(async (req, res) => {
+  r.post("/patients/:id/documents", a, mw.csrf, mw.requirePerm("documents.upload"), validate({ params: idParam }), upload.single("file"), idempotent(db, "documents.upload"), asyncHandler(async (req, res) => {
     const p = await db.patient.findFirst({ where: { id: (req.params.id as string), organizationId: req.auth!.orgId }, select: { id: true } });
     if (!p) throw notFound("Patient");
     const f = req.file;
@@ -122,21 +123,7 @@ export function patientRoutes(d: Deps): Router {
     await storage.put(key, f.buffer);
     await db.patientDocument.update({ where: { id: doc.id, organizationId: req.auth!.orgId }, data: { storageKey: key } });
     await audit(req, { action: "document.upload", entityType: "document", entityId: doc.id, metadata: { mime, sizeBytes: f.size } });
-    d.jobs.enqueue(`ocr:${doc.id}`, async () => {
-      await unscopedDb.patientDocument.update({ where: { id: doc.id }, data: { status: "PROCESSING" } });
-      try {
-        const out = await engine.ocr(await storage.get(key), safeName, mime);
-        await unscopedDb.patientDocument.update({
-          where: { id: doc.id },
-          data: { status: out.status === "FAILED" ? "FAILED" : out.text.trim() ? "COMPLETED" : "COMPLETED_EMPTY", extractedText: out.text, ocrProvider: out.provider, errorMessage: out.error ?? null, processedAt: new Date() },
-        });
-      } catch (e) {
-        log.warn({ documentId: doc.id, err: (e as Error).message }, "ocr failed");
-        await unscopedDb.patientDocument.update({ where: { id: doc.id }, data: { status: "FAILED", errorMessage: (e as AppError).code ?? "OCR_FAILED", processedAt: new Date() } });
-        throw e;
-      }
-      d.events.emitToOrg(req.auth!.orgId, "documentStatus", { documentId: doc.id });
-    });
+    await d.jobs.enqueue("document.ocr", { documentId: doc.id });   // durable: survives a restart or deploy (ADR-12)
     res.status(202).json({ documentId: doc.id, status: "QUEUED" });
   }));
 

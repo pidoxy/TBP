@@ -33,6 +33,7 @@ describe("unscoped client is confined to allow-listed modules", () => {
   const ALLOWED = new Set([
     "auth/middleware.ts", "auth/routes.ts", "auth/service.ts", "lib/audit.ts", "lib/prisma.ts", "bootstrap.ts", "deps.ts",
     "modules/health.ts", "modules/org-users.ts", "lib/quota.ts", "modules/patients.ts", "modules/turns.ts", "realtime/ws.ts", "index.ts",
+    "jobs.ts",   // background jobs act across tenants by id (document.ocr, retention.sweep)
   ]);
   const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = path.join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
   it("only allow-listed files reference unscopedDb", () => {

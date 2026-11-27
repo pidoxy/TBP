@@ -27,7 +27,7 @@ export function readCookie(name: string, source: string = typeof document !== 'u
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-export interface RequestOpts { method?: Method; body?: unknown; form?: FormData; signal?: AbortSignal; noRefresh?: boolean }
+export interface RequestOpts { method?: Method; body?: unknown; form?: FormData; signal?: AbortSignal; noRefresh?: boolean; idempotencyKey?: string }
 
 let refreshing: Promise<boolean> | null = null;
 async function refreshSession(fetchImpl: typeof fetch): Promise<boolean> {
@@ -46,6 +46,7 @@ export async function request<T>(path: string, opts: RequestOpts = {}, fetchImpl
   const method = opts.method ?? (opts.body !== undefined || opts.form ? 'POST' : 'GET');
   const headers: Record<string, string> = {};
   if (method !== 'GET') { const c = csrfValue(); if (c) headers['x-csrf-token'] = c; }
+  if (opts.idempotencyKey) headers['idempotency-key'] = opts.idempotencyKey;   // replay-safe creates (offline queue, docs/06 §1)
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;
   else if (opts.body !== undefined) { headers['content-type'] = 'application/json'; body = JSON.stringify(opts.body); }

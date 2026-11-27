@@ -86,3 +86,40 @@ describe("public triage (FR-PUB-01/02/04/06)", () => {
     } finally { await lim.close(); }
   });
 });
+
+describe("public voice input (FR-PUB-03)", () => {
+  const post = (fd: FormData) => fetch(`${h.url}/api/v1/public/asr`, { method: "POST", body: fd });
+  const clip = (lang = "EN") => { const fd = new FormData(); fd.set("language", lang); fd.set("audio", new Blob([new Uint8Array(400)], { type: "audio/webm" }), "x.webm"); return fd; };
+
+  it("transcribes without an account and sets no cookie", async () => {
+    const res = await post(clip());
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toBeNull();
+    expect(await res.json()).toMatchObject({ transcript: "child has fever", provider: "fake" });
+  });
+
+  it("empty speech gives ASR_EMPTY, so the page can offer typing", async () => {
+    h.engine.asrImpl = () => ({ text: " ", provider: "fake", model: "f", latency_ms: 1, fallback_used: false, attempts: [], language_hint: "en" });
+    try {
+      const res = await post(clip());
+      expect(res.status).toBe(422);
+      expect((await res.json()).error.code).toBe("ASR_EMPTY");
+    } finally { h.engine.asrImpl = () => ({ text: "child has fever", provider: "fake", model: "fake-1", latency_ms: 10, fallback_used: false, attempts: [{ provider: "fake", ok: true }], language_hint: "auto" }); }
+  });
+
+  it("rejects a missing clip and unknown fields", async () => {
+    const fd = new FormData(); fd.set("language", "EN");
+    expect((await post(fd)).status).toBe(422);
+    const extra = clip(); extra.set("patientName", "x");
+    expect((await post(extra)).status).toBe(422);
+  });
+
+  it("has its own per-IP limit", async () => {
+    const lim = await startHarness({ RATE_LIMIT_ENABLED: "true", PUBLIC_ASR_PER_IP_10MIN: "1" });
+    try {
+      const p = (fd: FormData) => fetch(`${lim.url}/api/v1/public/asr`, { method: "POST", body: fd });
+      expect((await p(clip())).status).toBe(200);
+      expect((await p(clip())).status).toBe(429);
+    } finally { await lim.deps.unscopedDb.rateCounter.deleteMany({ where: { key: { startsWith: "pub:asr:" } } }); await lim.close(); }
+  });
+});

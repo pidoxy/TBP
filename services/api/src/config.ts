@@ -42,6 +42,14 @@ const Schema = z.object({
   FEATURE_PUBLIC_PERSISTENCE: bool.default("false"),
   FEATURE_CROSS_LANGUAGE: bool.default("false"),
   MAX_UPLOAD_BYTES: z.coerce.number().int().default(10 * 1024 * 1024),
+  FEATURE_COPILOT: bool.default("false"),          // Tier 2 (docs/12): parked; no Core route depends on it
+  JOBS_WORKER_ENABLED: bool.default("true"),       // every instance may run the durable job worker (ADR-12); turn off for API-only replicas
+  JOBS_POLL_MS: z.coerce.number().int().positive().default(2_000),
+  JOBS_BACKOFF_MS: z.coerce.number().int().nonnegative().default(15_000),   // retry n waits backoff × 2^(n-1)
+  JOBS_STALE_LOCK_MS: z.coerce.number().int().positive().default(5 * 60_000),
+  JOBS_CONCURRENCY: z.coerce.number().int().positive().default(4),
+  METRICS_TOKEN: z.string().min(24).optional(),    // GET /metrics needs "Authorization: Bearer <token>"; unset = endpoint off
+  PUBLIC_ASR_PER_IP_10MIN: z.coerce.number().int().default(10),
 });
 
 export type Config = z.infer<typeof Schema> & { cookieSecure: boolean; corsOrigins: string[]; isProd: boolean };
@@ -56,6 +64,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const isProd = c.NODE_ENV === "production";
   if (isProd && c.CORS_ORIGIN.split(",").some((o) => o.trim() === "*")) throw new Error("CORS_ORIGIN must not be '*' in production");
   if (c.STORAGE_DRIVER === "s3" && !(c.STORAGE_BUCKET && c.STORAGE_KEY_ID && c.STORAGE_SECRET)) throw new Error("STORAGE_DRIVER=s3 needs STORAGE_BUCKET, STORAGE_KEY_ID and STORAGE_SECRET");
+  if (isProd && c.FEATURE_COPILOT) throw new Error("FEATURE_COPILOT is a separate tier (docs/12) and must stay off in Core production");
   if (isProd && c.STORAGE_DRIVER !== "s3" && !c.STORAGE_ALLOW_FS_IN_PROD) throw new Error("Production needs STORAGE_DRIVER=s3: container disks are wiped on every deploy and patient documents would be lost");
   return {
     ...c,
