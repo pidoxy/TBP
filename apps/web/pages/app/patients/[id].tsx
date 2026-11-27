@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AppShell, Splash } from '@/components/core/AppShell';
 import { PatientForm } from '@/components/core/PatientForm';
 import { Camera, ChevronLeft, FileUp, Pencil, Phone, TriangleAlert } from 'lucide-react';
-import { Avatar } from '@/components/core/Avatar';
 import { Alert, Badge, Button, Card, EmptyState, ErrorAlert, Field, Modal, Select, Skeleton, cx } from '@/components/core/ui';
 import { ageYM } from '@/lib/format';
 import { api, ApiError } from '@/lib/api';
@@ -62,12 +61,11 @@ export default function PatientPage() {
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <Avatar first={p.firstName} last={p.lastName} size={56} />
-              <div className="min-w-0"><h1 className="text-[22px] font-extrabold leading-tight">{p.firstName} {p.lastName}</h1>
+              <div className="min-w-0"><h1 className="text-[22px] font-semibold leading-tight">{p.firstName} {p.lastName}</h1>
                 <p className="text-[15px] text-muted">{ageYM(p.dateOfBirth)} · {t(`patient.gender.${p.gender}` as never)} · {t('patient.born')} {new Date(p.dateOfBirth).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
             </div>
             {p.allergies
-              ? <div role="alert" className="flex items-start gap-2.5 rounded-md border-2 border-act bg-act-tint px-3 py-2.5 text-act-fg"><TriangleAlert size={22} aria-hidden="true" className="mt-0.5 shrink-0" /><div><div className="text-sm font-bold">{t('patient.allergyLabel')}</div><div className="text-lg font-extrabold leading-snug">{p.allergies}</div></div></div>
+              ? <div role="alert" className="flex items-start gap-2.5 rounded-md border-2 border-act bg-act-tint px-3 py-2.5 text-act-fg"><TriangleAlert size={22} aria-hidden="true" className="mt-0.5 shrink-0" /><div><div className="text-sm font-semibold">{t('patient.allergyLabel')}</div><div className="text-lg font-semibold leading-snug">{p.allergies}</div></div></div>
               : <p className="text-sm text-muted">{t('patient.noAllergies')}</p>}
             <div className="flex flex-col gap-2 sm:flex-row">
               {canTriage && <Button size="cta" className="sm:flex-1" onClick={() => setStarting('TRIAGE')}>{t('patient.startTriage')}</Button>}
@@ -90,7 +88,7 @@ export default function PatientPage() {
           </Card>
 
           <Card>
-            <h2 className="mb-2 text-lg font-bold">{t('patient.consultations')}</h2>
+            <h2 className="mb-2 text-lg font-semibold">{t('patient.consultations')}</h2>
             <ErrorAlert error={consults.error} />
             {enabled && !consults.loading && consults.data?.items.length === 0 && <p className="text-muted">{t('patients.noVisits')}</p>}
             <ul className="divide-y divide-line">
@@ -102,7 +100,7 @@ export default function PatientPage() {
           </Card>
 
           <Card>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{t('patient.documents')}</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">{t('patient.documents')}</h2>
               {can('documents.upload') && (
                 <div className="flex gap-2">
                   <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />

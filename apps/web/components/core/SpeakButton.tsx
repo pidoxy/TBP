@@ -10,7 +10,7 @@ export function SpeakButton({ messageId, className }: { messageId: string; class
   const t = useT(); const [st, setSt] = useState<SpeechState>({ id: null, status: 'idle' });
   useEffect(() => { const c = speech(); const off = c.subscribe(setSt); setSt(c.state); return () => { off(); if (c.state.id === messageId) c.stop(); }; }, [messageId]);
   const mine = st.id === messageId; const status = mine ? st.status : 'idle';
-  const base = 'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-3 text-sm font-bold';
+  const base = 'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold';
   if (status === 'loading') return <button type="button" aria-busy="true" onClick={() => speech().stop()} className={cx(base, 'border-ink/25 bg-white text-ink-2', className)}><span className="h-3.5 w-3.5 rounded-full border-[2.5px] border-line border-t-brand-800 motion-safe:animate-[acspin_.9s_linear_infinite]" />{t('speech.loading')}</button>;
   if (status === 'playing') return <button type="button" aria-pressed="true" onClick={() => speech().stop()} className={cx(base, 'border-ink bg-ink text-white', className)}><Square size={12} fill="currentColor" aria-hidden="true" />{t('speech.stop')}</button>;
   return (

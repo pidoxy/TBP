@@ -22,11 +22,11 @@ export default function Consultations() {
   const label = (s: (typeof TABS)[number]) => (s === 'ESCALATED' ? t(isClin ? 'queue.waiting' : 'queue.escalated') : s ? t(`consult.status.${s}` as never) : t('common.all'));
   return (
     <AppShell title={t('nav.consultations')}>
-      <h1 className="mb-3 text-2xl font-bold">{t('nav.consultations')}</h1>
+      <h1 className="mb-3 text-2xl font-semibold">{t('nav.consultations')}</h1>
       <div role="tablist" aria-label={t('nav.consultations')} className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((s) => (
           <button key={s || 'all'} role="tab" aria-selected={tab === s} onClick={() => setTab(s)}
-            className={cx('min-h-11 shrink-0 rounded-full border-[1.5px] px-4 text-[15px] font-semibold', tab === s ? 'border-brand-800 bg-brand-800 text-white' : 'border-line-strong bg-surface text-ink')}>{label(s)}</button>))}
+            className={cx('min-h-11 shrink-0 rounded-md border px-4 text-[15px] font-semibold', tab === s ? 'border-brand-800 bg-brand-800 text-white' : 'border-line-strong bg-surface text-ink')}>{label(s)}</button>))}
       </div>
       <ErrorAlert error={list.error} />
       {list.loading && !list.data ? <div aria-busy="true" className="flex flex-col gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24" />)}</div>
@@ -35,12 +35,12 @@ export default function Consultations() {
           <ul className="flex flex-col gap-3">
             {list.data?.items.map((c) => {
               const u = c.lastUrgency;
-              const tone = u === 'URGENT' || u === 'EMERGENCY' ? 'border-l-act' : u === 'REFER' ? 'border-l-refer' : u ? 'border-l-ok-line' : 'border-l-line-strong';
+              const tone = u === 'EMERGENCY' ? 'border-l-act' : u === 'URGENT' ? 'border-l-[#9B3C00]' : u === 'REFER' ? 'border-l-refer' : u === 'MONITOR' ? 'border-l-[#745C00]' : u ? 'border-l-[#285B46]' : 'border-l-line-strong';
               return (
                 <li key={c.id}>
-                  <Link href={`/app/consultations/${c.id}`} className={cx('block rounded-lg border border-l-[6px] border-line bg-surface p-3.5 hover:bg-canvas', tone)}>
+                  <Link href={`/app/consultations/${c.id}`} className={cx('block border-b border-l-2 border-line bg-surface p-4 hover:bg-subtle', tone)}>
                     <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-[17px] font-bold">{c.patient?.firstName} {c.patient?.lastName}</span>
+                      <span className="min-w-0 flex-1 truncate text-[17px] font-semibold">{c.patient?.firstName} {c.patient?.lastName}</span>
                       <span className="shrink-0 text-sm text-muted">{minutesAgo(c.updatedAt)}</span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-2">

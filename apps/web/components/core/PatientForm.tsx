@@ -26,17 +26,22 @@ export function PatientForm({ initial, onSaved, onCancel }: { initial?: Patient;
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       {err && !err.details.length && <Alert>{err.message}</Alert>}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4">
         <Field label={t('patient.firstName')} htmlFor="pf" error={err?.fieldError('firstName')}><Input id="pf" required value={f.firstName} onChange={(e) => set('firstName', e.target.value)} /></Field>
         <Field label={t('patient.lastName')} htmlFor="pl" error={err?.fieldError('lastName')}><Input id="pl" required value={f.lastName} onChange={(e) => set('lastName', e.target.value)} /></Field>
         <Field label={t('patient.dob')} htmlFor="pd" error={err?.fieldError('dateOfBirth')}><Input id="pd" type="date" required max={new Date().toISOString().slice(0, 10)} value={f.dateOfBirth} onChange={(e) => set('dateOfBirth', e.target.value)} /></Field>
         <Field label={t('patient.gender')} htmlFor="pg"><Select id="pg" value={f.gender} onChange={(e) => set('gender', e.target.value as never)}>{GENDERS.map((g) => <option key={g} value={g}>{t(`patient.gender.${g}` as never)}</option>)}</Select></Field>
       </div>
+      <details className="border-b border-line pb-4" open={initial ? true : undefined}>
+        <summary className="flex min-h-12 cursor-pointer items-center rounded-md capitalize border border-line px-4 text-base font-semibold text-brand-800">{t('common.optional')}</summary>
+        <div className="mt-4 flex flex-col gap-4">
       <Field label={t('patient.phone')} htmlFor="pp" optionalLabel={t('common.optional')}><Input id="pp" type="tel" value={f.phoneNumber} onChange={text('phoneNumber')} /></Field>
       <Field label={t('patient.allergies')} htmlFor="pa" optionalLabel={t('common.optional')}><Input id="pa" value={f.allergies} onChange={text('allergies')} /></Field>
       <Field label={t('patient.history')} htmlFor="ph" optionalLabel={t('common.optional')}><Textarea id="ph" value={f.medicalHistory} onChange={text('medicalHistory')} /></Field>
       <Field label={t('patient.meds')} htmlFor="pm" optionalLabel={t('common.optional')}><Textarea id="pm" value={f.currentMedications} onChange={text('currentMedications')} /></Field>
-      <label className="flex items-start gap-3 text-sm text-slate-700"><input type="checkbox" className="mt-1 h-5 w-5" checked={f.consentDataUse} onChange={(e) => set('consentDataUse', e.target.checked)} />{t('patient.consent')}</label>
+        </div>
+      </details>
+      <label className="flex items-start gap-3 text-sm text-ink-2"><input type="checkbox" className="mt-1 h-5 w-5" checked={f.consentDataUse} onChange={(e) => set('consentDataUse', e.target.checked)} />{t('patient.consent')}</label>
       <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button><Button type="submit" loading={busy} disabled={!f.firstName || !f.lastName || !f.dateOfBirth}>{t('common.save')}</Button></div>
     </form>
   );

@@ -30,7 +30,7 @@ export default function Login() {
         <Field label={t('auth.email')} htmlFor="email"><Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label={t('auth.password')} htmlFor="password"><Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <Button type="submit" loading={busy} disabled={!email || !password}>{t('auth.login.submit')}</Button>
-        <Link className="text-center text-sm text-emerald-800 underline" href="/forgot-password">{t('auth.login.forgot')}</Link>
+        <Link className="text-center text-sm text-brand-800 underline" href="/forgot-password">{t('auth.login.forgot')}</Link>
       </form>
     </AuthLayout>
   );

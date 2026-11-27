@@ -25,7 +25,7 @@ export function ReportActions({ consultationId }: { consultationId: string }) {
         <Button variant="secondary" className="justify-start" onClick={() => void copy()} disabled={!!busy}><Copy size={20} aria-hidden="true" />{t('report.copy')}</Button>
         <Button variant="secondary" className="justify-start" onClick={() => void wa()} disabled={!!busy}><Share2 size={20} aria-hidden="true" />{t('report.whatsapp')}</Button>
       </div>
-      {msg && <p className="text-sm text-emerald-800" role="status">{msg}</p>}
+      {msg && <p className="text-sm text-brand-800" role="status">{msg}</p>}
       {err && <Alert>{err}</Alert>}
     </div>
   );

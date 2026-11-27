@@ -22,7 +22,7 @@ export function Composer({ consultationId, disabled, notes, onNotes, onSend }: {
   if (v.phase === 'recording') return (
     <div role="group" aria-label={t('voice.recording')} className="flex items-center gap-3 p-3">
       <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full bg-act motion-safe:animate-[acpulse_1.4s_ease-in-out_infinite]" />
-      <div className="min-w-0 flex-1"><div className="text-base font-bold text-act-fg">{t('voice.recording')}</div><div aria-hidden="true" className="font-mono text-sm text-muted">{formatClock(v.secs)} / {formatClock(MAX_SECONDS)}</div></div>
+      <div className="min-w-0 flex-1"><div className="text-base font-semibold text-act-fg">{t('voice.recording')}</div><div aria-hidden="true" className="font-mono text-sm text-muted">{formatClock(v.secs)} / {formatClock(MAX_SECONDS)}</div></div>
       <Button variant="ghost" onClick={v.cancel}>{t('common.cancel')}</Button>
       <Button size="cta" onClick={v.stop} autoFocus className="bg-act hover:bg-act-fg"><Square size={18} fill="currentColor" aria-hidden="true" />{t('voice.stop')}</Button>
     </div>);

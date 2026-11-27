@@ -3,7 +3,6 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { ChevronRight, Plus, Search } from 'lucide-react';
 import { AppShell, Splash } from '@/components/core/AppShell';
-import { Avatar } from '@/components/core/Avatar';
 import { PatientForm } from '@/components/core/PatientForm';
 import { UrgencyBadge } from '@/components/core/UrgencyBadge';
 import { Button, EmptyState, ErrorAlert, Input, Modal, Skeleton } from '@/components/core/ui';
@@ -27,7 +26,7 @@ export default function Patients() {
   return (
     <AppShell title={t('patients.title')}>
       <div className="mb-4 flex items-center gap-3">
-        <h1 className="flex-1 text-2xl font-bold">{t('patients.title')}</h1>
+        <h1 className="flex-1 text-2xl font-semibold">{t('patients.title')}</h1>
         {can('patients.create') && <Button onClick={() => setCreating(true)}><Plus size={20} aria-hidden="true" />{t('patients.new')}</Button>}
       </div>
       <div className="relative mb-4">
@@ -41,7 +40,7 @@ export default function Patients() {
           <Link href={`/app/consultations/${unfinished.id}`} className="flex items-center gap-3 rounded-lg border-2 border-ink bg-surface p-3.5">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-sm font-semibold text-muted">{t('patients.unfinished')}{unfinished.lastUrgency && <UrgencyBadge urgency={unfinished.lastUrgency} />}</div>
-              <div className="truncate text-lg font-bold">{unfinished.patient?.firstName} {unfinished.patient?.lastName}</div>
+              <div className="truncate text-lg font-semibold">{unfinished.patient?.firstName} {unfinished.patient?.lastName}</div>
             </div>
             <span className="inline-flex min-h-11 items-center gap-1 rounded-md bg-brand-800 px-4 font-semibold text-white">{t('patients.continue')}<ChevronRight size={18} aria-hidden="true" /></span>
           </Link>
@@ -55,13 +54,12 @@ export default function Patients() {
       ) : (
         <section aria-label={t('patients.all')}>
           <h2 className="mb-2 text-sm font-semibold text-muted">{t('patients.all')} · {list.data?.items.length ?? 0}</h2>
-          <ul className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+          <ul className="flex flex-col border-t border-line bg-surface">
             {list.data?.items.map((p) => (
               <li key={p.id} className="border-b border-line last:border-b-0">
-                <Link href={`/app/patients/${p.id}`} className="flex min-h-[72px] items-center gap-3 px-3.5 py-3 hover:bg-canvas">
-                  <Avatar first={p.firstName} last={p.lastName} size={44} />
+                <Link href={`/app/patients/${p.id}`} className="flex min-h-[72px] items-center gap-3 px-0 py-4 hover:bg-subtle">
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[17px] font-bold">{p.firstName} {p.lastName}</div>
+                    <div className="truncate text-base font-semibold">{p.firstName} {p.lastName}</div>
                     <div className="truncate text-sm text-muted">{ageYears(p.dateOfBirth)} y · {sexLetter(p.gender)} · {p.lastConsultation ? when(p.lastConsultation.at) : t('patients.noVisitsShort')}</div>
                   </div>
                   {p.lastConsultation?.urgencyLevel && <UrgencyBadge urgency={p.lastConsultation.urgencyLevel} />}

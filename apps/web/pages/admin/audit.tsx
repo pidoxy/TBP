@@ -25,14 +25,14 @@ export default function Audit() {
   const rows = [...(q.data?.items ?? []), ...extra].filter((r) => !needle || `${r.actorName ?? ''} ${r.action} ${auditSentence(r.action)}`.toLowerCase().includes(needle));
   return (
     <AppShell title={t('audit.title')} wide>
-      <h1 className="text-2xl font-bold">{t('audit.title')}</h1>
+      <h1 className="text-2xl font-semibold">{t('audit.title')}</h1>
       <p className="mb-4 text-[15px] text-muted">{t('audit.append')}</p>
       <div className="relative mb-3 max-w-md">
         <Search size={20} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <Input aria-label={t('audit.search')} placeholder={t('audit.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-11" />
       </div>
       <div role="tablist" aria-label={t('audit.title')} className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {AUDIT_GROUPS.map((g) => <button key={g.key} role="tab" aria-selected={group === g.key} onClick={() => setGroup(g.key)} className={cx('min-h-11 shrink-0 rounded-full border-[1.5px] px-4 text-[15px] font-semibold', group === g.key ? 'border-brand-800 bg-brand-800 text-white' : 'border-line-strong bg-surface text-ink')}>{g.label}</button>)}
+        {AUDIT_GROUPS.map((g) => <button key={g.key} role="tab" aria-selected={group === g.key} onClick={() => setGroup(g.key)} className={cx('min-h-11 shrink-0 rounded-lg border px-4 text-[15px] font-semibold', group === g.key ? 'border-brand-800 bg-brand-800 text-white' : 'border-line-strong bg-surface text-ink')}>{g.label}</button>)}
       </div>
       <ErrorAlert error={q.error} />
       {q.loading && !q.data ? <div aria-busy="true" className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}</div> : (

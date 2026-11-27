@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
-/* AidCare Core v2 design tokens (docs/design, "AidCare v2 1 Foundations"). Urgency colours are semantic and never re-themed. */
+/* Paper F01 is the visual source of truth. Existing utility names remain stable. */
 @theme {
-  --font-sans: "Be Vietnam Pro", "Noto Sans", system-ui, sans-serif;
-  --font-mono: "Noto Sans Mono", ui-monospace, monospace;
-  --color-brand-950: #032b20; --color-brand-800: #065f46; --color-brand-700: #047857;
-  --color-brand-600: #059669; --color-brand-200: #cfe9dc; --color-brand-50: #eaf5ef;
-  --color-ink: #232136; --color-ink-2: #4b4a5c; --color-muted: #5c5b6e;
-  --color-line: #ebeaf2; --color-line-strong: #8b8aa0;
-  --color-canvas: #f8f8fb; --color-surface: #ffffff;
-  --color-info-bg: #eef0ff; --color-info-fg: #3730a3;
-  --color-accent: #4f46e5; --color-accent-tint: #eef0ff;
-  --color-draft-bg: #f3eefc; --color-draft-fg: #3b2a6b;
-  --color-act: #b42318; --color-act-tint: #fdecea; --color-act-fg: #8a1c12;
-  --color-refer: #f0b429; --color-refer-on: #2b1d00; --color-refer-tint: #fff3d1; --color-refer-fg: #6b3f00;
-  --color-ok-tint: #e2f3e8; --color-ok-fg: #14532d; --color-ok-line: #1e7a4c;
-  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --color-primary: #00665E; --color-hover: #004D47;
+  --color-brand-950: #004D47; --color-brand-800: #00665E; --color-brand-700: #004D47;
+  --color-brand-600: #00665E; --color-brand-200: #CBD5D5; --color-brand-50: #F5F7F7;
+  --color-ink: #182D30; --color-ink-2: #536568; --color-muted: #536568;
+  --color-line: #CBD5D5; --color-line-strong: #718688;
+  --color-canvas: #FFFFFF; --color-surface: #FFFFFF; --color-subtle: #F5F7F7;
+  --color-info-bg: #F5F7F7; --color-info-fg: #355B86;
+  --color-accent: #00665E; --color-accent-tint: #F5F7F7;
+  --color-draft-bg: #F5F7F7; --color-draft-fg: #536568;
+  --color-act: #A21D30; --color-act-tint: #F5F7F7; --color-act-fg: #A21D30;
+  --color-emergency: #A21D30; --color-urgent: #9B3C00; --color-monitor: #745C00;
+  --color-refer: #355B86; --color-refer-on: #FFFFFF; --color-refer-tint: #F5F7F7; --color-refer-fg: #355B86;
+  --color-ok-tint: #F5F7F7; --color-ok-fg: #285B46; --color-ok-line: #285B46;
+  --radius-sm: 8px; --radius-md: 8px; --radius-lg: 8px;
 }
 
 /* Be Vietnam Pro draws the Hausa letters Ƙ/ƙ exactly like K/k (no hook), which changes the word. Noto Sans draws them correctly,
@@ -80,8 +82,22 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 body { background-color: var(--color-canvas); color: var(--color-ink); }
-:focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 @keyframes acspin { to { transform: rotate(360deg); } }
 @keyframes acpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, .45); } 50% { box-shadow: 0 0 0 10px rgba(180, 35, 24, 0); } }
 @keyframes acdot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Paper typography and control rhythm; no decorative elevation. */
+body { font-size: 16px; line-height: 24px; }
+button, input, select, textarea { accent-color: var(--color-primary); }
+
+/* Paper theme revision: 2026-10-13 */
+
+/* M03: label and value share one bordered field, with a group focus ring. */
+.paper-field { border: 1px solid var(--color-line); border-radius: 8px; padding: 12px 16px; background: #fff; }
+.paper-field > input, .paper-field > select, .paper-field > textarea { border: 0; border-radius: 0; padding: 0; min-height: 24px; box-shadow: none; }
+.paper-field > textarea { min-height: 72px; }
+.paper-field:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.paper-field > :is(input, select, textarea):focus-visible { outline: none; }
+.paper-field[data-invalid] { border-color: var(--color-emergency); }
+.paper-field > label { font-size: 14px; line-height: 20px; }

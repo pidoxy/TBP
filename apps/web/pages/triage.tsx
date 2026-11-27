@@ -43,17 +43,17 @@ export default function PublicTriage() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Head><title>{`${t('pub.title')} · AidCare`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /></Head>
-      <header className="flex items-center justify-between px-4 py-3"><Link href="/" aria-label="AidCare"><Logo className="text-xl" /></Link>
-        <a href="tel:112" className="inline-flex min-h-11 items-center gap-1.5 rounded-md border-[1.5px] border-act px-3 font-bold text-act-fg"><Phone size={18} aria-hidden="true" />{t('pub.call')}</a></header>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-8 pt-2">
+      <header className="flex items-center justify-between border-b border-line px-5 py-3"><Link href="/" aria-label="AidCare"><Logo className="text-xl" /></Link>
+        <a href="tel:112" className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-act px-3 font-semibold text-act-fg"><Phone size={18} aria-hidden="true" />{t('pub.call')}</a></header>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pb-8 pt-6">
         {step === 'disclaimer' && (<>
-          <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{t('pub.disclaimer.title')}</h1>
+          <h1 ref={head} tabIndex={-1} className="text-2xl font-semibold outline-none">{t('pub.disclaimer.title')}</h1>
           <p className="text-lg leading-relaxed text-ink-2">{t('pub.disclaimer.body')}</p>
           <Button size="cta" onClick={() => { writeAck(); setStep('language'); }}>{t('pub.disclaimer.ok')}</Button>
         </>)}
 
         {step === 'language' && (<>
-          <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{t('pub.lang.title')}</h1>
+          <h1 ref={head} tabIndex={-1} className="text-2xl font-semibold outline-none">{t('pub.lang.title')}</h1>
           <div className="flex flex-col gap-2.5" role="group" aria-label={t('pub.lang.title')}>
             {UI_LANGS.map((l) => <Button key={l.code} size="cta" variant="secondary" onClick={() => { setLang(l.code); setMixed(false); setStep('ask'); }}>{l.label}</Button>)}
             {MIXED_ENABLED && <Button size="cta" variant="secondary" onClick={() => { setMixed(true); setStep('ask'); }}>{t('pub.lang.mixed')}</Button>}
@@ -61,7 +61,7 @@ export default function PublicTriage() {
         </>)}
 
         {(step === 'ask' || step === 'answer') && (<>
-          <h1 ref={head} tabIndex={-1} className="text-2xl font-extrabold outline-none">{step === 'ask' ? t('pub.ask.title') : t('pub.answer.title')}</h1>
+          <h1 ref={head} tabIndex={-1} className="text-2xl font-semibold outline-none">{step === 'ask' ? t('pub.ask.title') : t('pub.answer.title')}</h1>
           {step === 'answer' ? <p className="text-xl font-semibold leading-snug">{question}</p> : <p className="text-base text-ink-2">{t('pub.ask.hint')}</p>}
           <Textarea aria-label={step === 'ask' ? t('pub.ask.title') : question} value={text} maxLength={MAX} onChange={(e) => setText(e.target.value)} autoFocus className="min-h-32 text-lg" />
           {failed && <div data-testid="pub-error"><Alert>{t('pub.error')}</Alert></div>}
@@ -70,15 +70,15 @@ export default function PublicTriage() {
         </>)}
 
         {step === 'result' && reply && level && (<>
-          <div data-testid="pub-result" className={cx('flex flex-col gap-3 rounded-lg border-2 p-5', level === 'EMERGENCY' ? 'border-act bg-act-tint' : level === 'URGENT' ? 'border-refer bg-refer-tint' : 'border-ok-line bg-ok-tint')}>
-            <h1 ref={head} tabIndex={-1} className="flex items-center gap-2 text-2xl font-extrabold outline-none">
+          <div data-testid="pub-result" className={cx('flex flex-col gap-3 rounded-lg border-2 p-5', level === 'EMERGENCY' ? 'border-act bg-act-tint' : level === 'URGENT' ? 'border-urgent bg-subtle' : 'border-monitor bg-subtle')}>
+            <h1 ref={head} tabIndex={-1} className="flex items-center gap-2 text-2xl font-semibold outline-none">
               {level === 'EMERGENCY' ? <OctagonAlert size={30} aria-hidden="true" /> : level === 'URGENT' ? <TriangleAlert size={30} aria-hidden="true" /> : <CircleCheck size={30} aria-hidden="true" />}
               {t(`pub.level.${level}` as never)}
             </h1>
             <p className="whitespace-pre-line text-xl font-semibold leading-snug">{reply.instruction}</p>
-            <ol className="flex flex-col gap-2">{reply.steps.slice(0, 3).map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span><span className="pt-0.5 text-lg leading-snug">{s}</span></li>)}</ol>
+            <ol className="flex flex-col gap-2">{reply.steps.slice(0, 3).map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-white">{i + 1}</span><span className="pt-0.5 text-lg leading-snug">{s}</span></li>)}</ol>
           </div>
-          {urgent && <a href="tel:112" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md bg-act text-lg font-bold text-white hover:bg-act-fg"><Phone size={22} aria-hidden="true" />{t('pub.call')}</a>}
+          {urgent && <a href="tel:112" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-md bg-act text-lg font-semibold text-white hover:bg-act-fg"><Phone size={22} aria-hidden="true" />{t('pub.call')}</a>}
           <div className="flex gap-2.5">
             <Button variant="secondary" className="flex-1" onClick={() => void share()}><Share2 size={18} aria-hidden="true" />{shared ? '✓' : t('pub.share')}</Button>
             <Button variant="secondary" className="flex-1" onClick={restart}><RotateCcw size={18} aria-hidden="true" />{t('pub.again')}</Button>

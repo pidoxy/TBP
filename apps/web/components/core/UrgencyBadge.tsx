@@ -1,12 +1,18 @@
-import { CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Eye, ArrowUpRight, OctagonAlert, TriangleAlert } from 'lucide-react';
 import { useT } from '@/lib/lang';
 import type { Urgency } from '@/lib/types';
 import { cx } from './ui';
 
-/** Urgency as shape + word + fill (octagon / triangle / circle), readable in greyscale. */
+/** Paper F01: five distinct urgency states, each with an icon and explicit label. */
 export function UrgencyBadge({ urgency, className }: { urgency: Urgency; className?: string }) {
   const t = useT();
-  if (urgency === 'URGENT' || urgency === 'EMERGENCY') return <span className={cx('inline-flex items-center gap-1 rounded-full bg-act px-2.5 py-0.5 text-sm font-bold text-white', className)}><OctagonAlert size={15} aria-hidden="true" />{t('result.actNow')}</span>;
-  if (urgency === 'REFER') return <span className={cx('inline-flex items-center gap-1 rounded-full bg-refer px-2.5 py-0.5 text-sm font-bold text-refer-on', className)}><TriangleAlert size={15} aria-hidden="true" />{t('result.refer')}</span>;
-  return <span className={cx('inline-flex items-center gap-1 rounded-full border-[1.5px] border-ok-line bg-ok-tint px-2.5 py-0.5 text-sm font-bold text-ok-fg', className)}><CircleCheck size={15} aria-hidden="true" />{t(urgency === 'ROUTINE' ? 'result.routine' : 'result.monitor')}</span>;
+  const state = {
+    ROUTINE: { icon: CircleCheck, color: 'text-ok-fg border-ok-line', label: 'result.routine' },
+    MONITOR: { icon: Eye, color: 'text-monitor border-monitor', label: 'result.monitor' },
+    REFER: { icon: ArrowUpRight, color: 'text-refer border-refer', label: 'result.refer' },
+    URGENT: { icon: TriangleAlert, color: 'text-urgent border-urgent', label: 'result.urgent' },
+    EMERGENCY: { icon: OctagonAlert, color: 'text-emergency border-emergency', label: 'result.emergency' },
+  }[urgency];
+  const Icon = state.icon;
+  return <span className={cx('inline-flex items-center gap-2 rounded-md border bg-surface px-2.5 py-1 text-sm font-semibold', state.color, className)}><Icon size={16} aria-hidden="true" />{t(state.label as never)}</span>;
 }

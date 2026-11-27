@@ -18,7 +18,7 @@ export default function VerifyEmail() {
   return (
     <AuthLayout title={state === 'working' ? t('auth.verify.title') : t('auth.verify.heading')}>
       {state === 'working' && <div className="flex justify-center py-4"><Spinner /></div>}
-      {state === 'ok' && <><Alert kind="success">{t('auth.verify.ok')}</Alert><Link className="mt-4 inline-block text-emerald-800 underline" href="/login">{t('auth.login.title')}</Link></>}
+      {state === 'ok' && <><Alert kind="success">{t('auth.verify.ok')}</Alert><Link className="mt-4 inline-block text-brand-800 underline" href="/login">{t('auth.login.title')}</Link></>}
       {state === 'fail' && <Alert>{t('auth.verify.fail')}</Alert>}
     </AuthLayout>
   );

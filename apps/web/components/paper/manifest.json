@@ -1,0 +1,50 @@
+[
+  {
+    "id": "M01",
+    "title": "CHW dashboard",
+    "section": "CHW Mobile",
+    "width": 390,
+    "source": "https://app.paper.design/file/01M4RQ14YEDM48D24TXE6KMQVW/p-3-0/7Q-0",
+    "sha256": "15d650534ea0e972fe4df5d91a66ceeac11c494a168ecf51b2c4932ec62d22cb"
+  },
+  {
+    "id": "M02",
+    "title": "Find a patient",
+    "section": "CHW Mobile",
+    "width": 390,
+    "source": "https://app.paper.design/file/01M4RQ14YEDM48D24TXE6KMQVW/p-3-0/92-0",
+    "sha256": "d6e10da891b38c62cb8d3cb8881b744163b9588c128aad29c3d50eebc686c3b0"
+  },
+  {
+    "id": "M03",
+    "title": "Register patient",
+    "section": "CHW Mobile",
+    "width": 390,
+    "source": "https://app.paper.design/file/01M4RQ14YEDM48D24TXE6KMQVW/p-3-0/A6-0",
+    "sha256": "7b28cc142c945e875312c09aea395008259419593312a12ad7a3012cf534f94a"
+  },
+  {
+    "id": "F01",
+    "title": "Tokens and controls",
+    "section": "Foundations",
+    "width": 1440,
+    "source": "https://app.paper.design/file/01M4RQ14YEDM48D24TXE6KMQVW/p-2-0/4K-0",
+    "sha256": "21d535f6d8095932f710404df5a6e15d882557396dd8c369e5383a9dba5c1d0e"
+  },
+  {
+    "id": "W01",
+    "title": "Low-fidelity journey layouts",
+    "section": "Handoff",
+    "width": 1440,
+    "source": "https://app.paper.design/file/01M4RQ14YEDM48D24TXE6KMQVW/p-7-0/1E-0",
+    "sha256": "7331a523876be9851b59e461078b41a571f8d8590add89e3e523ffa8bb7d079d"
+  },
+  {
+    "id": "R01",
+    "title": "Evidence and design decisions",
+    "section": "Research",
+    "width": 1440,
+    "source": "https://app.paper.design/file/01M4RQ14YEDM48D24TXE6KMQVW/p-1-0/1-0",
+    "sha256": "549aa67664b17c2db6840a691f3d2964634143adec01d6cd93096b3f029f7f0e"
+  }
+]

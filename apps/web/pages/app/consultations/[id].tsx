@@ -101,10 +101,10 @@ export default function ConsultationPage() {
       <header className="z-20 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-1.5">
         <Link href={patient ? `/app/patients/${patient.id}` : '/app'} aria-label={t('common.back')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><ChevronLeft size={26} aria-hidden="true" /></Link>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-bold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : paused ? 'consult.paused' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : paused ? 'bg-line-strong' : 'bg-refer'}`} />}</div>
+          <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-semibold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : paused ? 'consult.paused' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : paused ? 'bg-line-strong' : 'bg-refer'}`} />}</div>
           <div className="truncate text-[13px] leading-tight text-muted">{meta}</div>
         </div>
-        {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-bold text-act-fg min-[360px]:inline-flex"><TriangleAlert size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
+        {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-semibold text-act-fg min-[360px]:inline-flex"><TriangleAlert size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
         <button type="button" onClick={() => setMenu(true)} aria-label={t('consult.menu')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><MoreVertical size={22} aria-hidden="true" /></button>
       </header>
       <DraftBanner />
@@ -117,15 +117,15 @@ export default function ConsultationPage() {
           <div ref={thread} className="flex-1 overflow-y-auto"><div aria-live="polite" className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-3 px-3 py-3">
             {chats.length === 0 && !busy && (
               <div className="m-auto flex max-w-xs flex-col items-center gap-2 py-8 text-center">
-                <h1 className="text-2xl font-extrabold">{t('consult.introTitle')}</h1>
+                <h1 className="text-2xl font-semibold">{t('consult.introTitle')}</h1>
                 <p className="text-lg text-ink-2">{t('consult.introBody')}</p>
                 <p className="mt-2 text-sm text-muted">{t('consult.audioNote')}</p>
               </div>)}
             {chats.map((m) => <Bubble key={m.id} m={m} />)}
             {busy && (
               <>
-                <div className="ml-auto max-w-[85%] rounded-[20px_16px_4px_20px] bg-brand-800 px-4 py-2 text-white">{busy.text}</div>
-                <div role="status" className="max-w-[90%] self-start rounded-[20px] border border-line bg-surface px-4 py-3">
+                <div className="ml-auto max-w-[85%] rounded-md bg-brand-800 px-4 py-2 text-white">{busy.text}</div>
+                <div role="status" className="max-w-[90%] self-start rounded-md border border-line bg-surface px-4 py-3">
                   <div className="flex items-center gap-2.5 text-[15px] font-semibold"><span className="flex gap-1" aria-hidden="true">{[0, 0.2, 0.4].map((d) => <span key={d} style={{ animation: `acdot 1.2s ${d}s infinite` }} className="h-[7px] w-[7px] rounded-full bg-brand-800" />)}</span>{t('consult.thinking')}</div>
                   {slow && <p className="mt-1 text-sm text-ink-2">{t('consult.stillWorking')}</p>}
                 </div>
@@ -138,7 +138,7 @@ export default function ConsultationPage() {
             <div aria-hidden="true" className="h-[120px] shrink-0" />
           </div></div>
 
-          <footer className="z-10 shrink-0 border-t border-line bg-surface shadow-[0_-4px_14px_rgba(35,33,54,.08)]"><div className="mx-auto w-full max-w-2xl">
+          <footer className="z-10 shrink-0 border-t border-line bg-surface "><div className="mx-auto w-full max-w-2xl">
             {done ? (
               <div className="flex flex-col gap-2 p-3"><Alert kind="info">{t('consult.completed')}</Alert>{can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}</div>
             ) : canChat ? (
@@ -152,7 +152,7 @@ export default function ConsultationPage() {
           {menu && (
             <Modal title={t('consult.menu')} onClose={() => setMenu(false)}>
               <div className="flex flex-col gap-4">
-                <Link href={`/app/patients/${patient.id}`} className="inline-flex min-h-12 items-center rounded-md border-[1.5px] border-line-strong px-4 font-semibold text-brand-800">{t('consult.patientRecord')}</Link>
+                <Link href={`/app/patients/${patient.id}`} className="inline-flex min-h-12 items-center rounded-md border border-line-strong px-4 font-semibold text-brand-800">{t('consult.patientRecord')}</Link>
                 {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{languageOptions(c.languageSetting).map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
                 {canChat && c.mode === 'TRIAGE' && (
                   <label className="flex min-h-12 items-center gap-3 text-base font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-800" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); writeAutoplay(e.target.checked); if (!e.target.checked) speech().stop(); }} />{t('consult.autoplay')}</label>)}
@@ -174,13 +174,13 @@ export default function ConsultationPage() {
 function Bubble({ m }: { m: Chat }) {
   const t = useT();
   if (m.sender === 'USER') return (
-    <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-[20px_16px_4px_20px] bg-brand-800 px-4 py-2 text-[17px] leading-snug text-white">
+    <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-md bg-brand-800 px-4 py-2 text-[17px] leading-snug text-white">
       {m.userMessage}
       {m.manualContext && <div className="mt-1 border-t border-white/30 pt-1 text-sm opacity-90">{m.manualContext}</div>}
       {m.inputType === 'VOICE' && <div className="mt-1 text-[13px] opacity-90">{t('voice.via')}{m.asrProvider ? ` ${m.asrProvider}` : ''}{m.asrLatencyMs ? ` · ${(m.asrLatencyMs / 1000).toFixed(1)} s` : ''}{m.asrFallbackUsed ? ` · ${t('voice.fallback')}` : ''}</div>}
     </div>);
   const td = m.triageData;
-  if (td && td.status === 'ASKING') return <div className="max-w-[88%] self-start rounded-[14px] border border-line bg-surface px-3 py-2 text-[15px] font-medium leading-snug text-ink-2">{td.next_question}</div>;
+  if (td && td.status === 'ASKING') return <div className="max-w-[88%] self-start rounded-md border border-line bg-surface px-3 py-2 text-[15px] font-medium leading-snug text-ink-2">{td.next_question}</div>;
   if (td && td.status === 'COMPLETE') return <div id={`msg-${m.id}`} className="scroll-mt-3"><TriageResult r={td.result} chat={m} /></div>;
   if (m.clinicalData) return <div id={`msg-${m.id}`} className="scroll-mt-3"><ClinicalResult r={m.clinicalData} chat={m} /></div>;
   return null;
