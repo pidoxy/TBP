@@ -28,6 +28,14 @@ export type ReviewState = z.infer<typeof ReviewState>;
 export const ConsultationMode = z.enum(["TRIAGE", "CLINICAL"]);
 export type ConsultationMode = z.infer<typeof ConsultationMode>;
 
+/**
+ * Community-health worker cadre, per the CHPRBN National Standing Orders (2024).
+ * Scope of practice widens JCHEW → CHEW → CHO; the engine retrieves and recommends
+ * only within the worker's cadre and escalates beyond it (docs/08 scope-of-practice gate).
+ */
+export const Cadre = z.enum(["JCHEW", "CHEW", "CHO"]);
+export type Cadre = z.infer<typeof Cadre>;
+
 export const RedFlagSeverity = z.enum(["WATCH", "URGENT", "EMERGENCY"]);
 export type RedFlagSeverity = z.infer<typeof RedFlagSeverity>;
 

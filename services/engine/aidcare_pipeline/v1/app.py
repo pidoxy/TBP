@@ -17,7 +17,7 @@ from .tts_service import TtsFailed, TtsService
 from .asr_service import AsrAllFailed, AsrEmpty, AsrService
 from .clinical import ClinicalEngine, load_neml
 from .config import Settings
-from .llm import LLMError, build_llm
+from .llm import LLMError, UsageMeter, build_llm
 from .ocr import ocr_bytes
 from .phrasebank import PhraseBank
 from .rag import build_retrievers, kb_version
@@ -66,6 +66,7 @@ class TurnRequest(_Strict):
     document_snippets: list[Snippet] = Field(default_factory=list, max_length=10)
     manual_context: str | None = Field(default=None, max_length=4000)
     public: bool = False          # anonymous public triage: adds a deterministic `public_view` (FR-PUB-06)
+    cadre: Literal["JCHEW", "CHEW", "CHO"] | None = None   # worker cadre → scope-of-practice gate (FR-SCOPE-01)
 
 
 class SafetyRequest(_Strict):
@@ -157,7 +158,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     @app.post("/v1/triage/turn", dependencies=auth)
     def triage_turn(r: TurnRequest):
         try:
-            return c.triage.turn(r.model_dump())
+            with UsageMeter() as m:
+                out = c.triage.turn(r.model_dump())
+            return {**out, "usage": m.summary(settings.llm_prices)}   # NFR-14: what this turn cost in model tokens
         except HTTPException:
             raise
         except LLMError:
@@ -168,7 +171,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     @app.post("/v1/clinical/turn", dependencies=auth)
     def clinical_turn(r: TurnRequest):
         try:
-            return c.clinical.turn(r.model_dump())
+            with UsageMeter() as m:
+                out = c.clinical.turn(r.model_dump())
+            return {**out, "usage": m.summary(settings.llm_prices)}
         except (OSError, FileNotFoundError) as e:
             raise HTTPException(status_code=503, detail={"code": "KB_UNAVAILABLE", "message": str(e)[:200]})
 

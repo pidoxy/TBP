@@ -9,6 +9,14 @@
     "mode": {
       "type": "string"
     },
+    "cadre": {
+      "type": "string",
+      "enum": [
+        "JCHEW",
+        "CHEW",
+        "CHO"
+      ]
+    },
     "input_transcript": {
       "type": "string"
     },
@@ -187,6 +195,27 @@
           "type": "string"
         },
         "referral_basis": {
+          "type": "string"
+        },
+        "within_scope": {
+          "type": "boolean"
+        },
+        "escalate_to_cadre": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "JCHEW",
+                "CHEW",
+                "CHO"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope_basis": {
           "type": "string"
         },
         "spoken_text": {

@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 
 from ..safety import RedFlagMatcher, apply_urgency_floor, floor_for_flags, traffic_light_for
 from ..safety.floor import URGENCY_ORDER
+from ..safety.scope import evaluate as evaluate_scope, normalize_cadre, CADRE_LABEL
 from . import prompts
 from .langdetect import detect
 from .referral import referral_for
@@ -156,12 +157,19 @@ class TriageEngine:
         entries = [e for e in raw_entries if (e.distance is None or e.distance <= mx) and (e.relevance is None or e.relevance >= mr)]
         stages["retrieve"] = int((time.perf_counter() - t) * 1000)
 
+        # Scope-of-practice gate (FR-SCOPE-01): a worker may act only within their cadre's standing order.
+        # Out of scope = the matched guidance belongs only to a higher cadre; the model never treats from it.
+        cadre = normalize_cadre(req.get("cadre"))
+        scope = evaluate_scope(cadre, entries)
+        out_of_scope = scope.within_scope is False
+        gen_entries = [] if out_of_scope else entries
+
         t = time.perf_counter()
         docs = req.get("document_snippets", [])
         docs_c = [{**d, "text": clean_patient_text(str(d.get("text", "")), 1000)} for d in docs]
         call = lambda: self.s.llm.complete_json(
-            "recommend", *prompts.recommend_prompt(symptoms, entries, req.get("patient_context"), manual_c, docs_c, setting, lang),
-            {"text": llm_text, "symptoms": symptoms, "guidelines": [{"id": e.id} for e in entries], "language": lang},
+            "recommend", *prompts.recommend_prompt(symptoms, gen_entries, req.get("patient_context"), manual_c, docs_c, setting, lang),
+            {"text": llm_text, "symptoms": symptoms, "guidelines": [{"id": e.id} for e in gen_entries], "language": lang},
         )
         rec, repaired = coerce_recommendation(call()), False
         if not well_formed(rec):                          # malformed answer: one retry, then conservative defaults below
@@ -169,19 +177,22 @@ class TriageEngine:
         stages["recommend"] = int((time.perf_counter() - t) * 1000)
 
         # Fail toward caution: an unknown/missing urgency is REFER, never ROUTINE.
-        llm_urg = rec["urgency_level"] or "REFER"
-        by_id = {e.id: e for e in entries}
+        model_urg = rec["urgency_level"]                  # what the model said on its own, before any floor (kept for evaluation)
+        llm_urg = model_urg or "REFER"
+        by_id = {e.id: e for e in gen_entries}
         used = [by_id[i] for i in rec.get("used_guideline_ids", []) if i in by_id]   # citations ⊆ retrieved (HZ-03)
         summary = str(rec.get("summary_of_findings", "")).strip() or "Assessment could not be summarised; refer for assessment."
         actions = [str(a) for a in rec.get("recommended_actions_for_chw", [])] or ["1. Refer to the nearest clinic for assessment."]
-        if not entries:
+        if not gen_entries and not out_of_scope:
             # No matching standing order: say so explicitly and never go below REFER (FR-TRI-04).
             summary = "No matching standing order was found for these symptoms. " + summary
             llm_urg, _ = apply_urgency_floor(llm_urg, "REFER")
             used = []
+        if out_of_scope:
+            llm_urg, _ = apply_urgency_floor(llm_urg, "REFER")   # beyond cadre: escalate, never treat here
         final, source = apply_urgency_floor(llm_urg, floor)
         # Dose guard (HZ-24): any dose/frequency in the generated text must appear verbatim in the cited source text.
-        src_text = "\n".join(e.text for e in entries if not (e.raw or {}).get("ocr"))   # OCR text never validates a dose
+        src_text = "\n".join(e.text for e in gen_entries if not (e.raw or {}).get("ocr"))   # OCR text never validates a dose
         pointer = "See the cited standing order for the correct treatment and dose." + (f" ({used[0].ref})" if used else "")
         actions, n1 = guard(actions, src_text, pointer)
         notes, n2 = guard([str(n) for n in rec.get("important_notes_for_chw", [])], src_text, pointer)
@@ -192,12 +203,27 @@ class TriageEngine:
         clash = allergy_terms_in(pc.get("allergies"), summary, *actions, *notes)
         if clash:
             notes = [f"ALLERGY WARNING: the patient record lists an allergy to {', '.join(clash)}, which is mentioned in this advice. Do not give it; refer for assessment."] + notes
+        if out_of_scope:
+            esc = scope.escalate_to_cadre
+            summary = (f"Beyond {CADRE_LABEL.get(cadre, cadre)} scope: under the National Standing Orders this "
+                       f"presentation is managed at {CADRE_LABEL.get(esc, esc)} level. ") + summary
+            actions = [
+                f"1. Do not start treatment here — this case is beyond {CADRE_LABEL.get(cadre, cadre)} scope.",
+                f"2. Refer/escalate promptly to a {CADRE_LABEL.get(esc, esc)}, or the nearest facility that has one.",
+                "3. Give safe interim care and danger-sign advice while arranging referral.",
+            ]
+            used = []
         recommendation: dict = {
             "summary_of_findings": summary, "recommended_actions_for_chw": actions,
             "key_guideline_references": [e.ref for e in used], "important_notes_for_chw": notes,
             "urgency_level": final, "urgency_label": URGENCY_LABEL[final], "traffic_light": traffic_light_for(final), "urgency_source": source,
         }
         recommendation.update(referral_for(final, [e.text for e in used]))
+        if scope.within_scope is not None:
+            recommendation["within_scope"] = scope.within_scope
+        if out_of_scope:
+            recommendation["escalate_to_cadre"] = scope.escalate_to_cadre
+            recommendation["scope_basis"] = scope.basis
         if traffic_light_for(final) == "RED":
             instr = self.s.phrases.emergency(lang)
             if any(h.id == "RF-SELF-HARM" for h in live):
@@ -215,9 +241,10 @@ class TriageEngine:
             "retrieved_guidelines_summary": [e.summary() for e in entries], "triage_recommendation": recommendation, "care_note_en": care_note,
             "documents_used": [{"documentId": d["document_id"], "filename": d["filename"]} for d in docs],
             "meta": {"models": {"extract": self.s.llm.model_for("extract_symptoms"), "recommend": self.s.llm.model_for("recommend")}, "promptVersion": self.s.settings.prompt_version,
-                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "allergyConflicts": clash, "llmRepaired": repaired, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
+                     "kbVersion": self.s.kb_version, "doseGuardReplaced": dose_replaced, "allergyConflicts": clash, "llmRepaired": repaired, "modelUrgency": model_urg, "ruleFloor": floor, "scopeDecision": {"cadre": cadre, "within": scope.within_scope, "escalateTo": scope.escalate_to_cadre}, "languageMismatch": self._language_mismatch(lang, summary), "latencyMs": {**stages, "total": int((time.perf_counter() - t0) * 1000)}},
         }
         if req.get("public"): result["public_view"] = self._public_view(final, lang, recommendation)
+        if cadre: result["cadre"] = cadre
         if detected: result["languages_detected"] = detected
         ctx = req.get("patient_context")
         if ctx is not None:

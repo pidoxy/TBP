@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { LanguageCode, ReferralLevel, RedFlagSeverity, TrafficLight, UrgencyLevel, UrgencySource } from "./enums.js";
+import { Cadre, LanguageCode, ReferralLevel, RedFlagSeverity, TrafficLight, UrgencyLevel, UrgencySource } from "./enums.js";
 
 /** Engine payloads keep baseline snake_case names (docs/06 §4) so stored baseline messages stay valid. */
 
@@ -45,6 +45,16 @@ export const TriageRecommendationV1 = TriageRecommendationBase.extend({
   referral_level: ReferralLevel.optional(),
   referral_label: z.string().optional(),
   referral_basis: z.string().optional(),
+  /**
+   * Scope-of-practice gate (cadre-aware, FR-SCOPE-01). Deterministic, set by the engine after retrieval+generation:
+   * false when the indicated management is beyond the worker's cadre under the National Standing Orders.
+   * Optional so baseline-era stored messages stay valid; when absent, treat as "not evaluated".
+   */
+  within_scope: z.boolean().optional(),
+  /** When `within_scope` is false, the cadre to escalate to (JCHEW→CHEW→CHO); null when it needs a facility (see `referral_level`). */
+  escalate_to_cadre: Cadre.nullable().optional(),
+  /** Short deterministic reason for the scope decision (e.g. which standing-order section / cadre boundary). */
+  scope_basis: z.string().optional(),
   /** WP-37: what is read aloud — static urgency/destination phrases in the reply language + the first actions. Never client-supplied. */
   spoken_text: z.string().max(900).optional(),
 });
@@ -63,6 +73,8 @@ export type PublicView = z.infer<typeof PublicView>;
 export const TriageRecommendationResponseV1 = z.object({
   schemaVersion: z.literal(1),
   mode: z.string(),
+  /** The cadre whose standing order grounded this turn (echoed back for audit/display). Optional for baseline compatibility. */
+  cadre: Cadre.optional(),
   input_transcript: z.string(),
   language: LanguageCode,
   languages_detected: z.array(z.string()).optional(),
@@ -92,6 +104,16 @@ export const TriageResponseLegacy = z.looseObject({
 /** What the API may find in Chat.triageData: new or baseline. */
 export const StoredTriageData = z.union([TriageRecommendationResponseV1, TriageResponseLegacy]);
 
+/** What one engine turn cost in model tokens (NFR-14). Added by the engine around the whole turn; prices are the engine's LLM_PRICES. */
+export const AiUsage = z.object({
+  calls: z.number().int().nonnegative(),
+  inputTokens: z.number().int().nonnegative(),
+  outputTokens: z.number().int().nonnegative(),
+  costUsd: z.number().nonnegative(),
+  unpricedModels: z.array(z.string()),
+});
+export type AiUsage = z.infer<typeof AiUsage>;
+
 /** Multi-turn control (docs/06 §4.3): a red flag forces COMPLETE. */
 export const TriageTurnResponse = z.discriminatedUnion("status", [
   z.object({
@@ -100,7 +122,8 @@ export const TriageTurnResponse = z.discriminatedUnion("status", [
     language: LanguageCode,
     // ASKING is only legal when there is no live red flag (negated mentions are allowed).
     red_flags: z.array(RedFlag).refine((a) => a.every((f) => f.negated === true), "live red flag forces COMPLETE"),
+    usage: AiUsage.optional(),
   }),
-  z.object({ status: z.literal("COMPLETE"), result: TriageRecommendationResponseV1 }),
+  z.object({ status: z.literal("COMPLETE"), result: TriageRecommendationResponseV1, usage: AiUsage.optional() }),
 ]);
 export type TriageTurnResponse = z.infer<typeof TriageTurnResponse>;
