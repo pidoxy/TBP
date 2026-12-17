@@ -1,7 +1,7 @@
 import { createHmac, createHash } from "node:crypto";
 import {
   ASRResponse, ClinicalSupportResponseV1, TriageTurnResponse,
-  type LanguageSetting, type RedFlag,
+  type Cadre, type LanguageSetting, type RedFlag,
 } from "@aidcare/contracts";
 import { AppError } from "../lib/errors";
 
@@ -15,6 +15,7 @@ export interface TurnRequest {
   document_snippets: { document_id: string; filename: string; text: string }[];
   manual_context: string | null;
   public?: boolean;
+  cadre?: Cadre | null;          // worker cadre → engine scope-of-practice gate (FR-SCOPE-01)
 }
 export interface SafetyCheckResult { red_flags: RedFlag[]; max_severity: "WATCH" | "URGENT" | "EMERGENCY" | null; floor: string | null; emergency_instruction: Record<string, string> }
 export interface OcrResult { text: string; status: "COMPLETED" | "COMPLETED_EMPTY" | "FAILED"; provider: string; error?: string }

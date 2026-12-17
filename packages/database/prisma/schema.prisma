@@ -38,6 +38,8 @@ model User {
   firstName         String
   lastName          String
   role              UserRole
+  cadre             Cadre?        // CHW scope of practice under the CHPRBN National Standing Orders; null for non-CHW roles
+  chprbnRegNo       String?       // optional CHPRBN registration number
   status            UserStatus    @default(PENDING)
   emailVerifiedAt   DateTime?
   preferredLanguage LanguageCode?
@@ -215,6 +217,10 @@ model Chat {
   promptVersion    String?
   kbVersion        String?
   engineLatencyMs  Int?
+  /// What the model calls behind this AI turn cost (NFR-14): tokens and micro-dollars (1 USD = 1,000,000), priced by the engine.
+  aiInputTokens    Int?
+  aiOutputTokens   Int?
+  aiCostMicroUsd   Int?
   createdAt        DateTime       @default(now())
   flags            ReviewFlag[]
 
@@ -283,6 +289,15 @@ enum UserRole {
   CHW
 
   @@map("user_role")
+}
+
+/// Community-health worker cadre (CHPRBN National Standing Orders, 2024). Scope widens JCHEW -> CHEW -> CHO.
+enum Cadre {
+  JCHEW
+  CHEW
+  CHO
+
+  @@map("cadre")
 }
 
 enum UserStatus {

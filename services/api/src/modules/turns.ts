@@ -2,8 +2,9 @@ import type { Request } from "express";
 import type { Chat, Consultation, Patient, Prisma } from "@prisma/client";
 import { Prisma as P } from "@prisma/client";
 import {
+  type AiUsage,
   applyUrgencyFloor, legacyUrgencyToLevel, trafficLightFor, urgencyRank,
-  type ClinicalSupportResponseV1, type LanguageSetting, type TriageRecommendationResponseV1, type UrgencyLevel,
+  type Cadre, type ClinicalSupportResponseV1, type LanguageSetting, type TriageRecommendationResponseV1, type UrgencyLevel,
 } from "@aidcare/contracts";
 import type { Deps } from "../deps";
 import type { TurnRequest } from "../engine/client";
@@ -60,6 +61,18 @@ export function makeTurnService(d: Deps) {
     return result;
   }
 
+  /** Defence in depth (docs/08 §3.2, FR-SCOPE-01): the engine's scope-of-practice gate is deterministic, but the API
+   *  re-enforces its consequence — an out-of-scope case is never left below REFER, whatever the model returned. */
+  function enforceScope(result: TriageRecommendationResponseV1): void {
+    const rec = result.triage_recommendation;
+    if (rec.within_scope === false) {
+      const out = applyUrgencyFloor(rec.urgency_level, "REFER" as UrgencyLevel);
+      if (urgencyRank(out.urgency) > urgencyRank(rec.urgency_level)) {
+        rec.urgency_level = out.urgency; rec.urgency_source = out.source; rec.traffic_light = trafficLightFor(out.urgency);
+      }
+    }
+  }
+
   /** Engine down but a deterministic red flag fired: still return an emergency result (TC-SAF-04). */
   async function ruleOnly(text: string, lang: LanguageSetting, reqId: string, age?: AgeInfo): Promise<TriageRecommendationResponseV1 | null> {
     try {
@@ -87,6 +100,8 @@ export function makeTurnService(d: Deps) {
     const orgId = consultation.organizationId;
     const reqId = String(req.id);
     const lang = lowerSetting(consultation.languageSetting);
+    // The acting worker's cadre drives the scope-of-practice gate; null for non-CHW roles (no gating).
+    const actorCadre = ((await db.user.findUnique({ where: { id: req.auth!.userId }, select: { cadre: true } }))?.cadre ?? null) as Cadre | null;
 
     // 1) Idempotency (TC-CON-02)
     let userChat = await db.chat.findFirst({ where: { organizationId: orgId, consultationId: consultation.id, clientMsgId: input.clientMsgId, sender: "USER" } });
@@ -120,6 +135,7 @@ export function makeTurnService(d: Deps) {
     const turnReq: TurnRequest = {
       text: input.text, language_setting: lang, history, patient_context: toEngineContext(consultation.patient),
       document_snippets: toSnippets(docs, consultation.mode === "TRIAGE" ? 800 : 1000), manual_context: input.manualContext ?? null,
+      cadre: actorCadre,
     };
     const started = Date.now();
     d.events.emitToRoom(consultation.id, "processing", { clientMsgId: input.clientMsgId, stage: "GENERATE" });
@@ -128,6 +144,8 @@ export function makeTurnService(d: Deps) {
     let data: Prisma.ChatCreateInput | Record<string, unknown>;
     let denorm: { urgencyLevel?: UrgencyLevel; trafficLight?: "GREEN" | "AMBER" | "RED"; urgencySource?: "LLM" | "RULE" | "BOTH"; dominantLanguage?: string | null } = {};
     let meta: { llmModel?: string; promptVersion?: string; kbVersion?: string } = {};
+    let scopeInfo: { within?: boolean | null; escalateTo?: string | null } = {};
+    let usage: AiUsage | undefined;                                       // NFR-14: model cost of this turn, from the engine
     // Per-organisation daily AI cap (shared across instances): a runaway client or a stolen login cannot run up the AI bill.
     // Over the cap the model is not called; a triage with a red flag still gets the deterministic rule-only answer below.
     const overCap = (await d.quota.hit(dayKey(`org-ai:${orgId}`), 86_400_000)) > d.cfg.ORG_DAILY_AI_TURNS;
@@ -136,18 +154,23 @@ export function makeTurnService(d: Deps) {
       if (consultation.mode === "TRIAGE") {
         const allText = [input.text, input.manualContext ?? "", ...history.filter((h) => h.role === "user").map((h) => h.text)].join(" . ");
         const out = await engine.triageTurn(turnReq, reqId);
+        usage = out.usage;
         if (out.status === "ASKING") {
-          data = { triageData: json(out) };
+          const { usage: _u, ...asking } = out;                          // cost lives in its own columns, not in the stored message
+          data = { triageData: json(asking) };
         } else {
           const result = await enforceFloor(out.result, allText, lang, reqId, ageOf(consultation.patient));
+          enforceScope(result);
           const rec = result.triage_recommendation;
+          scopeInfo = { within: rec.within_scope ?? null, escalateTo: rec.escalate_to_cadre ?? null };
           data = { triageData: json({ status: "COMPLETE", result }) };
           denorm = { urgencyLevel: rec.urgency_level, trafficLight: rec.traffic_light, urgencySource: rec.urgency_source, dominantLanguage: result.language };
           const m = result.meta as { models?: { recommend?: string }; promptVersion?: string; kbVersion?: string } | undefined;
           meta = { llmModel: m?.models?.recommend, promptVersion: m?.promptVersion, kbVersion: m?.kbVersion };
         }
       } else {
-        const out: ClinicalSupportResponseV1 = await engine.clinicalTurn(turnReq, reqId);
+        const { usage: u, ...out }: ClinicalSupportResponseV1 = await engine.clinicalTurn(turnReq, reqId);
+        usage = u;
         data = { clinicalData: json(out) };
         const m = out.meta as { models?: { support?: string }; promptVersion?: string; kbVersion?: string } | undefined;
         meta = { llmModel: m?.models?.support, promptVersion: m?.promptVersion, kbVersion: m?.kbVersion };
@@ -171,10 +194,13 @@ export function makeTurnService(d: Deps) {
         urgencyLevel: denorm.urgencyLevel, trafficLight: denorm.trafficLight, urgencySource: denorm.urgencySource,
         dominantLanguage: toDbLang(denorm.dominantLanguage ?? undefined) ?? undefined,
         llmModel: meta.llmModel, promptVersion: meta.promptVersion, kbVersion: meta.kbVersion, engineLatencyMs: Date.now() - started,
+        ...(usage ? { aiInputTokens: usage.inputTokens, aiOutputTokens: usage.outputTokens, aiCostMicroUsd: Math.round(usage.costUsd * 1_000_000) } : {}),
       },
     });
+    if (usage) d.metrics.aiUsage(consultation.mode === "TRIAGE" ? "chw_triage" : "clinical", usage);
+    if (consultation.mode === "TRIAGE" && denorm.urgencyLevel) d.metrics.triageCompleted("chw_triage");
     await db.consultation.update({ where: { id: consultation.id, organizationId: orgId }, data: { updatedAt: new Date() } });
-    await audit(req, { action: "ai.turn", organizationId: orgId, entityType: "consultation", entityId: consultation.id, metadata: { mode: consultation.mode, urgency: denorm.urgencyLevel ?? null, latencyMs: Date.now() - started, source: denorm.urgencySource ?? null } });
+    await audit(req, { action: "ai.turn", organizationId: orgId, entityType: "consultation", entityId: consultation.id, metadata: { mode: consultation.mode, urgency: denorm.urgencyLevel ?? null, latencyMs: Date.now() - started, source: denorm.urgencySource ?? null, cadre: actorCadre, withinScope: scopeInfo.within ?? null, escalateTo: scopeInfo.escalateTo ?? null } });
     d.events.emitToRoom(consultation.id, "response", { chat: systemChat });
     return { userChat, systemChat, replay: false };
   }
