@@ -128,6 +128,7 @@ model Patient {
   consentRecordedAt     DateTime?
   consentRecordedById   String?      @db.Uuid
   consentRecordedByName String?
+  consentVersion        String?      // consent-notice version in force when consent was captured (NDPA, docs/08 §9)
   isActive              Boolean      @default(true)
   createdAt             DateTime     @default(now())
   updatedAt             DateTime     @updatedAt

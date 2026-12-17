@@ -9,6 +9,7 @@ export const PERMISSIONS = [
   "consultations.escalate", "messages.review", "messages.flag",
   "reports.generate", "admin.audit.read", "admin.stats.read",
   "review.queue.read", "review.queue.resolve",
+  "patients.export", "patients.erase",   // NDPA data-subject rights (docs/08 §7.4)
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -22,9 +23,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, ReadonlySet<Permission>> = {
     "org.read", "org.update", "users.list", "users.invite", "users.manage",
     "patients.create", "patients.update", "patients.read", "documents.upload", "documents.read",
     "consultations.read.metadata", "messages.flag", "reports.generate", "admin.audit.read", "admin.stats.read",
+    "patients.export", "patients.erase",   // the org admin fulfils data-subject requests (access/portability + erasure)
   ]),
   CLINICIAN: new Set<Permission>([
     ...CLINICAL_COMMON, "users.list", "consultations.create.triage", "consultations.create.clinical", "messages.review",
+    "patients.export",   // a clinician can produce a patient's data-access export
     "review.queue.read", "review.queue.resolve",   // flags are clinical content, so only clinicians work the queue (FR-ADM-04)
   ]),
   CHW: new Set<Permission>([...CLINICAL_COMMON, "consultations.create.triage"]),

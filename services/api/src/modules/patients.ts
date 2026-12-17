@@ -22,6 +22,7 @@ const PatientBody = z.object({
 }).strict();
 
 const ALLOWED_DOC_MIME = new Set(["application/pdf", "image/jpeg", "image/png"]);
+const CONSENT_VERSION = "ndpa-2026-12";   // bump when the consent notice (purpose/lawful basis) changes
 
 export function patientRoutes(d: Deps): Router {
   const r = Router();
@@ -39,7 +40,7 @@ export function patientRoutes(d: Deps): Router {
     });
     const who = b.consentDataUse ? await db.user.findFirst({ where: { id: req.auth!.userId, organizationId: req.auth!.orgId }, select: { firstName: true, lastName: true } }) : null;
     const p = await db.patient.create({
-      data: { ...b, organizationId: req.auth!.orgId, consentRecordedAt: b.consentDataUse ? new Date() : null, consentRecordedById: b.consentDataUse ? req.auth!.userId : null, consentRecordedByName: who ? `${who.firstName} ${who.lastName}` : null },
+      data: { ...b, organizationId: req.auth!.orgId, consentRecordedAt: b.consentDataUse ? new Date() : null, consentRecordedById: b.consentDataUse ? req.auth!.userId : null, consentRecordedByName: who ? `${who.firstName} ${who.lastName}` : null, consentVersion: b.consentDataUse ? CONSENT_VERSION : null },
     });
     await audit(req, { action: "patient.create", entityType: "patient", entityId: p.id });
     res.status(201).json({ ...view(p), warnings: dup.length ? [{ code: "POSSIBLE_DUPLICATE", patientIds: dup.map((x) => x.id) }] : [] });
@@ -54,7 +55,7 @@ export function patientRoutes(d: Deps): Router {
     const who = dataUse ? await db.user.findFirst({ where: { id: req.auth!.userId, organizationId: req.auth!.orgId }, select: { firstName: true, lastName: true } }) : null;
     const p = await db.patient.update({
       where: { id: existing.id, organizationId: req.auth!.orgId },
-      data: { consentDataUse: dataUse, consentRecordedAt: dataUse ? new Date() : null, consentRecordedById: dataUse ? req.auth!.userId : null, consentRecordedByName: who ? `${who.firstName} ${who.lastName}` : null },
+      data: { consentDataUse: dataUse, consentRecordedAt: dataUse ? new Date() : null, consentRecordedById: dataUse ? req.auth!.userId : null, consentRecordedByName: who ? `${who.firstName} ${who.lastName}` : null, consentVersion: dataUse ? CONSENT_VERSION : null },
     });
     await audit(req, { action: dataUse ? "patient.consent.record" : "patient.consent.withdraw", entityType: "patient", entityId: p.id });
     res.json(view(p));
@@ -132,6 +133,52 @@ export function patientRoutes(d: Deps): Router {
     const items = await db.patientDocument.findMany({ where: { organizationId: req.auth!.orgId, patientId: (req.params.id as string) }, orderBy: { uploadedAt: "desc" } });
     await audit(req, { action: "document.list", entityType: "patient", entityId: (req.params.id as string) });
     res.json({ items: items.map(({ extractedText, storageKey, ...rest }) => ({ ...rest, hasText: !!extractedText })) });
+  }));
+
+  // ── Data-subject rights (NDPA 2023, docs/08 §7.4) ──
+  /** Right of access + portability (FR-PAT-09): the patient's full record as a machine-readable JSON bundle.
+   *  Document blobs are not inlined; their metadata is, so the export stays reviewable and is not itself a data dump. */
+  r.get("/patients/:id/export", a, mw.requirePerm("patients.export"), validate({ params: idParam }), asyncHandler(async (req, res) => {
+    const orgId = req.auth!.orgId;
+    const p = await db.patient.findFirst({ where: { id: (req.params.id as string), organizationId: orgId } });
+    if (!p) throw notFound("Patient");
+    const consultations = await db.consultation.findMany({
+      where: { organizationId: orgId, patientId: p.id }, orderBy: { createdAt: "asc" },
+      include: { messages: { where: { organizationId: orgId }, orderBy: { createdAt: "asc" } } },
+    });
+    const documents = await db.patientDocument.findMany({ where: { organizationId: orgId, patientId: p.id }, orderBy: { uploadedAt: "asc" } });
+    await audit(req, { action: "patient.export", entityType: "patient", entityId: p.id, metadata: { consultations: consultations.length, documents: documents.length } });
+    const bundle = {
+      generatedAt: new Date().toISOString(),
+      right: "access_and_portability",
+      patient: p,
+      consultations,
+      documents: documents.map(({ storageKey, extractedText, ...rest }) => ({ ...rest, hasExtractedText: !!extractedText })),
+    };
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Content-Disposition", `attachment; filename="patient-${p.id}-export.json"`);
+    res.status(200).send(JSON.stringify(bundle, null, 2));
+  }));
+
+  /** Right to erasure (FR-PAT-09): irreversibly delete the patient and all derived records. Document blobs go first
+   *  (external, irreversible), then the DB rows in one transaction; cascades clear chats, flags and document rows.
+   *  The audit trail keeps only identifiers and counts — never the erased content (docs/08 §7.4). */
+  r.delete("/patients/:id", a, mw.csrf, mw.requirePerm("patients.erase"), validate({ params: idParam }), asyncHandler(async (req, res) => {
+    const orgId = req.auth!.orgId;
+    const p = await db.patient.findFirst({ where: { id: (req.params.id as string), organizationId: orgId }, select: { id: true } });
+    if (!p) throw notFound("Patient");
+    const docs = await db.patientDocument.findMany({ where: { organizationId: orgId, patientId: p.id }, select: { storageKey: true } });
+    for (const doc of docs) {
+      try { await storage.delete(doc.storageKey); }
+      catch (e) { d.log.warn({ err: (e as Error).message, key: doc.storageKey }, "erase: document blob delete failed"); }
+    }
+    const counts = await db.$transaction(async (tx) => {
+      const cons = await tx.consultation.deleteMany({ where: { organizationId: orgId, patientId: p.id } });   // cascades chats → review flags
+      await tx.patient.delete({ where: { id: p.id, organizationId: orgId } });                                 // cascades patient documents
+      return { consultations: cons.count, documents: docs.length };
+    });
+    await audit(req, { action: "patient.erase", entityType: "patient", entityId: p.id, metadata: { right: "erasure", ...counts } });
+    res.status(204).end();
   }));
 
   r.delete("/documents/:id", a, mw.csrf, mw.requirePerm("documents.upload"), validate({ params: idParam }), asyncHandler(async (req, res) => {
