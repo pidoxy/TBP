@@ -11,6 +11,7 @@ import type { Jobs } from "./lib/jobs";
 import type { Events } from "./lib/events";
 import type { Quota } from "./lib/quota";
 import type { Metrics } from "./lib/metrics";
+import type { HumanCheck } from "./lib/human";
 
 /** Everything a module needs, injected once at startup (and replaced with fakes in tests). */
 export interface Deps {
@@ -28,4 +29,5 @@ export interface Deps {
   events: Events;
   quota: Quota;           // shared counters (rate limits, daily AI caps) in Postgres
   metrics: Metrics;       // Prometheus counters/histograms (GET /metrics)
+  human: HumanCheck;      // public-triage bot protection (Turnstile → short-lived pass)
 }

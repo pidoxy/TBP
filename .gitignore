@@ -78,3 +78,22 @@ tmp/vercel/
 .secrets/
 .service.yaml
 .last-tag
+deploy/monitoring/local-metrics-token
+# Triage safety benchmark: case files and hidden splits never go in the repository (eval/safety/PROTOCOL.md §5)
+eval/safety/data/
+eval/safety/runs/
+eval/safety/**/hidden*.jsonl
+
+# --- Scratch, generated output and legacy root leftovers (never commit) ---
+/tmp/
+/output/
+/assets/
+/public/
+/styles/
+/next.config.mjs
+/postcss.config.mjs
+/jsconfig.json
+/data/example.js
+/.cursor/
+/sync-folders.sh
+tmp_*.png

@@ -56,6 +56,7 @@ jobs:
         run: |
           python -m unittest discover -s tests/safety -t . -v
           python -m pytest tests/v1 tests/kb -q    # kb: build determinism, retrieval floors (summary index), dose guard
+          python -m pytest ../../eval/safety/test_bench.py -q    # triage safety benchmark tool: statistics, split, lock
       - name: Retrieval eval (summary-only index; full-text floors run locally where raw extracts exist)
         working-directory: services/engine
         run: |
@@ -85,6 +86,7 @@ jobs:
           npx tsc --noEmit
           npx vitest run
           npx next build
+          node scripts/check-bundle.mjs
         env: { NEXT_PUBLIC_API_URL: "http://localhost:4000", NEXT_PUBLIC_WEBSOCKET_URL: "http://localhost:4000" }
 
   e2e:

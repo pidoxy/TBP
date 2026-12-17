@@ -2,9 +2,10 @@
  * It caches: the static /emergency page, the HTML shells of /app (patients) and /app/sync, and Next's immutable /_next/static
  * files. Those pages are static and load all data in the browser, so their HTML holds no patient data. It never caches API
  * responses or any other page, and it only handles same-origin GET requests. */
-const CACHE = 'aid-static-v2';
+const CACHE = 'aid-static-v3';
 const GUIDE = '/emergency';
 const SHELLS = [GUIDE, '/app', '/app/sync'];
+const ASSETS = ['/fonts/poppins-400-latin.woff2', '/fonts/poppins-500-latin.woff2', '/fonts/poppins-600-latin.woff2', '/fonts/inter-latin.woff2', '/fonts/inter-dotbelow.woff2', '/fonts/inter-ext.woff2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -19,6 +20,7 @@ self.addEventListener('install', (event) => {
         await Promise.all(assets.map((u) => cache.add(u).catch(() => undefined)));   // a missing asset must not block install
       } catch { /* the guidance page still installs if a shell cannot be fetched */ }
     }
+    await Promise.all(ASSETS.map((u) => cache.add(u).catch(() => undefined)));
     await self.skipWaiting();
   })());
 });
@@ -36,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_next/static/')) {
+  if (url.pathname.startsWith('/_next/static/') || ASSETS.includes(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(req);

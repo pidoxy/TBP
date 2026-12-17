@@ -11,8 +11,7 @@ test.describe("consultation (health worker)", () => {
     await expect(page).toHaveURL(/\/app\/consultations\//);
 
     await expect(page.getByRole("heading", { name: "What is wrong today?" })).toBeVisible();
-    await page.getByRole("button", { name: "Type" }).click();
-    await page.getByPlaceholder("Describe the symptoms…").fill("cough");
+    await page.getByLabel("Describe the symptoms…").fill("cough");
     await page.getByRole("button", { name: "Send" }).click();
 
     await expect(page.getByText("How long have you had these symptoms?").last()).toBeVisible();
@@ -21,7 +20,7 @@ test.describe("consultation (health worker)", () => {
     const result = page.getByRole("region", { name: /^Urgency:/ });
     await expect(result).toBeVisible();
     await expect(result.getByText("AI draft — not yet reviewed")).toBeVisible();
-    await expect(result.getByRole("button", { name: "Listen to this result" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Listen to this result" })).toBeVisible();
 
     await page.getByRole("button", { name: "More options" }).click();
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download report (PDF)" }).click()]);
@@ -36,8 +35,7 @@ test.describe("consultation (health worker)", () => {
     await page.getByRole("button", { name: "Start triage" }).click();
     await page.getByLabel("Language", { exact: true }).selectOption("PCM");
     await page.getByRole("button", { name: "Create" }).click();
-    await page.getByRole("button", { name: "Type" }).click();
-    await page.getByPlaceholder("Describe the symptoms…").fill("abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning");
+    await page.getByLabel("Describe the symptoms…").fill("abeg my pikin no fit breathe well, ya yi zazzabi kuma chest dey pull in since morning");
     await page.getByRole("button", { name: "Send" }).click();
 
     const result = page.getByRole("region", { name: /Urgency: Act now/ });
@@ -66,7 +64,7 @@ test.describe("consultation (health worker)", () => {
     await page.getByRole("button", { name: "Speak" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Microphone access was blocked" })).toBeVisible();
     await page.getByRole("button", { name: "Type instead" }).click();
-    await expect(page.getByPlaceholder("Describe the symptoms…")).toBeVisible();
+    await expect(page.getByLabel("Describe the symptoms…")).toBeVisible();
   });
 
   test("voice: the transcript is editable before it is sent, and the message says it was spoken", async ({ page }) => {
@@ -74,7 +72,7 @@ test.describe("consultation (health worker)", () => {
     const c = await api(page, "POST", "/consultations", { patientId: pid, mode: "TRIAGE", languageSetting: "PCM" });
     await page.route("**/consultations/*/audio", (route) => route.fulfill({ json: { transcript: "mama no dey well, ta yi zazzabi", asr: { provider: "sahara", model: "m", latencyMs: 1800, fallbackUsed: false } } }));
     await page.goto(`/app/consultations/${c.id}`);
-    await page.getByRole("button", { name: "Speak" }).click();
+    await page.getByRole("button", { name: /Use audio/ }).click();
     await expect(page.getByRole("group", { name: "Recording" })).toBeVisible();
     await page.waitForTimeout(1200);
     await page.getByRole("button", { name: "Stop" }).click();

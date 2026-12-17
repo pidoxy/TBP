@@ -93,11 +93,42 @@ ui,result.showLess,Show less,Fi díẹ̀ hàn,,,
 ui,result.warnTitle,Warning signs found,Àwọn àmì ewu tí a rí,,,
 ui,result.source,Source,Orísun,,,
 ui,result.guidanceOnly,Guidance only. Confirm with a qualified health worker.,Ìtọ́sọ́nà nìkan ni. Jẹ́rìí sí pẹ̀lú òṣìṣẹ́ ìlera tó kúnjú ìwọ̀n.,,,
+ui,pub.title,Check symptoms,Ṣàyẹ̀wò àwọn àmì àìsàn,,,
+ui,pub.disclaimer.title,Before you start,Kí o tó bẹ̀rẹ̀,,,
+ui,pub.disclaimer.body,"AidCare gives guidance, not a diagnosis. It cannot replace a health worker. If someone is very sick, not breathing well, bleeding badly or not waking up, call 112 now.","AidCare ń fúnni ní ìmọ̀ràn, kìí ṣe ìwádìí àìsàn. Kò lè rọ́pò oníṣẹ́ ìlera. Tí ẹnìkan bá ṣàìsàn gidigidi, kò mí dáadáa, ń ṣẹ̀jẹ̀ púpọ̀ tàbí kò jí, pe 112 nísinsin yìí.",,,
+ui,pub.disclaimer.ok,I understand,Mo ti ní òye,,,
+ui,pub.lang.title,Choose your language,Yan èdè rẹ,,,
+ui,pub.lang.mixed,Mixed — I mix languages,Àdàlú — Mo ń da èdè pọ̀,,,
+ui,pub.ask.title,What is wrong?,Kí ni ó ń ṣe ọ́?,,,
+ui,pub.ask.hint,Say it in your own words. You can mix languages.,Sọ ọ́ ní ọ̀rọ̀ ara rẹ. O lè da èdè pọ̀.,,,
+ui,pub.continue,Continue,Tẹ̀síwájú,,,
+ui,pub.answer.title,One more question,Ìbéèrè kan síi,,,
+ui,pub.level.EMERGENCY,Emergency,Pàjáwìrì,,,
+ui,pub.level.URGENT,Urgent,Kánjúkánjú,,,
+ui,pub.level.MONITOR,Keep watch,Máa ṣọ́ra,,,
+ui,pub.call,Call 112,Pe 112,,,
+ui,pub.again,Start again,Bẹ̀rẹ̀ lẹ́ẹ̀kan síi,,,
+ui,pub.share,Share,Pín,,,
+ui,pub.privacy,We do not save what you type. It is processed by AI services to give guidance.,A kò fi ohun tí o kọ pamọ́. Àwọn iṣẹ́ AI ló ń ṣe é láti fúnni ní ìmọ̀ràn.,,,
+ui,pub.error,"We could not check this now. If it is an emergency, call 112.","A kò lè ṣàyẹ̀wò báyìí. Tí ó bá jẹ́ pàjáwìrì, pe 112.",,,
+ui,pub.footer,Guidance only — not a diagnosis.,Ìmọ̀ràn nìkan ni — kìí ṣe ìwádìí àìsàn.,,,
+ui,side.recent,Recent consultations,Àwọn ìjíròrò àìpẹ́,,,
+ui,side.menu,Menu,Àkójọ,,,
+ui,start.audio,Use audio,Lo ohùn,,,
+ui,start.audioSub,Let us listen and extract key points,"A ó gbọ́, a ó sì mú kókó ọ̀rọ̀ jáde",,,
+ui,start.upload,Upload media,Fi fáìlì ránṣẹ́,,,
+ui,start.uploadSub,Add lab results or a photo of a record,Fi èsì àyẹ̀wò tàbí fọ́tò àkọsílẹ̀ kún un,,,
+ui,start.uploadFailed,The file could not be added. Try again.,Fáìlì náà kò wọlé. Tún gbìyànjú.,,,
+ui,start.listening,AidCare is listening…,AidCare ń gbọ́…,,,
+ui,start.pdf,Download as PDF,Gbà á sílẹ̀ bí PDF,,,
+ui,panel.title,Summary,Àkópọ̀,,,
+ui,panel.reported,Reported so far,Ohun tí a ti sọ,,,
+ui,panel.nothing,What you say or type will be listed here.,Ohun tí o bá sọ tàbí tẹ̀ yóò hàn níbí.,,,
 safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Eyi le jẹ pajawiri. Lọ si ile-iwosan to sunmọ ọ lẹsẹkẹsẹ. Má duro.,,,STATIC safety text — highest priority
 safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Jọwọ lọ rii oṣiṣẹ ilera tabi ile-iwosan laipẹ.,,,STATIC safety text — highest priority
 safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,Igba wo ni o ti n ni awọn ami wọnyi?,,,STATIC safety text — highest priority
 safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,Bawo ni o ṣe le to? Ṣe o n buru si i?,,,STATIC safety text — highest priority
-safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Ṣe awọn ami miiran wa, bii iba, eebi tabi iṣoro mimi?",,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Do you have other signs, like fever, vomiting or trouble breathing?","Ṣe awọn ami miiran wa, bii iba, eebi tabi iṣoro mimi?",,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Eyi dabi ọrọ déédé.,,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Máa ṣọ́ ọ, kí o tún yẹ̀ ẹ́ wò tí ó bá burú sí i.",,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Jọwọ gbé aláìsàn lọ sí ilé-ìwòsàn láìpẹ́.,,,STATIC safety text — highest priority

@@ -1,0 +1,87 @@
+# Prometheus alert rules for AidCare Core (NFR-09, docs/11 §7). Only uses metrics the API exports today at GET /metrics
+# (services/api/src/lib/metrics.ts); services/api/test/alerts.test.ts fails if a rule names a metric that does not exist.
+# Load with prometheus.yml in this folder (or import into Grafana Cloud / any Prometheus-compatible alert manager).
+groups:
+  - name: aidcare-availability
+    rules:
+      - alert: AidCareApiDown
+        expr: up{job="aidcare-api"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "API not scraped for 2 minutes", runbook: "docs/11 §10 Deploy / rollback" }
+      - alert: AidCareNotReady
+        expr: probe_success{job="aidcare-ready"} == 0
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "/api/v1/ready failing (database, engine, knowledge base or job backlog)", runbook: "docs/11 §10 Engine not ready" }
+      - alert: AidCareRestartLoop
+        expr: resets(aidcare_process_uptime_seconds[30m]) > 3
+        labels: { severity: ticket }
+        annotations: { summary: "API instance restarted more than 3 times in 30 minutes" }
+
+  - name: aidcare-errors
+    rules:
+      - alert: AidCareHigh5xxRate
+        expr: |
+          sum(rate(aidcare_http_request_duration_ms_count{status="5xx"}[5m]))
+            / clamp_min(sum(rate(aidcare_http_request_duration_ms_count[5m])), 1e-9) > 0.02
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "More than 2% of API requests fail with 5xx" }
+      - alert: AidCareAsrErrorRate
+        expr: |
+          sum(rate(aidcare_engine_call_duration_ms_count{op="asr",outcome="error"}[5m]))
+            / clamp_min(sum(rate(aidcare_engine_call_duration_ms_count{op="asr"}[5m])), 1e-9) > 0.10
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "Voice transcription failing for more than 10% of clips", runbook: "docs/11 §10 ASR provider outage" }
+      - alert: AidCareTriageErrorRate
+        expr: |
+          sum(rate(aidcare_engine_call_duration_ms_count{op=~"triageTurn|clinicalTurn",outcome="error"}[10m]))
+            / clamp_min(sum(rate(aidcare_engine_call_duration_ms_count{op=~"triageTurn|clinicalTurn"}[10m])), 1e-9) > 0.05
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "More than 5% of AI turns fail (users get rule-only answers)", runbook: "docs/11 §10 LLM provider outage" }
+      - alert: AidCareJobsFailing
+        expr: increase(aidcare_job_duration_ms_count{outcome="failed"}[1h]) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "A background job ({{ $labels.job }}) failed for good in the last hour" }
+
+  - name: aidcare-latency
+    rules:
+      - alert: AidCareSlowTriage
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(aidcare_engine_call_duration_ms_bucket{op="triageTurn"}[10m]))) > 15000
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "Triage turn p95 over 15 s (NFR-01)" }
+      - alert: AidCareSlowApi
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(aidcare_http_request_duration_ms_bucket{route!~"/consultations/:id/turns|/consultations/:id/audio|/public/triage|/public/asr"}[10m]))) > 1000
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "Non-AI API requests p95 over 1 s" }
+
+  - name: aidcare-abuse
+    rules:
+      - alert: AidCarePublicTriageSpike
+        expr: sum(rate(aidcare_http_request_duration_ms_count{route="/public/triage"}[15m])) * 86400 > 3000
+        for: 15m
+        labels: { severity: ticket }
+        annotations: { summary: "Public triage on course to pass the daily spend cap (PUBLIC_TRIAGE_DAILY_CAP)", runbook: "docs/11 §10 Public endpoint abuse" }
+
+  - name: aidcare-cost
+    rules:
+      # NFR-14. 0.005 = TRIAGE_COST_BUDGET_USD (keep the two in step). Model cost only; voice and read-aloud are priced in docs/17.
+      - alert: AidCareTriageCostOverBudget
+        expr: |
+          sum(increase(aidcare_ai_cost_usd_total{kind=~"chw_triage|public_triage"}[6h]))
+            / clamp_min(sum(increase(aidcare_triage_completed_total[6h])), 1) > 0.005
+          and sum(increase(aidcare_triage_completed_total[6h])) > 20
+        for: 30m
+        labels: { severity: ticket }
+        annotations: { summary: "Model cost per completed triage over budget for 6 h (check the model in use, prompt size, follow-up count)", runbook: "docs/17 §2" }
+      - alert: AidCareAiSpendSpike
+        expr: sum(increase(aidcare_ai_cost_usd_total[1h])) > 5
+        labels: { severity: ticket }
+        annotations: { summary: "More than $5 of model spend in the last hour (about 2,000 triages): check for abuse or a retry loop" }

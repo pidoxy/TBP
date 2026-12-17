@@ -1,7 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
-import type { LanguageSetting } from "@aidcare/contracts";
+import type { AiUsage, LanguageSetting } from "@aidcare/contracts";
 import type { Deps } from "../deps";
 import { AppError, asyncHandler } from "../lib/errors";
 import { validate } from "../lib/validate";
@@ -22,7 +22,7 @@ const Body = z.object({
 
 export function publicRoutes(d: Deps): Router {
   const r = Router();
-  const { cfg, engine, log, quota } = d;
+  const { cfg, engine, log, quota, human } = d;
   // Both limits live in Postgres (lib/quota.ts) so they hold across every API instance — an in-memory counter is per instance.
   const perIp = async (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
     if (!cfg.RATE_LIMIT_ENABLED) return next();
@@ -35,15 +35,41 @@ export function publicRoutes(d: Deps): Router {
       next();
     } catch (e) { next(e); }
   };
-  const underCap = async () => (await quota.hit(dayKey("pub:ai"), 86_400_000)) <= cfg.PUBLIC_TRIAGE_DAILY_CAP;
+  // Two daily caps: anonymous AI turns, and (optional) dollars spent on them, counted in micro-dollars from the engine's usage report.
+  const underCap = async () => {
+    if (cfg.PUBLIC_DAILY_AI_USD && (await quota.peek(dayKey("pub:ai-cost"), 86_400_000)) >= cfg.PUBLIC_DAILY_AI_USD * 1_000_000) return false;
+    return (await quota.hit(dayKey("pub:ai"), 86_400_000)) <= cfg.PUBLIC_TRIAGE_DAILY_CAP;
+  };
+  const spent = async (u: AiUsage | undefined) => {
+    if (!u) return;
+    d.metrics.aiUsage("public_triage", u);
+    if (u.costUsd > 0) await quota.hit(dayKey("pub:ai-cost"), 86_400_000, u.costUsd * 1_000_000).catch(() => undefined);
+  };
+  const enabledOnly = (_q: import("express").Request, _s: import("express").Response, n: import("express").NextFunction) => (cfg.PUBLIC_TRIAGE_ENABLED ? n() : n(new AppError("NOT_FOUND", "Not available")));
+  const isHuman = (req: import("express").Request) => human.checkPass(req.header("x-human-pass") ?? undefined);
+  const humanRequired = () => new AppError("FORBIDDEN", "Please confirm you are a person, then try again. If this is an emergency, call 112.", [{ path: "x-human-pass", issue: "required" }]);
 
-  r.post("/public/triage", (_q, _s, n) => (cfg.PUBLIC_TRIAGE_ENABLED ? n() : n(new AppError("NOT_FOUND", "Not available"))), perIp, validate({ body: Body }), asyncHandler(async (req, res) => {
+  /** Bot protection (FR-PUB-04, lib/human.ts): swap one Turnstile token for a short-lived pass. 404 when protection is off. */
+  r.post("/public/human", enabledOnly, perIp, validate({ body: z.object({ token: z.string().min(1).max(2048) }).strict() }), asyncHandler(async (req, res) => {
+    if (!human.enabled) throw new AppError("NOT_FOUND", "Not available");
+    if (!(await human.verifyToken((req.body as { token: string }).token, req.ip))) throw new AppError("FORBIDDEN", "We could not confirm you are a person. Please try again. If this is an emergency, call 112.");
+    res.json(human.issuePass());
+  }));
+
+  r.post("/public/triage", enabledOnly, perIp, validate({ body: Body }), asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof Body>;
     if (b.language === "MIXED" && !cfg.ENABLE_MIXED_LANGUAGE) throw new AppError("VALIDATION_FAILED", "Mixed language is not available yet; choose one language");
     const reqId = String(req.id);
     const setting = b.language.toLowerCase() as LanguageSetting;
     const allText = [b.text, ...b.history.filter((h) => h.role === "user").map((h) => h.text)].join(" . ");
     const floorOf = async () => { try { return await engine.safetyCheck(allText, setting, reqId); } catch { return null; } };
+
+    if (!isHuman(req)) {
+      // No valid pass: the AI is not called, but a red flag still gets the deterministic answer. Emergencies are never turned away.
+      const s = await floorOf();
+      if (s?.floor) return void res.json(ruleResult(s, setting));
+      throw humanRequired();
+    }
 
     if (!(await underCap())) {
       // Over the spend cap the AI is not called, but the deterministic safety net still answers: emergencies are never turned away.
@@ -53,6 +79,7 @@ export function publicRoutes(d: Deps): Router {
     }
     try {
       const out = await engine.triageTurn({ text: b.text, language_setting: setting, history: b.history, patient_context: null, document_snippets: [], manual_context: null, public: true }, reqId);
+      await spent(out.usage);
       if (out.status === "ASKING") { log.info({ kind: "public.triage", status: "ASKING" }, "public triage"); return void res.json({ status: "ASKING", nextQuestion: out.next_question, language: out.language }); }
       const view = out.result.public_view;
       if (!view) throw new AppError("ENGINE_UNAVAILABLE", "Engine returned no public view");
@@ -62,7 +89,8 @@ export function publicRoutes(d: Deps): Router {
         const lv: Level = s.floor === "EMERGENCY" ? "EMERGENCY" : "URGENT";
         if (RANK[lv] > RANK[level]) { level = lv; instruction = s.emergency_instruction?.[view.language] ?? s.emergency_instruction?.en ?? instruction; }
       }
-      log.info({ kind: "public.triage", status: "COMPLETE", level }, "public triage");
+      log.info({ kind: "public.triage", status: "COMPLETE", level, costUsd: out.usage?.costUsd }, "public triage");
+      d.metrics.triageCompleted("public_triage");
       res.json({ status: "COMPLETE", level, instruction, steps, language: view.language, callNumber: "112" });
     } catch (e) {
       const s = await floorOf();                                       // engine/AI down: a red flag still gets an answer
@@ -85,7 +113,7 @@ export function publicRoutes(d: Deps): Router {
       next();
     } catch (e) { next(e); }
   };
-  r.post("/public/asr", (_q, _s, n) => (cfg.PUBLIC_TRIAGE_ENABLED ? n() : n(new AppError("NOT_FOUND", "Not available"))), asrPerIp, audioUpload.single("audio"),
+  r.post("/public/asr", enabledOnly, (req, _s, n) => (isHuman(req) ? n() : n(humanRequired())), asrPerIp, audioUpload.single("audio"),
     validate({ body: z.object({ language: z.enum(LANGS) }).strict() }),
     asyncHandler(async (req, res) => {
       const lang = (req.body as { language: (typeof LANGS)[number] }).language;

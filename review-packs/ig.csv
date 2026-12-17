@@ -93,11 +93,42 @@ ui,result.showLess,Show less,Gosi obere,,,
 ui,result.warnTitle,Warning signs found,Ihe mgbaàmà ize ndụ achọtara,,,
 ui,result.source,Source,Isi mmalite,,,
 ui,result.guidanceOnly,Guidance only. Confirm with a qualified health worker.,Ntuziaka naanị. Jide n'aka na onye ọrụ ahụike nwere ọgụgụ isi.,,,
+ui,pub.title,Check symptoms,Lelee ihe ị na-ahụ,,,
+ui,pub.disclaimer.title,Before you start,Tupu ị malite,,,
+ui,pub.disclaimer.body,"AidCare gives guidance, not a diagnosis. It cannot replace a health worker. If someone is very sick, not breathing well, bleeding badly or not waking up, call 112 now.","AidCare na-enye nduzi, ọ bụghị nyocha ọrịa. Ọ pụghị iji onye ọrụ ahụike. Ọ bụrụ na mmadụ na-arịa ọrịa nke ukwuu, na-eku ume nke ọma, na-agbapụ ọbara nke ukwuu ma ọ bụ na-etetaghị, kpọọ 112 ugbu a.",,,
+ui,pub.disclaimer.ok,I understand,Aghọtara m,,,
+ui,pub.lang.title,Choose your language,Họrọ asụsụ gị,,,
+ui,pub.lang.mixed,Mixed — I mix languages,Agwakọtara — M na-agwakọta asụsụ,,,
+ui,pub.ask.title,What is wrong?,Gịnị bụ nsogbu?,,,
+ui,pub.ask.hint,Say it in your own words. You can mix languages.,Kwuo ya n’okwu nke gị. Ị nwere ike ịgwakọta asụsụ.,,,
+ui,pub.continue,Continue,Gaa n’ihu,,,
+ui,pub.answer.title,One more question,Otu ajụjụ ọzọ,,,
+ui,pub.level.EMERGENCY,Emergency,Ihe mberede,,,
+ui,pub.level.URGENT,Urgent,Ngwa ngwa,,,
+ui,pub.level.MONITOR,Keep watch,Na-eleba anya,,,
+ui,pub.call,Call 112,Kpọọ 112,,,
+ui,pub.again,Start again,Malite ọzọ,,,
+ui,pub.share,Share,Kekọrịta,,,
+ui,pub.privacy,We do not save what you type. It is processed by AI services to give guidance.,Anyị anaghị echekwa ihe ị dere. A na-ahazi ya site na ọrụ AI iji nye nduzi.,,,
+ui,pub.error,"We could not check this now. If it is an emergency, call 112.","Anyị enweghị ike ịlele ugbu a. Ọ bụrụ na ọ bụ ihe mberede, kpọọ 112.",,,
+ui,pub.footer,Guidance only — not a diagnosis.,Nduzi naanị — ọ bụghị nyocha ọrịa.,,,
+ui,side.recent,Recent consultations,Mkparịta ụka ndị na-adịbeghị anya,,,
+ui,side.menu,Menu,Menu,,,
+ui,start.audio,Use audio,Jiri olu,,,
+ui,start.audioSub,Let us listen and extract key points,Anyị ga-ege ntị wepụta isi ihe,,,
+ui,start.upload,Upload media,Bulite faịlụ,,,
+ui,start.uploadSub,Add lab results or a photo of a record,Tinye rịzọlt ule ma ọ bụ foto ndekọ,,,
+ui,start.uploadFailed,The file could not be added. Try again.,Faịlụ ahụ abanyeghị. Nwaa ọzọ.,,,
+ui,start.listening,AidCare is listening…,AidCare na-ege ntị…,,,
+ui,start.pdf,Download as PDF,Budata dịka PDF,,,
+ui,panel.title,Summary,Nchịkọta,,,
+ui,panel.reported,Reported so far,Ihe e kwuru ruo ugbu a,,,
+ui,panel.nothing,What you say or type will be listed here.,Ihe ị kwuru ma ọ bụ dee ga-apụta ebe a.,,,
 safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Nke a nwere ike ịbụ ihe mberede. Gaa ụlọ ọgwụ kacha nso ugbu a. Ekwela ka ọ chere.,,,STATIC safety text — highest priority
 safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Biko gaa hụ onye ọrụ ahụike ma ọ bụ gaa ụlọ ọgwụ n'oge na-adịghị anya.,,,STATIC safety text — highest priority
 safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,Kemgbe ole ka ị na-enwe ihe ndị a?,,,STATIC safety text — highest priority
 safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,Ọ siri ike ole? Ọ na-aka njọ?,,,STATIC safety text — highest priority
-safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Ị nwere ihe ndị ọzọ, dị ka ahụ ọkụ, ọgbụgbọ ma ọ bụ nsogbu iku ume?",,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Do you have other signs, like fever, vomiting or trouble breathing?","Ị nwere ihe ndị ọzọ, dị ka ahụ ọkụ, ọgbụgbọ ma ọ bụ nsogbu iku ume?",,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Nke a dị ka ihe nkịtị.,,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Na-ele anya, lelee ọzọ ma ọ bụrụ na ọ ka njọ.",,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Biko kpọga onye ọrịa n'ụlọ ọgwụ n'oge na-adịghị anya.,,,STATIC safety text — highest priority

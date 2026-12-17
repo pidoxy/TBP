@@ -1,26 +1,30 @@
-import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, MoreVertical, TriangleAlert, WifiOff } from 'lucide-react';
-import { DraftBanner, Splash } from '@/components/core/AppShell';
-import { Composer } from '@/components/core/Composer';
+import { FileText } from 'lucide-react';
+import { AppShell, Splash } from '@/components/core/AppShell';
+import { barCls, ChatPage, PersonCard, RightText } from '@/components/core/chat';
+import { Composer, Listening, StartCards } from '@/components/core/Composer';
 import { GuidedStep } from '@/components/core/GuidedStep';
-import { ReportActions } from '@/components/core/ReportActions';
+import { PersonIcon } from '@/components/core/icons';
+import { menuRow, ReportActions } from '@/components/core/ReportActions';
 import { ClinicalResult, TriageResult } from '@/components/core/results';
-import { Alert, Button, ErrorAlert, Field, Modal, Select, Spinner } from '@/components/core/ui';
+import { SpeakButton } from '@/components/core/SpeakButton';
+import { isResult, SummaryPanel } from '@/components/core/SummaryPanel';
+import { UrgencyWord } from '@/components/core/UrgencyBadge';
+import { Button, ErrorAlert, Field, Modal, pillCls, Select, Spinner, Textarea } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { languageOptions } from '@/lib/languages';
 import { useT } from '@/lib/lang';
-import type { Chat, Consultation, LanguageSetting, Page, Patient } from '@/lib/types';
+import type { Chat, Consultation, DocumentRow, LanguageSetting, Page, Patient } from '@/lib/types';
+import { takeDraft } from '@/lib/draft';
 import { useRoom } from '@/lib/useRoom';
 import { speech } from '@/lib/speechClient';
 import { readAutoplay, writeAutoplay } from '@/lib/autoplay';
-import type { VoiceResult } from '@/components/core/VoiceInput';
+import { useVoiceRecorder, type VoiceResult } from '@/components/core/VoiceInput';
 
 const newId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-const ageLabel = (dob: string) => { const d = new Date(dob); const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return `${Math.max(0, a)} y`; };
 
 interface Pending { clientMsgId: string; text: string; manualContext: string; voice?: VoiceResult['asr'] }
 
@@ -31,7 +35,25 @@ export default function ConsultationPage() {
   const [chats, setChats] = useState<Chat[]>([]); const [loadErr, setLoadErr] = useState<ApiError | null>(null);
   const [notes, setNotes] = useState(''); const [menu, setMenu] = useState(false); const [confirmEnd, setConfirmEnd] = useState(false);
   const [busy, setBusy] = useState<Pending | null>(null); const [failed, setFailed] = useState<{ p: Pending; msg: string } | null>(null); const [slow, setSlow] = useState(false);
-  const thread = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+
+  // What is being written. The recorder lives here so the whole page can show that AidCare is listening.
+  const [text, setText] = useState(''); useEffect(() => { const d = takeDraft(); if (d) setText(d); }, []); const [voice, setVoice] = useState<VoiceResult['asr'] | null>(null);
+  const v = useVoiceRecorder(id ?? '', (r) => { setText((x) => (x.trim() && !voice ? `${x.trim()} ${r.transcript}` : r.transcript)); setVoice(r.asr); });
+
+  // Files added here go to the patient record and are read for the next assessment (FR-PAT documents).
+  const [files, setFiles] = useState<DocumentRow[]>([]); const [uploading, setUploading] = useState(false); const [upErr, setUpErr] = useState<string | null>(null);
+  const reading = files.some((f) => f.status === 'QUEUED' || f.status === 'PROCESSING');
+  useEffect(() => {
+    if (!reading || !c) return;
+    const h = setInterval(() => void api.get<{ items: DocumentRow[] }>(`/patients/${c.patientId}/documents`).then((r) => setFiles((cur) => cur.map((f) => r.items.find((x) => x.id === f.id) ?? f)), () => undefined), 2000);
+    return () => clearInterval(h);
+  }, [reading, c]);
+  async function addFile(file: File) {
+    if (!c) return; setUploading(true); setUpErr(null);
+    try { const fd = new FormData(); fd.set('file', file); const d = await api.upload<{ documentId: string; status: DocumentRow['status'] }>(`/patients/${c.patientId}/documents`, fd); setFiles((x) => [...x, { id: d.documentId, status: d.status, originalFilename: file.name, mimeType: file.type, sizeBytes: file.size, hasText: false, uploadedAt: new Date().toISOString() }]); }
+    catch (e) { setUpErr(e instanceof ApiError ? e.message : t('start.uploadFailed')); } finally { setUploading(false); }
+  }
 
   const addChat = useCallback((chat: Chat) => setChats((prev) => {
     const i = prev.findIndex((x) => x.id === chat.id);
@@ -67,13 +89,12 @@ export default function ConsultationPage() {
 
   const { connected, paused } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
 
-  // A new result scrolls its top edge to 12 px below the header (so it is never under the composer); anything else scrolls to the end.
+  // A new result scrolls its top edge into view (never under the message bar); anything else scrolls to the end.
   const last = chats[chats.length - 1];
   useEffect(() => {
-    const el = thread.current; if (!el) return;
-    const isResult = !busy && last && last.sender !== 'USER' && ((last.triageData && last.triageData.status === 'COMPLETE') || last.clinicalData);
-    if (isResult) document.getElementById(`msg-${last.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    if (!last && !busy) return;
+    if (!busy && last && isResult(last)) document.getElementById(`msg-${last.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [chats.length, busy, last]);
   useEffect(() => { if (!busy) { setSlow(false); return; } const h = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(h); }, [busy]);
 
@@ -94,68 +115,73 @@ export default function ConsultationPage() {
 
   if (authLoading || !me) return <Splash />;
   const done = c?.status === 'COMPLETED'; const canChat = can('consultations.read.messages');
-  const meta = c && patient ? `${ageLabel(patient.dateOfBirth)} · ${patient.gender === 'FEMALE' ? 'F' : patient.gender === 'MALE' ? 'M' : '—'} · ${t(`consult.mode.${c.mode}` as never)} · ${t(`lang.${c.languageSetting}` as never)}` : '';
-  return (
-    <div className="flex h-dvh flex-col bg-canvas text-ink">
-      <Head><title>{`${patient ? `${patient.firstName} ${patient.lastName}` : t('nav.consultations')} · ${t('app.name')}`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /></Head>
-      <header className="z-20 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-1.5">
-        <Link href={patient ? `/app/patients/${patient.id}` : '/app'} aria-label={t('common.back')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><ChevronLeft size={26} aria-hidden="true" /></Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5"><span className="truncate text-[17px] font-semibold leading-tight">{patient ? `${patient.firstName} ${patient.lastName}` : '…'}</span>{c && canChat && <span aria-label={t(connected ? 'consult.live' : paused ? 'consult.paused' : 'consult.offline')} className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-ok-line' : paused ? 'bg-line-strong' : 'bg-refer'}`} />}</div>
-          <div className="truncate text-[13px] leading-tight text-muted">{meta}</div>
-        </div>
-        {patient?.allergies && <span className="hidden max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-full bg-act-tint px-2.5 py-1 text-[13px] font-semibold text-act-fg min-[360px]:inline-flex"><TriangleAlert size={13} aria-hidden="true" /><span className="truncate">{patient.allergies}</span></span>}
-        <button type="button" onClick={() => setMenu(true)} aria-label={t('consult.menu')} className="grid h-12 w-12 place-items-center rounded-md text-ink hover:bg-canvas"><MoreVertical size={22} aria-hidden="true" /></button>
-      </header>
-      <DraftBanner />
-      {c && canChat && !connected && !paused && <div role="status" className="flex shrink-0 items-center gap-2 bg-info-bg px-4 py-2 text-sm font-medium text-info-fg"><WifiOff size={16} aria-hidden="true" />{t('consult.offline')}</div>}
-      {c?.status === 'ESCALATED' && <div role="status" className="flex shrink-0 items-center gap-2 bg-refer-tint px-4 py-2 text-sm font-semibold text-refer-fg"><TriangleAlert size={16} aria-hidden="true" />{t('consult.escalated')}</div>}
+  const name = patient ? `${patient.firstName} ${patient.lastName}` : '';
+  const upload = can('documents.upload') ? (f: File) => void addFile(f) : undefined;
+  const listening = v.phase === 'recording'; const empty = chats.length === 0 && !busy && !failed;
+  const result = [...chats].reverse().find(isResult);
+  if (!c || !patient) return <AppShell title={t('nav.consultations')}>{loadErr ? <div className="p-6"><ErrorAlert error={loadErr} /></div> : <div className="flex flex-1 items-center justify-center text-brand-800"><Spinner /></div>}</AppShell>;
 
-      <ErrorAlert error={loadErr} />
-      {!c || !patient ? (!loadErr && <div className="flex flex-1 items-center justify-center text-brand-800"><Spinner /></div>) : (
-        <>
-          <div ref={thread} className="flex-1 overflow-y-auto"><div aria-live="polite" className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-3 px-3 py-3">
-            {chats.length === 0 && !busy && (
-              <div className="m-auto flex max-w-xs flex-col items-center gap-2 py-8 text-center">
-                <h1 className="text-2xl font-semibold">{t('consult.introTitle')}</h1>
-                <p className="text-lg text-ink-2">{t('consult.introBody')}</p>
-                <p className="mt-2 text-sm text-muted">{t('consult.audioNote')}</p>
-              </div>)}
-            {chats.map((m) => <Bubble key={m.id} m={m} />)}
+  const sendText = (s: string, asr?: VoiceResult['asr']) => { setText(''); setVoice(null); void send({ clientMsgId: newId(), text: s, manualContext: notes.trim(), voice: asr }); };
+  const composer = (float: boolean) => (
+    <>
+      {(files.length > 0 || upErr) && !listening && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {files.map((f) => <FileChip key={f.id} name={f.originalFilename} sub={t(`doc.status.${f.status}` as never)} />)}
+          {upErr && <p role="alert" className="text-sm text-error">{upErr}</p>}
+        </div>)}
+      <Composer float={float} v={v} text={text} setText={setText} voice={voice} clearVoice={() => { setVoice(null); setText(''); }} disabled={!!busy} onFile={upload} uploading={uploading} onSend={sendText} />
+    </>);
+  const pills = (
+    <>
+      {result?.triageData?.status === 'COMPLETE' && <SpeakButton messageId={result.id} />}
+      <button type="button" onClick={() => setMenu(true)} className={pillCls(true)}>{t('consult.menu')}</button>
+    </>);
+  const urgency = result?.triageData ? result.urgencyLevel : null;
+  const right = urgency ? <RightText label={t('consult.urgency')}><UrgencyWord urgency={urgency} /></RightText> : <RightText label={t('patients.person')}><Link href={`/app/patients/${patient.id}`}>{name}</Link></RightText>;
+  // The complaint sits full width above the answer and the Summary, as drawn; the rest of the talk follows in the answer column.
+  const firstIsUser = chats[0]?.sender === 'USER'; const rest = (firstIsUser ? chats.slice(1) : chats).filter((m) => !(pendingQuestion && m === last));
+  const opening = firstIsUser ? <Turn m={chats[0]!} /> : busy || failed ? <PersonCard>{(busy ?? failed!.p).text}</PersonCard> : null;
+  return (
+    <AppShell title={name}>
+      <h1 className="sr-only">{empty ? t('consult.introTitle') : name}</h1>
+      {canChat && !connected && !paused && <p role="status" className="shrink-0 px-4 py-1.5 text-center text-sm text-muted">{t('consult.offline')}</p>}
+      {c.status === 'ESCALATED' && <p role="status" className="shrink-0 px-4 py-1.5 text-center text-sm text-ink">{t('consult.escalated')}</p>}
+      {listening ? (
+        <div className="flex flex-1 flex-col items-center justify-center pb-16"><Listening secs={v.secs} />{composer(false)}</div>
+      ) : empty && canChat && !done ? (
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-10 sm:px-8">
+          <div className="flex items-center gap-3 pt-4 xl:pt-6"><button type="button" onClick={() => setMenu(true)} className={pillCls(true)}>{t('consult.menu')}</button><div className="ml-auto text-base">{right}</div></div>
+          <div className="m-auto flex w-full max-w-[676px] flex-col items-center gap-4 py-8"><StartCards onSpeak={() => void v.start()} onFile={upload} disabled={uploading} /><div className="w-full">{composer(true)}</div></div>
+        </div>
+      ) : (
+        <ChatPage pills={pills} right={right} busy={!!busy} top={opening ?? <PersonCard>{name}</PersonCard>}
+          panel={canChat ? <SummaryPanel patient={patient} chats={chats} /> : undefined}
+          bar={done ? <p role="status" className={`${barCls} justify-center text-base text-ink`}>{t('consult.completed')}</p> : canChat ? composer(false) : undefined}>
+          <div aria-live="polite" className="flex flex-col gap-8 xl:pl-12">
+            {rest.map((m) => <Turn key={m.id} m={m} />)}
             {busy && (
               <>
-                <div className="ml-auto max-w-[85%] rounded-md bg-brand-800 px-4 py-2 text-white">{busy.text}</div>
-                <div role="status" className="max-w-[90%] self-start rounded-md border border-line bg-surface px-4 py-3">
-                  <div className="flex items-center gap-2.5 text-[15px] font-semibold"><span className="flex gap-1" aria-hidden="true">{[0, 0.2, 0.4].map((d) => <span key={d} style={{ animation: `acdot 1.2s ${d}s infinite` }} className="h-[7px] w-[7px] rounded-full bg-brand-800" />)}</span>{t('consult.thinking')}</div>
-                  {slow && <p className="mt-1 text-sm text-ink-2">{t('consult.stillWorking')}</p>}
-                </div>
+                {firstIsUser && <PersonCard>{busy.text}</PersonCard>}
+                <div role="status"><p className="text-base leading-5 text-ink">{t('consult.thinking')}</p>{slow && <p className="mt-2 text-sm text-muted">{t('consult.stillWorking')}</p>}</div>
               </>)}
+            {pendingQuestion && <GuidedStep question={pendingQuestion} number={questionNo} busy={!!busy} onAnswer={(a) => sendText(a)} />}
             {failed && (
-              <div role="alert" className="self-end rounded-md border border-act/40 bg-act-tint px-3 py-2 text-[15px] text-act-fg">
-                <b>{t('consult.notSent')}</b> — {failed.msg}
-                <Button size="sm" variant="secondary" className="ml-2" onClick={() => void send(failed.p)}>{t('common.retry')}</Button>
+              <div role="alert" className="flex flex-wrap items-center gap-3 text-base leading-6 text-error">
+                <span className="min-w-0 flex-1">{t('consult.notSent')}. {failed.msg}</span>
+                <Button size="sm" variant="secondary" onClick={() => void send(failed.p)}>{t('common.retry')}</Button>
               </div>)}
-            <div aria-hidden="true" className="h-[120px] shrink-0" />
-          </div></div>
-
-          <footer className="z-10 shrink-0 border-t border-line bg-surface "><div className="mx-auto w-full max-w-2xl">
-            {done ? (
-              <div className="flex flex-col gap-2 p-3"><Alert kind="info">{t('consult.completed')}</Alert>{can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}</div>
-            ) : canChat ? (
-              <>
-                {pendingQuestion && <GuidedStep question={pendingQuestion} number={questionNo} busy={!!busy} onAnswer={(a) => void send({ clientMsgId: newId(), text: a, manualContext: notes.trim() })} />}
-                <Composer consultationId={c.id} disabled={!!busy} notes={notes} onNotes={setNotes} onSend={(text, voice) => void send({ clientMsgId: newId(), text, manualContext: notes.trim(), voice })} />
-              </>
-            ) : null}
-          </div></footer>
+            <div ref={end} aria-hidden="true" className="h-px" />
+          </div>
+        </ChatPage>)}
 
           {menu && (
             <Modal title={t('consult.menu')} onClose={() => setMenu(false)}>
               <div className="flex flex-col gap-4">
-                <Link href={`/app/patients/${patient.id}`} className="inline-flex min-h-12 items-center rounded-md border border-line-strong px-4 font-semibold text-brand-800">{t('consult.patientRecord')}</Link>
+                <Link href={`/app/patients/${patient.id}`} className={menuRow}><PersonIcon size={24} className="shrink-0" />{t('consult.patientRecord')}</Link>
+                {!done && canChat && <Field label={t('consult.notes')} hint={t('consult.notesHint')} htmlFor="cn"><Textarea id="cn" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>}
                 {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{languageOptions(c.languageSetting).map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
                 {canChat && c.mode === 'TRIAGE' && (
-                  <label className="flex min-h-12 items-center gap-3 text-base font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-800" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); writeAutoplay(e.target.checked); if (!e.target.checked) speech().stop(); }} />{t('consult.autoplay')}</label>)}
+                  <label className="flex min-h-12 items-center gap-3 text-base "><input type="checkbox" className="h-5 w-5 accent-brand-800" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); writeAutoplay(e.target.checked); if (!e.target.checked) speech().stop(); }} />{t('consult.autoplay')}</label>)}
                 {can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}
                 {!done && can('consultations.escalate') && c.status === 'ACTIVE' && <Button variant="secondary" onClick={() => void escalate()}>{t('consult.escalate')}</Button>}
                 {!done && canChat && <Button variant="ghost" onClick={() => { setMenu(false); setConfirmEnd(true); }}>{t('consult.complete')}</Button>}
@@ -166,22 +192,29 @@ export default function ConsultationPage() {
               <div role="alertdialog" aria-label={t('consult.endConfirmTitle')} className="flex flex-col gap-4"><p className="text-base text-ink-2">{t('consult.endConfirmBody')}</p>
                 <div className="flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setConfirmEnd(false)}>{t('consult.keepOpen')}</Button><Button className="flex-1" onClick={() => void complete()}>{t('consult.end')}</Button></div></div>
             </Modal>)}
-        </>)}
-    </div>
+    </AppShell>
   );
 }
 
-function Bubble({ m }: { m: Chat }) {
+/** The file chip from the upload chat. */
+function FileChip({ name, sub }: { name: string; sub: string }) {
+  return (
+    <span role="status" className="inline-flex min-h-[50px] max-w-full items-center gap-2.5 rounded-sm border border-card bg-surface py-1.5 pl-2.5 pr-5 font-ui"><span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[6px] bg-brand-800 text-white"><FileText size={16} aria-hidden="true" /></span>
+      <span className="min-w-0"><span className="block truncate text-sm leading-4 text-ink">{name}</span><span className="block text-xs leading-4 text-muted">{sub}</span></span></span>
+  );
+}
+
+function Turn({ m }: { m: Chat }) {
   const t = useT();
   if (m.sender === 'USER') return (
-    <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-md bg-brand-800 px-4 py-2 text-[17px] leading-snug text-white">
-      {m.userMessage}
-      {m.manualContext && <div className="mt-1 border-t border-white/30 pt-1 text-sm opacity-90">{m.manualContext}</div>}
-      {m.inputType === 'VOICE' && <div className="mt-1 text-[13px] opacity-90">{t('voice.via')}{m.asrProvider ? ` ${m.asrProvider}` : ''}{m.asrLatencyMs ? ` · ${(m.asrLatencyMs / 1000).toFixed(1)} s` : ''}{m.asrFallbackUsed ? ` · ${t('voice.fallback')}` : ''}</div>}
-    </div>);
+    <PersonCard>
+      <span className="whitespace-pre-wrap">{m.userMessage}</span>
+      {m.manualContext && <span className="mt-1 block text-muted">{m.manualContext}</span>}
+      {m.inputType === 'VOICE' && <span className="mt-1 block text-muted">{t('voice.via')}{m.asrProvider ? ` ${m.asrProvider}` : ''}{m.asrLatencyMs ? ` · ${(m.asrLatencyMs / 1000).toFixed(1)} s` : ''}{m.asrFallbackUsed ? ` · ${t('voice.fallback')}` : ''}</span>}
+    </PersonCard>);
   const td = m.triageData;
-  if (td && td.status === 'ASKING') return <div className="max-w-[88%] self-start rounded-md border border-line bg-surface px-3 py-2 text-[15px] font-medium leading-snug text-ink-2">{td.next_question}</div>;
-  if (td && td.status === 'COMPLETE') return <div id={`msg-${m.id}`} className="scroll-mt-3"><TriageResult r={td.result} chat={m} /></div>;
-  if (m.clinicalData) return <div id={`msg-${m.id}`} className="scroll-mt-3"><ClinicalResult r={m.clinicalData} chat={m} /></div>;
+  if (td && td.status === 'ASKING') return <p className="text-base leading-5">{td.next_question}</p>;
+  if (td && td.status === 'COMPLETE') return <div id={`msg-${m.id}`} className="scroll-mt-4"><TriageResult r={td.result} chat={m} /></div>;
+  if (m.clinicalData) return <div id={`msg-${m.id}`} className="scroll-mt-4"><ClinicalResult r={m.clinicalData} chat={m} /></div>;
   return null;
 }

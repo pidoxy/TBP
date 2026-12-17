@@ -1,7 +1,9 @@
 import Head from 'next/head';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Award, ChevronLeft, MessageCircle, Stethoscope, Timer, Trophy, type LucideIcon } from 'lucide-react';
+import { Award, MessageCircle, Stethoscope, Timer, type LucideIcon, ArrowLeft } from 'lucide-react';
+import { Avatar } from '@/components/core/Avatar';
+import { choiceCls } from '@/components/core/FocusPage';
 import { CASES, LANGS, OUTCOMES, ORDER, cite, phrase, score, shift, type Case, type Lang, type Outcome } from '@/lib/chc/cases';
 import { answer } from '@/lib/chc/talk';
 import { connect, type Board, type Game } from '@/lib/chc/vatar';
@@ -13,18 +15,16 @@ import { connect, type Board, type Game } from '@/lib/chc/vatar';
 const COURSE = 'health_officer_course';
 const SHIFT_SECONDS = 25, SENIOR_SECONDS = 15;
 const TONE: Record<Outcome, { bg: string; fg: string; ring: string; chip: string }> = {
-  ACT_NOW: { bg: 'bg-act', fg: 'text-white', ring: 'ring-act', chip: 'bg-act-tint text-act-fg' },
-  HEALTH_CENTRE: { bg: 'bg-refer', fg: 'text-refer-on', ring: 'ring-refer', chip: 'bg-refer-tint text-refer-fg' },
-  HOME_CARE: { bg: 'bg-ok-line', fg: 'text-white', ring: 'ring-ok-line', chip: 'bg-ok-tint text-ok-fg' },
+  ACT_NOW: { bg: 'bg-panel', fg: 'text-panel-title', ring: 'ring-brand-800', chip: 'text-muted' },
+  HEALTH_CENTRE: { bg: 'bg-panel', fg: 'text-panel-title', ring: 'ring-brand-800', chip: 'text-muted' },
+  HOME_CARE: { bg: 'bg-panel', fg: 'text-panel-title', ring: 'ring-brand-800', chip: 'text-muted' },
 };
 type Screen = 'home' | 'talk' | 'avatar' | 'visit' | 'shift' | 'course' | 'board';
 type Event = { caseId: string; lang: Lang; desk: 'avatar' | 'shift'; correct?: boolean; sounds?: 'ok' | 'off' };
 
-/* Paper F01: share the application palette and flat 8 px controls. */
+/* Same palette, type and pill buttons as the app. */
 const THEME = { fontFamily: 'var(--font-sans)' } as React.CSSProperties;
-const INDIGO = 'border border-brand-800 bg-brand-800 text-white';
-const GREEN = 'border border-line bg-surface text-brand-800';
-const PRIMARY = 'min-h-12 rounded-md border border-brand-800 bg-brand-800 font-semibold text-white';
+const PRIMARY = 'min-h-[60px] w-full rounded-[32px] bg-brand-800 px-5 text-base font-semibold uppercase leading-5 text-white hover:opacity-90';
 
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
 
@@ -113,14 +113,14 @@ function Shell({ children, mode, paused }: { children: React.ReactNode; mode?: s
     <>
       <Head><title>AidCare Community Health Centre</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex" /></Head>
       <div className="min-h-dvh bg-canvas text-ink" style={THEME}>
-        <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-4 pb-6 pt-4">
+        <div className="mx-auto flex min-h-dvh max-w-[569px] flex-col px-4 pb-6 pt-4">
           {mode && mode !== 'live' && (
-            <p className="mb-2 self-start rounded-md bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">{mode === 'demo' ? 'Demo · no money, nothing saved' : 'Test mode · no money'}</p>)}
-          {paused && <p className="mb-2 rounded-md bg-info-bg px-3 py-2 text-sm text-info-fg">Paused</p>}
+            <p className="mb-2 self-start text-sm text-muted">{mode === 'demo' ? 'Demo · no money, nothing saved' : 'Test mode · no money'}</p>)}
+          {paused && <p className="mb-2 text-sm leading-5 text-ink">Paused</p>}
           <main className="flex flex-1 flex-col">{children}</main>
           <footer className="mt-6 text-center text-xs leading-relaxed text-muted">
             Fictional patients, for learning. Guidance follows Nigeria&apos;s National Standing Orders.<br />
-            Feeling unwell yourself? Visit <span className="font-semibold text-ink-2">aidcare.pidoxy.com</span> · Emergency: <span className="font-semibold text-act-fg">112</span>
+            Feeling unwell yourself? Visit <span className="font-medium text-ink-2">aidcare.pidoxy.com</span> · Emergency: <span className="font-medium text-ink">112</span>
           </footer>
         </div>
       </div>
@@ -129,45 +129,36 @@ function Shell({ children, mode, paused }: { children: React.ReactNode; mode?: s
 }
 
 function Home({ name, lang, setLang, hasCourse, note, go }: { name: string; lang: Lang; setLang: (l: Lang) => void; hasCourse: boolean; note: string | null; go: (s: Screen, o?: { senior?: boolean }) => void }) {
+  const [picking, setPicking] = useState(false);
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col items-center gap-1 pt-1 text-center">
-        <span className="text-[22px] font-bold leading-8 text-brand-800">AidCare</span>
-        <h1 className="mt-2 text-[22px] font-semibold leading-tight">Community Health Centre</h1>
-        <p className="text-sm text-muted">Welcome, {name}{hasCourse ? ' · Health Officer' : ''}</p>
-      </header>
-      <fieldset>
-        <legend className="sr-only">Language</legend>
-        <div className="grid grid-cols-5 gap-1 rounded-md bg-subtle p-1">
-          {LANGS.map((l) => (
-            <button key={l.code} type="button" onClick={() => setLang(l.code)} aria-pressed={lang === l.code}
-              className={`min-h-11 rounded-md px-1 text-[13px] font-semibold ${lang === l.code ? 'bg-brand-800 text-white ' : 'text-brand-800'}`}>{l.label}</button>))}
-        </div>
-      </fieldset>
-      <h2 className="mt-1 text-lg font-semibold text-brand-800">Start here:</h2>
-      <Tile tone="indigo" icon={MessageCircle} title="Ask the health worker" body="Type a symptom to find the closest training case. Practice only: for a real person, use real triage or call 112." onClick={() => go('talk')} />
-      <Tile tone="indigo" icon={Stethoscope} title="Someone is sick" body="Your avatar, or someone you know in Lagos. Tell the health worker what is wrong: home care, the health centre, or the hospital now?" onClick={() => go('avatar')} />
-      <Tile tone="green" icon={Timer} title="Work a shift" body={`Be the health officer: ${SHIFT_SECONDS} seconds a patient, scored on the Standing Orders.`} onClick={() => go('shift', { senior: false })} />
-      <Tile tone="plain" icon={Award} title={hasCourse ? 'Senior shift' : 'Health Officer course · ₦200'} body={hasCourse ? `${SENIOR_SECONDS} seconds a patient, double points, every case.` : 'Unlock the senior shift and your Health Officer badge.'} onClick={() => go(hasCourse ? 'shift' : 'course', hasCourse ? { senior: true } : undefined)} />
-      <button type="button" onClick={() => go('board')} className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-brand-800 bg-surface font-semibold text-brand-800"><Trophy size={18} aria-hidden="true" />Leaderboard</button>
-      {note && <p role="status" className="rounded-md bg-info-bg px-3 py-2 text-sm text-info-fg">{note}</p>}
+    <div className="my-auto flex flex-col gap-6 py-8">
+      <h1 className="text-center text-[28px] font-medium leading-tight text-title sm:text-[32px]">Community Health Centre</h1>
+      <p className="text-center text-base leading-6 text-muted">Welcome, {name}{hasCourse ? ' · Health Officer' : ''}. These are fictional patients, for learning.</p>
+      <div className="flex flex-col gap-4">
+        <Tile icon={MessageCircle} title="Ask the health worker" body="Find the closest training case" onClick={() => go('talk')} />
+        <Tile icon={Stethoscope} title="Someone is sick" body="Home care, health centre or hospital?" onClick={() => go('avatar')} />
+        <Tile icon={Timer} title="Work a shift" body={`${SHIFT_SECONDS} seconds a patient, scored on the Standing Orders`} onClick={() => go('shift', { senior: false })} />
+        <Tile icon={Award} title={hasCourse ? 'Senior shift' : 'Health Officer course · ₦200'} body={hasCourse ? `${SENIOR_SECONDS} seconds a patient, double points, every case` : 'Unlock the senior shift and your badge'} onClick={() => go(hasCourse ? 'shift' : 'course', hasCourse ? { senior: true } : undefined)} />
+      </div>
+      <button type="button" onClick={() => go('board')} className={PRIMARY}>Leaderboard</button>
+      <p className="text-center text-sm text-muted">Language: {LANGS.find((l) => l.code === lang)!.label}. <button type="button" aria-expanded={picking} onClick={() => setPicking((p) => !p)} className="relative text-ink underline after:absolute after:-inset-3 after:content-['']">Change</button></p>
+      {picking && <div role="group" aria-label="Language" className="flex flex-col gap-3">{LANGS.map((l) => <button key={l.code} type="button" onClick={() => { setLang(l.code); setPicking(false); }} aria-pressed={lang === l.code} className={choiceCls}>{l.label}</button>)}</div>}
+      {note && <p role="status" className="text-center text-sm leading-5 text-ink">{note}</p>}
     </div>
   );
 }
 
-function Tile({ title, body, onClick, tone, icon: Icon }: { title: string; body: string; onClick: () => void; tone: 'indigo' | 'green' | 'plain'; icon: LucideIcon }) {
-  const skin = tone === 'indigo' ? INDIGO : tone === 'green' ? GREEN : 'border border-line bg-surface text-ink ';
+function Tile({ title, body, onClick, icon: Icon }: { title: string; body: string; onClick: () => void; icon: LucideIcon }) {
   return (
-    <button type="button" onClick={onClick} className={`relative overflow-hidden rounded-md p-4 pr-20 text-left ${skin}`}>
-      <span className="block text-[17px] font-semibold">{title}</span>
-      <span className={`mt-1 block text-[13px] leading-snug ${tone === 'indigo' ? 'text-white' : 'text-muted'}`}>{body}</span>
-      <span aria-hidden="true" className={`absolute right-3 top-1/2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-md ${tone === 'indigo' ? 'bg-white/20 text-white' : 'bg-subtle text-brand-800'}`}><Icon size={28} strokeWidth={1.8} /></span>
+    <button type="button" onClick={onClick} className="flex min-h-[70px] w-full items-center gap-4 rounded-lg border border-line-strong bg-surface px-3.5 py-3 text-left font-card text-sm leading-5 text-ink shadow-float hover:border-brand-800">
+      <Icon size={24} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+      <span className="min-w-0"><span className="block font-semibold">{title}</span><span className="block">{body}</span></span>
     </button>
   );
 }
 
 function Back({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
-  return <button type="button" onClick={onClick} className="mb-3 inline-flex min-h-11 items-center gap-1 self-start rounded-md bg-surface py-1 pl-2 pr-4 text-sm font-semibold text-brand-800 "><ChevronLeft size={20} aria-hidden="true" />{label}</button>;
+  return <button type="button" onClick={onClick} aria-label={label} className="-ml-2.5 mb-3 grid h-11 w-11 place-items-center self-start text-ink"><ArrowLeft size={24} strokeWidth={1.75} aria-hidden="true" /></button>;
 }
 
 /** Practice desk: the typed text never leaves the page and never gets an outcome. It shows an emergency notice when the text holds a
@@ -185,37 +176,37 @@ function TalkDesk({ back, open }: { back: () => void; open: (c: Case) => void })
   return (
     <div className="flex flex-col gap-3">
       <Back onClick={back} />
-      <h2 className="text-xl font-semibold">Ask the health worker</h2>
-      <Bubble>This is a <span className="font-semibold">practice desk</span>. Tell me what is wrong in a few words and I will show you the closest <span className="font-semibold">training case</span>. I cannot check a real person.</Bubble>
+      <h2 className="text-center text-[28px] font-medium leading-tight text-title sm:text-[32px]">Ask the health worker</h2>
+      <Bubble>This is a <span className="font-medium">practice desk</span>. Tell me what is wrong in a few words and I will show you the closest <span className="font-medium">training case</span>. I cannot check a real person.</Bubble>
       <form onSubmit={submit} className="flex flex-col gap-2">
-        <label className="text-sm font-semibold text-ink-2" htmlFor="chc-talk">What is happening?</label>
+        <label className="text-sm font-medium text-ink-2" htmlFor="chc-talk">What is happening?</label>
         <textarea id="chc-talk" value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={240}
           placeholder="e.g. my child has fever and vomits everything"
-          className="min-h-24 resize-none rounded-md border border-line-strong bg-surface px-4 py-3 text-base leading-snug  outline-none focus:border-brand-800" />
+          className="min-h-24 resize-none rounded-[5px] border border-code bg-subtle-2 px-4 py-3 text-base leading-snug text-code-ink focus:border-brand-800" />
         <button type="submit" className={PRIMARY}>Show the closest training case</button>
       </form>
       {res && (
         <>
           <Bubble me>{asked}</Bubble>
           {res.emergency && (
-            <section role="alert" className="rounded-md border-2 border-act bg-act-tint p-4 text-act-fg">
-              <p className="font-semibold">This may be an emergency.</p>
-              <p className="mt-1 text-sm">If this is real and happening now, call <span className="font-semibold">112</span> or go to the nearest hospital now. Do not wait inside the game.</p>
+            <section role="alert" className="text-base leading-6 text-ink">
+              <p className="font-medium">This may be an emergency.</p>
+              <p className="mt-1 text-sm">If this is real and happening now, call <span className="font-medium">112</span> or go to the nearest hospital now. Do not wait inside the game.</p>
             </section>)}
           {res.match ? (
-            <section aria-label="Closest training case" className="flex flex-col gap-2 rounded-md border border-line bg-surface p-4 text-[15px] ">
-              <p className="text-sm font-semibold text-muted">Closest training case</p>
-              <p className="font-semibold">{res.match.title}</p>
-              <p className="rounded-md bg-info-bg px-3 py-2 text-sm text-info-fg">{res.match.learn}</p>
+            <section aria-label="Closest training case" className="flex flex-col gap-2 rounded-lg border border-card bg-surface p-5 text-base ">
+              <p className="text-sm font-medium text-muted">Closest training case</p>
+              <p className="font-medium">{res.match.title}</p>
+              <p className="text-sm leading-5 text-ink">{res.match.learn}</p>
               <p className="text-xs text-muted">Source: {cite(res.match)}.</p>
               <button type="button" onClick={() => open(res.match!)} className={PRIMARY}>Practise this case</button>
             </section>
           ) : (
             <Bubble>I do not have a close training case for that. Try other words, or pick a case under “Someone is sick”.</Bubble>
           )}
-          <section aria-label="Real life" className="grid gap-1 rounded-md border border-line bg-surface p-4 text-sm">
-            <p className="font-semibold">Is this about a real person?</p>
-            <p className="text-ink-2">Leave Lagos Life and use the real symptom check at <span className="font-semibold">aidcare.pidoxy.com/triage</span>. For danger signs, call <span className="font-semibold">112</span> or go to the nearest hospital.</p>
+          <section aria-label="Real life" className="grid gap-1 rounded-lg border border-card bg-surface p-5 text-sm">
+            <p className="font-medium">Is this about a real person?</p>
+            <p className="text-ink-2">Leave Lagos Life and use the real symptom check at <span className="font-medium">aidcare.pidoxy.com/triage</span>. For danger signs, call <span className="font-medium">112</span> or go to the nearest hospital.</p>
           </section>
         </>)}
       <p className="text-xs leading-relaxed text-muted">What you type here stays on this page. It is not saved or sent anywhere, and it creates no medical record.</p>
@@ -228,12 +219,12 @@ function AvatarDesk({ lang, back, open }: { lang: Lang; back: () => void; open: 
   return (
     <div className="flex flex-col">
       <Back onClick={back} />
-      <h2 className="text-xl font-semibold">Who is sick, and how?</h2>
+      <h2 className="text-center text-[28px] font-medium leading-tight text-title sm:text-[32px]">Who is sick, and how?</h2>
       <p className="mb-3 text-sm text-muted">Pick what sounds closest. The health worker will listen and check the patient.</p>
       <ul className="flex flex-col gap-2">
         {list.map((c) => (
-          <li key={c.id}><button type="button" onClick={() => open(c)} className="w-full rounded-md border border-line bg-surface p-4 text-left ">
-            <span className="block font-semibold">{c.title}</span>
+          <li key={c.id}><button type="button" onClick={() => open(c)} className="w-full rounded-lg border border-card bg-surface px-5 py-3 hover:bg-brand-50 text-left ">
+            <span className="block font-medium">{c.title}</span>
             <span lang={lang} className="mt-0.5 block text-sm text-ink-2">“{c.statement[lang]}”</span>
           </button></li>))}
       </ul>
@@ -253,44 +244,44 @@ function Visit({ c, lang, track, back }: { c: Case; lang: Lang; track: (e: Event
     <div className="flex flex-col gap-3">
       <Back onClick={back} label="Other symptoms" />
       <Bubble me><span lang={lang}>{c.statement[lang]}</span>{lang !== 'en' && <span className="mt-1 block text-xs opacity-80">{c.statement.en}</span>}</Bubble>
-      <Bubble><span className="font-semibold">Health worker:</span> {step === 'checking' ? 'Let me check the patient…' : <>I checked: {c.checks.join(' · ')}.</>}</Bubble>
+      <Bubble><span className="font-medium">Health worker:</span> {step === 'checking' ? 'Let me check the patient…' : <>I checked: {c.checks.join(' · ')}.</>}</Bubble>
       {step === 'guess' && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold">Before I tell you, what do you think?</p>
-          {ORDER.map((o) => <button key={o} type="button" onClick={() => choose(o)} className="min-h-12 rounded-md border border-line-strong bg-surface px-4 text-left font-semibold">{OUTCOMES[o].label}</button>)}
+          <p className="text-sm font-medium">Before I tell you, what do you think?</p>
+          {ORDER.map((o) => <button key={o} type="button" onClick={() => choose(o)} className={choiceCls}>{OUTCOMES[o].label}</button>)}
         </div>)}
       {step === 'result' && (
         <>
           <Result c={c} lang={lang} />
-          <p className={`text-sm font-semibold ${guess === c.outcome ? 'text-ok-fg' : 'text-act-fg'}`}>{guess === c.outcome ? 'You were right.' : `You said “${OUTCOMES[guess!].label}”. Remember the danger signs below.`}</p>
+          <p className={`text-sm font-medium ${guess === c.outcome ? 'text-ink' : 'text-error'}`}>{guess === c.outcome ? 'You were right.' : `You said “${OUTCOMES[guess!].label}”. Remember the danger signs below.`}</p>
           {lang !== 'en' && !rated && (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-ink-2">Does the {LANGS.find((l) => l.code === lang)!.label} sound right?</span>
-              <button type="button" className="min-h-10 rounded-md border border-line-strong px-3" onClick={() => { track({ caseId: c.id, lang, desk: 'avatar', sounds: 'ok' }); setRated(true); }}>Yes</button>
-              <button type="button" className="min-h-10 rounded-md border border-line-strong px-3" onClick={() => { track({ caseId: c.id, lang, desk: 'avatar', sounds: 'off' }); setRated(true); }}>Not quite</button>
+              <button type="button" className="min-h-11 rounded-lg border border-card px-4" onClick={() => { track({ caseId: c.id, lang, desk: 'avatar', sounds: 'ok' }); setRated(true); }}>Yes</button>
+              <button type="button" className="min-h-11 rounded-lg border border-card px-4" onClick={() => { track({ caseId: c.id, lang, desk: 'avatar', sounds: 'off' }); setRated(true); }}>Not quite</button>
             </div>)}
           {rated && <p className="text-sm text-muted">Thank you. Native speakers review every rating.</p>}
-          <button type="button" onClick={back} className={`mt-1 ${PRIMARY}`}>Done</button>
+          <button type="button" onClick={back} className={PRIMARY}>Done</button>
         </>)}
     </div>
   );
 }
 
 function Bubble({ me, children }: { me?: boolean; children: React.ReactNode }) {
-  return <div className={`max-w-[88%] px-4 py-3 text-[15px] leading-snug ${me ? 'self-end rounded-md bg-brand-800 text-white' : 'self-start rounded-md border border-line bg-surface '}`}>{children}</div>;
+  return me ? <div className="flex items-center gap-4"><Avatar /><div className="min-w-0 flex-1 rounded-lg border border-card bg-surface px-5 py-3 text-sm leading-5">{children}</div></div> : <div className="text-base leading-6">{children}</div>;
 }
 
 function Result({ c, lang }: { c: Case; lang: Lang }) {
   const o = OUTCOMES[c.outcome]; const t = TONE[c.outcome];
   return (
-    <section aria-label={`Result: ${o.label}`} className={`overflow-hidden rounded-md border-2 border-transparent bg-surface  ring-2 ${t.ring}`}>
-      <div className={`${t.bg} ${t.fg} px-4 py-2 text-lg font-semibold`}>{o.label}</div>
-      <div className="flex flex-col gap-2 p-4 text-[15px]">
-        <p lang={lang} className="font-semibold">{phrase(o.phrase, lang)}</p>
+    <section aria-label={`Result: ${o.label}`} className={`overflow-hidden rounded-[10px] bg-panel`}>
+      <div className={`${t.bg} ${t.fg} px-7 pt-6 text-center text-2xl font-normal`}>{o.label}</div>
+      <div className="flex flex-col gap-4 px-7 pb-7 pt-5 text-base leading-5 text-ink-2">
+        <p lang={lang} className="font-medium">{phrase(o.phrase, lang)}</p>
         {lang !== 'en' && <p className="text-sm text-ink-2">{phrase(o.phrase, 'en')}</p>}
-        <p><span className="text-sm text-muted">Go to: </span><span className="font-semibold">{c.goto ?? o.place}</span></p>
-        <p className="text-sm"><span className="font-semibold">Health worker does:</span> {c.does}</p>
-        <p className={`rounded-md px-3 py-2.5 text-sm ${t.chip}`}>{c.learn}</p>
+        <p><span className="text-sm text-muted">Go to: </span><span className="font-medium">{c.goto ?? o.place}</span></p>
+        <p className="text-sm"><span className="font-medium">Health worker does:</span> {c.does}</p>
+        <p className={`text-sm ${t.chip}`}>{c.learn}</p>
         <p className="text-xs text-muted">Source: {cite(c)}. Finding: “{c.nso.finding}” → {c.nso.judgement}.</p>
       </div>
     </section>
@@ -336,22 +327,22 @@ function Shift({ lang, senior, paused, game, track, done, back }: { lang: Lang; 
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <Back onClick={back} label="Leave shift" />
-        <p className="mb-3 text-sm font-semibold tabular-nums">Patient {i + 1}/{cases.length} · {total} pts{streak >= 2 ? ` · streak ${streak}` : ''}</p>
+        <p className="mb-3 text-sm font-medium tabular-nums">Patient {i + 1}/{cases.length} · {total} pts{streak >= 2 ? ` · streak ${streak}` : ''}</p>
       </div>
-      <div className="h-2 overflow-hidden rounded-md bg-line" aria-hidden="true"><div className="h-full rounded-md bg-brand-700 transition-[width] duration-1000 ease-linear" style={{ width: `${(left / limit) * 100}%` }} /></div>
-      <section className="rounded-md border border-line bg-surface p-4 ">
-        <p className="text-sm font-semibold text-muted">{c.patient.label}</p>
+      <div className="h-2 overflow-hidden rounded-md bg-line" aria-hidden="true"><div className="h-full rounded-md bg-brand-800 transition-[width] duration-1000 ease-linear" style={{ width: `${(left / limit) * 100}%` }} /></div>
+      <section className="rounded-lg border border-card bg-surface p-5 ">
+        <p className="text-sm font-medium text-muted">{c.patient.label}</p>
         <p lang={english ? 'en' : lang} className="mt-1 text-[17px] leading-snug">“{english ? c.statement.en : c.statement[lang]}”</p>
-        {lang !== 'en' && <button type="button" onClick={() => setEnglish(!english)} className="mt-1 text-xs font-semibold text-brand-800 underline">{english ? 'Show original' : 'Show English'}</button>}
+        {lang !== 'en' && <button type="button" onClick={() => setEnglish(!english)} className="mt-1 text-xs font-medium text-ink underline">{english ? 'Show original' : 'Show English'}</button>}
         <ul className="mt-3 flex flex-col gap-1 text-sm text-ink-2">{c.checks.map((x) => <li key={x}>• {x}</li>)}</ul>
       </section>
       {!answer ? (
         <div className="grid gap-2">
-          {ORDER.map((o) => <button key={o} type="button" onClick={() => decide(o)} className={`min-h-14 rounded-md text-lg font-semibold ${TONE[o].bg} ${TONE[o].fg}`}>{OUTCOMES[o].label}</button>)}
+          {ORDER.map((o) => <button key={o} type="button" onClick={() => decide(o)} className={choiceCls}>{OUTCOMES[o].label}</button>)}
         </div>
       ) : (
         <>
-          <p role="status" className={`text-base font-semibold ${answer === c.outcome ? 'text-ok-fg' : 'text-act-fg'}`}>
+          <p role="status" className={`text-base font-medium ${answer === c.outcome ? 'text-ink' : 'text-error'}`}>
             {answer === c.outcome ? 'Correct' : answer === 'timeout' ? 'Time up' : 'Not this time'} · {OUTCOMES[c.outcome].label}
           </p>
           <Result c={c} lang={lang} />
@@ -366,8 +357,8 @@ function Course({ hasCourse, buy, demo, note, back, startSenior }: { hasCourse: 
   return (
     <div className="flex flex-col gap-3">
       <Back onClick={back} />
-      <h2 className="text-xl font-semibold">Health Officer course</h2>
-      <ul className="flex list-disc flex-col gap-1 pl-5 text-[15px] text-ink-2">
+      <h2 className="text-center text-[28px] font-medium leading-tight text-title sm:text-[32px]">Health Officer course</h2>
+      <ul className="flex list-disc flex-col gap-1 pl-5 text-base text-ink-2">
         <li>The senior shift: {SENIOR_SECONDS} seconds a patient, double points, all {CASES.length} cases including pregnancy and child emergencies.</li>
         <li>Your Health Officer badge in the centre.</li>
         <li>Every patient&apos;s guidance stays free for everyone; the course is the harder game.</li>
@@ -377,7 +368,7 @@ function Course({ hasCourse, buy, demo, note, back, startSenior }: { hasCourse: 
       ) : (
         <button type="button" onClick={buy} className={PRIMARY}>Get the course · ₦200{demo ? ' (demo, free)' : ''}</button>
       )}
-      {note && <p role="status" className="rounded-md bg-info-bg px-3 py-2 text-sm text-info-fg">{note}</p>}
+      {note && <p role="status" className="text-sm leading-5 text-ink">{note}</p>}
       <p className="text-xs text-muted">Paid through Lagos Life. No card details are ever entered here.</p>
     </div>
   );
@@ -390,14 +381,14 @@ function Leaderboard({ game, back }: { game: Game; back: () => void }) {
   return (
     <div className="flex flex-col gap-3">
       <Back onClick={back} />
-      <h2 className="text-xl font-semibold">Best health officers</h2>
+      <h2 className="text-center text-[28px] font-medium leading-tight text-title sm:text-[32px]">Best health officers</h2>
       {err && <p className="text-sm text-muted">The leaderboard is not available right now.</p>}
       {!b && !err && <p className="text-sm text-muted">Loading…</p>}
       {b && (
-        <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-surface">
-          {b.top.slice(0, 10).map((r) => <li key={r.rank} className="flex justify-between px-4 py-3 tabular-nums"><span>#{r.rank} {r.name}</span><span className="font-semibold">{r.score}</span></li>)}
+        <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-card bg-surface">
+          {b.top.slice(0, 10).map((r) => <li key={r.rank} className="flex justify-between px-4 py-3 tabular-nums"><span>#{r.rank} {r.name}</span><span className="font-medium">{r.score}</span></li>)}
         </ol>)}
-      {b?.me && <p className="text-sm font-semibold">You: {b.me.label} · {b.me.score} pts</p>}
+      {b?.me && <p className="text-sm font-medium">You: {b.me.label} · {b.me.score} pts</p>}
     </div>
   );
 }

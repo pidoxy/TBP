@@ -1,0 +1,27 @@
+# Local monitoring stack: Prometheus (with alerts.yml), the blackbox exporter for /ready, and Grafana with the AidCare dashboard.
+# Expects the API on the host at :4000 with METRICS_TOKEN set to the contents of ./local-metrics-token.
+#   echo -n "local-metrics-token-0123456789" > deploy/monitoring/local-metrics-token
+#   METRICS_TOKEN=local-metrics-token-0123456789 scripts/dev-stack.sh
+#   docker compose -f deploy/monitoring/docker-compose.yml up        → Grafana http://localhost:3001 (admin / admin), Prometheus :9090
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./prometheus.local.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./local-metrics-token:/etc/prometheus/aidcare-metrics-token:ro
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["9090:9090"]
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.27.0
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/aidcare.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3001:3000"]

@@ -10,8 +10,7 @@ test.describe("screens (real providers)", () => {
     await page.getByRole("button", { name: "Start triage" }).click();
     await page.getByLabel("Language", { exact: true }).selectOption("HA");
     await page.getByRole("button", { name: "Create" }).click();
-    await page.getByRole("button", { name: "Type" }).click();
-    await page.getByPlaceholder(/symptoms|alamomin/i).fill("yarinyar tana da zazzabi kuma ba ta iya numfashi, kirjinta yana shiga ciki");
+    await page.getByLabel(/symptoms|alamomin/i).fill("yarinyar tana da zazzabi kuma ba ta iya numfashi, kirjinta yana shiga ciki");
     await page.getByRole("button", { name: /Send|Aika/ }).click();
     await expect(page.getByRole("region", { name: /Urgency/i })).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(1200);

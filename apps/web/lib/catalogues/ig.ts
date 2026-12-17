@@ -65,4 +65,17 @@ export const ig: Record<string, string> = {
   'pub.privacy': "Anyị anaghị echekwa ihe ị dere. A na-ahazi ya site na ọrụ AI iji nye nduzi.",
   'pub.error': "Anyị enweghị ike ịlele ugbu a. Ọ bụrụ na ọ bụ ihe mberede, kpọọ 112.",
   'pub.footer': "Nduzi naanị — ọ bụghị nyocha ọrịa.",
+  // Start cards, sidebar and summary panel (from the AidCare Figma file)
+  'side.recent': "Mkparịta ụka ndị na-adịbeghị anya",
+  'side.menu': "Menu",
+  'start.audio': "Jiri olu",
+  'start.audioSub': "Anyị ga-ege ntị wepụta isi ihe",
+  'start.upload': "Bulite faịlụ",
+  'start.uploadSub': "Tinye rịzọlt ule ma ọ bụ foto ndekọ",
+  'start.uploadFailed': "Faịlụ ahụ abanyeghị. Nwaa ọzọ.",
+  'start.listening': "AidCare na-ege ntị…",
+  'start.pdf': "Budata dịka PDF",
+  'panel.title': "Nchịkọta",
+  'panel.reported': "Ihe e kwuru ruo ugbu a",
+  'panel.nothing': "Ihe ị kwuru ma ọ bụ dee ga-apụta ebe a.",
 };

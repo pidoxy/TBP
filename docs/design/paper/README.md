@@ -1,4 +1,6 @@
-# Paper source of truth
+# Paper boards (superseded 2026-12-16)
+
+The app now follows the AidCare Figma file `vICXi8CiQtZF78ytHlLkoh`; see the change history in `docs/13-decision-log.md`. These boards are kept only as a record.
 
 Imported 2026-10-13 from the native Paper **Copy as React CSS** command. MCP code export was quota-limited. No styles were estimated from screenshots and no local-prototype screens were substituted.
 

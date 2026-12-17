@@ -18,6 +18,8 @@
             "UNSUPPORTED_MEDIA",
             "ENGINE_UNAVAILABLE",
             "ENGINE_TIMEOUT",
+            "SERVICE_UNAVAILABLE",
+            "UPSTREAM_FAILED",
             "ASR_FAILED",
             "ASR_EMPTY",
             "TTS_FAILED",

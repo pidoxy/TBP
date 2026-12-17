@@ -1,0 +1,15 @@
+# prometheus.yml for the local stack (docker-compose.yml in this folder): scrapes the API running on the host.
+global: { scrape_interval: 15s, evaluation_interval: 15s }
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: aidcare-api
+    metrics_path: /api/v1/metrics
+    authorization: { type: Bearer, credentials_file: /etc/prometheus/aidcare-metrics-token }
+    static_configs: [{ targets: ["host.docker.internal:4000"] }]
+  - job_name: aidcare-ready
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs: [{ targets: ["http://host.docker.internal:4000/api/v1/ready"] }]
+    relabel_configs:
+      - { source_labels: [__address__], target_label: __param_target }
+      - { target_label: __address__, replacement: "blackbox-exporter:9115" }

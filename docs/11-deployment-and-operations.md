@@ -87,6 +87,11 @@ All config is environment-driven, **validated at startup** (zod for Node, pydant
 | `JOBS_WORKER_ENABLED` | — | default `true`: this instance runs the durable job worker (ADR-12); set `false` on API-only replicas |
 | `JOBS_POLL_MS`, `JOBS_BACKOFF_MS`, `JOBS_STALE_LOCK_MS`, `JOBS_CONCURRENCY` | — | defaults 2 000 / 15 000 / 300 000 / 4. Retry n waits backoff × 2^(n-1); a job locked longer than the stale-lock time is taken over |
 | `PUBLIC_ASR_PER_IP_10MIN` | — | default 10: public voice clips per IP per 10 minutes |
+| `TURNSTILE_SECRET_KEY` / `TURNSTILE_SITE_KEY` | — | public bot protection (ADR-25); unset = off. Both are needed. Cloudflare's test keys `1x0000000000000000000000000000000AA` / `1x00000000000000000000AA` always pass |
+| `PUBLIC_HUMAN_PASS_MIN` | — | default 30: how long one bot check lasts |
+| `FAKE_LLM_LATENCY_MS` (engine) | — | load tests only: the fake AI waits this long per call (`scripts/load/run.mjs`) |
+| `TRIAGE_COST_BUDGET_USD` | — | default 0.005: model cost budget for one completed triage, shown on admin stats (`aiCost`) and used by the cost alert |
+| `PUBLIC_DAILY_AI_USD` | — | optional: stop calling the AI for anonymous triage once the day's model spend reaches this many dollars (red flags still answered) |
 | `FEATURE_COPILOT` | — | default `false`; refused in production (Tier 2, docs/12) |
 | `PORT`, `NODE_ENV` | ✓ | runtime |
 | ~~`JWT_SECRET`, `JWT_EXPIRES_IN`~~ | replaced | (baseline 90-day JWT removed) |
@@ -96,6 +101,7 @@ All config is environment-driven, **validated at startup** (zod for Node, pydant
 |---|---|---|
 | `ENGINE_INTERNAL_KEY` | ✓ | verifies calls from API |
 | `PROVIDER_MODE` | — | `real` (default prod) or `fake` |
+| `LLM_PRICES` | — | override model prices, USD per 1M tokens: `gpt-5.6-luna=0.20/1.20,gpt-4o-mini=0.15/0.60`. Defaults are docs/17 §1. A model with no price is reported in `usage.unpricedModels` and counted as $0 |
 | **Web (Vercel):** `DATABASE_URL` (Neon pooled), `VATAR_SECRET`, `VATAR_WEBHOOK_SECRET`, optional `VATAR_API_BASE`, `CHC_ENABLED` | Vatar developer dashboard; Neon | Lagos Life Community Health Centre game server, as Vercel functions `/api/chc/*` (docs/18) |
 | `ENABLE_MIXED_LANGUAGE` (API), `NEXT_PUBLIC_ENABLE_MIXED_LANGUAGE` (web) | `false` | offer the "Mixed (auto)" language setting; off for now (docs/13, 2026-10-11) |
 | `OPENAI_API_KEY`, `OPENAI_MODEL_EXTRACTION`, `OPENAI_MODEL_RECOMMEND` (default `gpt-5.6-luna`), `OPENAI_MODEL_FALLBACK` (default `gpt-4o-mini`), `OPENAI_REASONING_EFFORT` (default `low`), `OPENAI_ASR_MODEL` | per provider | LLM/ASR; local runs read services/engine/.env at start-up |
@@ -178,7 +184,11 @@ Lessons from the Jun 10 2026 churn are encoded as rules:
 JSON logs (pino / structlog) with `requestId`, `userId` (uuid), `orgId`, `route`, `status`, `durationMs`, `provider`, `model`. Redaction list: `password`, `token`, `authorization`, `cookie`, `text`, `transcript`, `message`, `firstName`, `lastName`, `phone`, `address`.
 
 ### 7.2 Metrics (names)
-**Exported today** by the API at `GET /metrics` (token-protected): `aidcare_http_request_duration_ms` (method, route template, status class), `aidcare_engine_call_duration_ms` (op, outcome), `aidcare_job_duration_ms` (job, outcome: done/retry/failed), `aidcare_safety_floor_applied_total` (source), `aidcare_process_uptime_seconds`. The rest of this table is the target set.
+**Alert rules** are in `deploy/monitoring/alerts.yml` (with an example `prometheus.yml`): API down, `/ready` failing, restart loop, 5xx rate > 2 %, voice error rate > 10 %, AI turn error rate > 5 %, failed jobs, triage p95 > 15 s, non-AI p95 > 1 s, public triage on course to pass the daily cap. model cost per triage over budget for 6 h, more than $5 of model spend in an hour. `services/api/test/alerts.test.ts` fails if a rule or a dashboard panel names a metric the API does not export.
+
+**Load test:** `scripts/load/run.mjs` (see its header). 2026-11-27 on a laptop, fake AI at 1.5 s per call: 25 users → text turn p95 1.6 s; 50 users (pilot sizing) → p95 2.5 s, 0 errors.
+
+**Exported today** by the API at `GET /metrics` (token-protected): `aidcare_http_request_duration_ms` (method, route template, status class), `aidcare_engine_call_duration_ms` (op, outcome), `aidcare_job_duration_ms` (job, outcome: done/retry/failed), `aidcare_safety_floor_applied_total` (source), `aidcare_process_uptime_seconds`, `aidcare_ai_cost_usd_total` (kind: chw_triage / clinical / public_triage), `aidcare_ai_tokens_total` (kind, direction), `aidcare_triage_completed_total` (kind). The rest of this table is the target set.
 
 | Metric | Labels | Alert |
 |---|---|---|
@@ -200,7 +210,11 @@ JSON logs (pino / structlog) with `requestId`, `userId` (uuid), `orgId`, `route`
 OpenTelemetry spans around API → Engine → provider calls with `requestId` propagation (no payload attributes).
 
 ### 7.4 Dashboards
-Health overview · AI pipeline (stage latency, fallbacks) · Language quality (per-language failures, mirror mismatches flagged) · Public endpoint cost · Auth/security.
+**Built 2026-11-27:** `deploy/monitoring/grafana/dashboards/aidcare.json` (20 panels), loaded automatically by the provisioning files beside it.
+Rows: service health (up, ready, 5xx share, AI failure share, restarts, failed jobs, request rate, slowest routes) · AI and safety (engine
+p50/p95 per operation, engine errors, safety-floor raises) · cost (model cost per completed triage against the budget, spend over the range,
+completed triages, projected public triage per day, spend per hour, tokens per minute). Try it locally with `deploy/monitoring/docker-compose.yml`
+(Prometheus + blackbox exporter + Grafana on :3001; see the file header). Still to build: per-language quality and auth/security views.
 
 ### 7.5 Status communication
 Simple status page / banner; the web shows degraded-mode banners driven by `/ready`.
@@ -225,7 +239,11 @@ Simple status page / banner; the web shows degraded-mode banners driven by `/rea
 - Pilot sizing: one API instance (512 MB–1 GB), one Engine instance (1–2 GB RAM for FAISS + MiniLM), pooled DB connections ≤ 20.
 - Engine concurrency limit and queue protect against LLM/ASR rate limits.
 - Cost levers: provider selection per language (eval-driven), response caching for TTS, daily caps for public endpoints, per-org soft quotas, metered `usage` in responses.
-- Budget dashboard: per-day provider spend from usage meta (no provider consoles required to see trend).
+- **Cost per triage (NFR-14, built 2026-11-27):** the engine counts the tokens of every model call in a turn (a context variable per request, so
+  concurrent turns never mix), prices them with `LLM_PRICES` and returns `usage` with the turn. The API stores tokens and micro-dollars on the
+  AI message (`chats.aiInputTokens / aiOutputTokens / aiCostMicroUsd`), exports them as metrics, and `GET /admin/stats` → `aiCost` gives the
+  30-day cost per completed triage against `TRIAGE_COST_BUDGET_USD` (follow-up questions count toward their triage). Public triage keeps a
+  daily dollar counter for the optional `PUBLIC_DAILY_AI_USD` cap. Model cost only: voice-in and read-aloud are still estimated (docs/17 §2).
 
 ---
 

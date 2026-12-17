@@ -17,8 +17,9 @@ OUT = ROOT / "review-packs"
 
 
 def ts_catalogue(path: Path) -> dict[str, str]:
-    """Parse the `'key': 'value'` pairs of a catalogue .ts file (values are single-quoted, \\' escaped)."""
-    return {m.group(1): m.group(2).replace("\\'", "'") for m in re.finditer(r"'([\w.]+)':\s*'((?:[^'\\]|\\.)*)'", path.read_text(encoding="utf-8"))}
+    """Parse the `'key': 'value'` pairs of a catalogue .ts file (values in single or double quotes, escaped quotes allowed)."""
+    pairs = re.finditer(r"""'([\w.]+)':\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""", path.read_text(encoding="utf-8"))
+    return {m.group(1): (m.group(2) if m.group(2) is not None else m.group(3)).replace("\\'", "'").replace('\\"', '"') for m in pairs}
 
 
 def rows(lang: str) -> list[list[str]]:

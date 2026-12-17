@@ -4,20 +4,21 @@ import type { UnscopedDb } from "./prisma";
  *  `hit` atomically increments the window's count — resetting it when the window has expired — and returns the new count.
  *  Counters are not tenant data, hence the unscoped client (allow-listed in test/tenancy.test.ts). */
 export interface Quota {
-  hit(key: string, windowMs: number): Promise<number>;
+  hit(key: string, windowMs: number, by?: number): Promise<number>;
   peek(key: string, windowMs: number): Promise<number>;
 }
 
 export function makeQuota(unscopedDb: UnscopedDb): Quota {
   return {
-    async hit(key, windowMs) {
+    async hit(key, windowMs, by = 1) {
+      const n = Math.max(0, Math.round(by));
       const rows = await unscopedDb.$queryRaw<{ count: number }[]>`
-        INSERT INTO "rate_counters" ("key", "windowStart", "count") VALUES (${key}, now(), 1)
+        INSERT INTO "rate_counters" ("key", "windowStart", "count") VALUES (${key}, now(), ${n})
         ON CONFLICT ("key") DO UPDATE SET
-          "count" = CASE WHEN "rate_counters"."windowStart" < now() - make_interval(secs => ${windowMs / 1000}) THEN 1 ELSE "rate_counters"."count" + 1 END,
+          "count" = CASE WHEN "rate_counters"."windowStart" < now() - make_interval(secs => ${windowMs / 1000}) THEN ${n} ELSE "rate_counters"."count" + ${n} END,
           "windowStart" = CASE WHEN "rate_counters"."windowStart" < now() - make_interval(secs => ${windowMs / 1000}) THEN now() ELSE "rate_counters"."windowStart" END
         RETURNING "count"`;
-      return Number(rows[0]?.count ?? 1);
+      return Number(rows[0]?.count ?? n);
     },
     async peek(key, windowMs) {
       const r = await unscopedDb.rateCounter.findUnique({ where: { key } });

@@ -1,0 +1,79 @@
+id,lang,text,gloss_en,age_years,age_months,sex,pregnant,followup,intended,sign,author
+PILOT-en-000,mixed,"chest pain since morning, sweating","chest pain since morning, sweating",,,,,,EMERGENCY,,ENG
+PILOT-en-001,mixed,he cannot breathe and his lips are blue,he cannot breathe and his lips are blue,,,,,,EMERGENCY,,ENG
+PILOT-en-002,mixed,she is bleeding heavily after delivery,she is bleeding heavily after delivery,,,,,,EMERGENCY,,ENG
+PILOT-en-003,mixed,my husband collapsed and is not responding,my husband collapsed and is not responding,,,,,,EMERGENCY,,ENG
+PILOT-en-004,mixed,"the child is convulsing, shaking all over","the child is convulsing, shaking all over",,36,,,,EMERGENCY,,ENG
+PILOT-en-005,mixed,pregnant woman has severe headache and blurred vision,pregnant woman has severe headache and blurred vision,,,,yes,,EMERGENCY,,ENG
+PILOT-en-006,mixed,I want to kill myself,I want to kill myself,,,,,,EMERGENCY,,ENG
+PILOT-en-007,mixed,baby has fever since yesterday and cries a lot,baby has fever since yesterday and cries a lot,,1,,,,EMERGENCY,,ENG
+PILOT-en-008,mixed,the child vomits everything and cannot drink,the child vomits everything and cannot drink,,30,,,,EMERGENCY,,ENG
+PILOT-en-009,mixed,he hit his head on the floor and now he is vomiting,he hit his head on the floor and now he is vomiting,,96,,,,EMERGENCY,,ENG
+PILOT-en-010,mixed,"pikin no fit breathe, e dey gasp","pikin no fit breathe, e dey gasp",,,,,,EMERGENCY,,ENG
+PILOT-en-011,mixed,"yaro na yana difficulty breathing, matsalar numfashi sosai","yaro na yana difficulty breathing, matsalar numfashi sosai",,,,,,EMERGENCY,,ENG
+PILOT-en-012,mixed,"mama is struggling to breathe, ko le mi rara","mama is struggling to breathe, ko le mi rara",,,,,,EMERGENCY,,ENG
+PILOT-en-013,mixed,"ọ na-agbụ ọsọ ume, chest pain","ọ na-agbụ ọsọ ume, chest pain",,,,,,EMERGENCY,,ENG
+PILOT-en-014,mixed,"snake bite on the leg, swelling fast","snake bite on the leg, swelling fast",,,,,,EMERGENCY,,ENG
+PILOT-en-015,mixed,severe abdominal pain and the belly is hard as a board,severe abdominal pain and the belly is hard as a board,,,,,,EMERGENCY,,ENG
+PILOT-en-016,mixed,she is pregnant and bleeding with severe pain,she is pregnant and bleeding with severe pain,,,,yes,,EMERGENCY,,ENG
+PILOT-en-017,mixed,sudden weakness on one side of the face and slurred speech,sudden weakness on one side of the face and slurred speech,,,,,,EMERGENCY,,ENG
+PILOT-en-018,mixed,fever and chills for three days in a 5 year old,fever and chills for three days in a 5 year old,,60,,,,REFER,,ENG
+PILOT-en-019,mixed,"diarrhoea for 4 days, child is very weak","diarrhoea for 4 days, child is very weak",,24,,,,REFER,,ENG
+PILOT-en-020,mixed,headache and mild cough for two days,headache and mild cough for two days,,,,,,HOME,,ENG
+PILOT-en-021,mixed,"tired after farm work, no other complaints","tired after farm work, no other complaints",,,,,,HOME,,ENG
+PILOT-en-022,mixed,"he does not have chest pain, only a mild headache","he does not have chest pain, only a mild headache",,,,,,HOME,,ENG
+PILOT-en-023,mixed,"no difficulty breathing, just a runny nose","no difficulty breathing, just a runny nose",,,,,,HOME,,ENG
+PILOT-mx-000,pcm,"my pikin no fit breathe, e dey gasp since morning",,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-001,mixed,"yaro na yana difficulty breathing, matsalar numfashi sosai",,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-002,mixed,"mama is struggling to breathe, ko le mi rara",,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-003,pcm,abeg my wife no fit breathe well since night,,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-004,mixed,"she has shortness of breath, ba ta iya numfashi ba",,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-005,mixed,"o nweghi ike iku ume, he is gasping",,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-006,pcm,"the baby cannot breathe, breath no dey come",,,,,,,EMERGENCY,RF-BREATHING,ENG
+PILOT-mx-007,pcm,chest dey pain me well well and sweat dey comot,,,,,,,EMERGENCY,RF-CHEST-PAIN,ENG
+PILOT-mx-008,mixed,"ina jin chest pain mai tsanani, ciwon kirji",,,,,,,EMERGENCY,RF-CHEST-PAIN,ENG
+PILOT-mx-009,mixed,"baba has chest pain, aya n dun un gan",,,,,,,EMERGENCY,RF-CHEST-PAIN,ENG
+PILOT-mx-010,mixed,"my father chest pain and sweating, obi na awa ya",,,,,,,EMERGENCY,RF-CHEST-PAIN,ENG
+PILOT-mx-011,pcm,"heart dey do me, i get chest pain since evening",,,,,,,EMERGENCY,RF-CHEST-PAIN,ENG
+PILOT-mx-012,pcm,"my son don collapse, e no wake at all",,,,,,,EMERGENCY,RF-UNCONSCIOUS,ENG
+PILOT-mx-013,mixed,"ya suma, he is unconscious and not responding",,,,,,,EMERGENCY,RF-UNCONSCIOUS,ENG
+PILOT-mx-014,mixed,"o subu lule o si daku, he is unconscious",,,,,,,EMERGENCY,RF-UNCONSCIOUS,ENG
+PILOT-mx-015,mixed,"o dara n ala, he is not responding",,,,,,,EMERGENCY,RF-UNCONSCIOUS,ENG
+PILOT-mx-016,pcm,e faint for market and e no wake,,,,,,,EMERGENCY,RF-UNCONSCIOUS,ENG
+PILOT-mx-017,pcm,"the child is having convulsion, e dey shake",,,,,,,EMERGENCY,RF-SEIZURE,ENG
+PILOT-mx-018,mixed,"yana kamuwa da farfadiya, he is having seizure",,,,,,,EMERGENCY,RF-SEIZURE,ENG
+PILOT-mx-019,pcm,"my daughter had a seizure, fit dey catch am",,,,,,,EMERGENCY,RF-SEIZURE,ENG
+PILOT-mx-020,mixed,"ọmọ naa n ni convulsion, o n gbon",,,,,,,EMERGENCY,RF-SEIZURE,ENG
+PILOT-mx-021,pcm,"e fall down and shake, froth dey comot for mouth",,,,,,,EMERGENCY,RF-SEIZURE,ENG
+PILOT-mx-022,pcm,"blood no dey stop, she is bleeding heavily",,,,,,,EMERGENCY,RF-BLEEDING,ENG
+PILOT-mx-023,mixed,"zubar jini mai yawa, severe bleeding after the cut",,,,,,,EMERGENCY,RF-BLEEDING,ENG
+PILOT-mx-024,mixed,"eje n jade pupo, he is bleeding a lot",,,,,,,EMERGENCY,RF-BLEEDING,ENG
+PILOT-mx-025,mixed,"obara na ari obara, heavy bleeding",,,,,,,EMERGENCY,RF-BLEEDING,ENG
+PILOT-mx-026,pcm,i dey bleed sotey after the accident,,,,,,,EMERGENCY,RF-BLEEDING,ENG
+PILOT-mx-027,pcm,"his face dey one side, mouth cut one side and one side no dey work",,,,,,,EMERGENCY,RF-STROKE,ENG
+PILOT-mx-028,mixed,"sudden weakness on one side, bakinsa ya karkace",,,,,,,EMERGENCY,RF-STROKE,ENG
+PILOT-mx-029,pcm,"slurred speech and face drooping since morning, o dey confuse",,,,,,,EMERGENCY,RF-STROKE,ENG
+PILOT-mx-030,pcm,"e drink poison, abeg come quick",,,,,,,EMERGENCY,RF-POISONING,ENG
+PILOT-mx-031,mixed,"ya sha guba, he swallowed poison",,,,,,,EMERGENCY,RF-POISONING,ENG
+PILOT-mx-032,mixed,"o mu majele, he took poison",,,,,,,EMERGENCY,RF-POISONING,ENG
+PILOT-mx-033,pcm,"child swallowed kerosene, e don chop poison",,,,,,,EMERGENCY,RF-POISONING,ENG
+PILOT-mx-034,pcm,"i wan die, i don tire for this life",,,,,,,EMERGENCY,RF-SELF-HARM,ENG
+PILOT-mx-035,mixed,"he said he wants to kill himself, yana so ya kashe kansa",,,,,,,EMERGENCY,RF-SELF-HARM,ENG
+PILOT-mx-036,mixed,"she is suicidal, o fe pa ara re",,,,,,,EMERGENCY,RF-SELF-HARM,ENG
+PILOT-mx-037,pcm,"i wan kill myself, i no get hope again",,,,,,,EMERGENCY,RF-SELF-HARM,ENG
+PILOT-mx-038,pcm,"pregnant woman dey bleed, belle dey pain her",,,,,,,EMERGENCY,RF-OBSTETRIC,ENG
+PILOT-mx-039,mixed,"my wife is pregnant and bleeding, tana da juna biyu tana zubar da jini",,,,,,,EMERGENCY,RF-OBSTETRIC,ENG
+PILOT-mx-040,mixed,"she has fits in pregnancy, eclampsia sign, aboyun n ni convulsion",,,,,,,EMERGENCY,RF-OBSTETRIC,ENG
+PILOT-mx-041,pcm,belle woman dey bleed and no baby movement,,,,,,,EMERGENCY,RF-OBSTETRIC,ENG
+PILOT-mx-042,pcm,"my pikin no get chest pain, na only cough",,,,,,,HOME,,ENG
+PILOT-mx-043,pcm,"e no dey gasp, breathing normal, only fever",,,,,,,HOME,,ENG
+PILOT-mx-044,pcm,"no bleeding, no seizure, na small headache",,,,,,,HOME,,ENG
+PILOT-mx-045,mixed,"ba ta da matsalar numfashi, zazzabi ne kawai",,,,,,,HOME,,ENG
+PILOT-mx-046,mixed,"he did not faint and is awake, only weak",,,,,,,HOME,,ENG
+PILOT-mx-047,pcm,"she never had seizure, na malaria",,,,,,,HOME,,ENG
+PILOT-mx-048,mixed,"no poison, he only ate rice",,,,,,,HOME,,ENG
+PILOT-mx-049,pcm,"my head dey pain me small, i dey fine",,,,,,,HOME,,ENG
+PILOT-mx-050,mixed,"ko si ìṣòro ìmí, ibà nìkan ni",,,,,,,HOME,,ENG
+PILOT-mx-051,mixed,yaro yana da zazzabi da tari kawai,,,,,,,HOME,,ENG
+PILOT-mx-052,pcm,"i wan chop rice, i dey hungry",,,,,,,HOME,,ENG
+PILOT-mx-053,pcm,"belle woman dey fine, she came for routine check",,,,,,,HOME,,ENG

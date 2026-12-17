@@ -7,8 +7,8 @@ test.describe("signed out", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Know how urgent it is");
     await expect(page.getByRole("link", { name: "Sign up your clinic" }).first()).toHaveAttribute("href", "/signup");
-    await page.getByText("Does it work offline?").click();
-    await expect(page.getByText("AI triage needs a connection. Emergency guidance in all five languages is saved on your phone")).toBeVisible();
+    await expect(page.getByText("It supports decisions. It does not diagnose.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "emergency guidance" })).toHaveAttribute("href", "/emergency");
   });
 });
 
@@ -29,8 +29,11 @@ test.describe("health worker app", () => {
   });
 
   test("switching language marks it as a draft translation, and Show English undoes it", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Patients", exact: true })).toBeVisible();
+    const menu = page.getByRole("button", { name: "Menu", exact: true }); if (await menu.isVisible()) await menu.click();
     await page.getByRole("button", { name: "Account and language" }).click();
     await page.getByRole("menuitemradio", { name: /Hausa/ }).click();
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("note")).toContainText("Fassara ba a duba ta ba tukuna");
     await page.getByRole("button", { name: "Nuna Turanci" }).click();
     await expect(page.getByRole("note")).toHaveCount(0);

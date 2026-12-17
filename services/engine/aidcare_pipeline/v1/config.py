@@ -4,6 +4,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .llm import DEFAULT_PRICES, parse_prices
+
 
 def _repo_root(here: Path | None = None) -> Path:
     # <repo>/services/engine/aidcare_pipeline/v1/config.py. In a container the package sits at /app/aidcare_pipeline/v1/config.py,
@@ -43,6 +45,7 @@ class Settings:
     kb_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parents[2] / "data")
     kb_expected_version: str | None = None
     prompt_version: str = "triage-v1"
+    llm_prices: dict[str, tuple[float, float]] = field(default_factory=lambda: dict(DEFAULT_PRICES))   # USD per 1M tokens (input, output); see llm.DEFAULT_PRICES
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -66,6 +69,7 @@ class Settings:
             require_reviewed_phrases=e.get("REQUIRE_REVIEWED_PHRASES", "false").lower() == "true",
             kb_expected_version=e.get("KB_EXPECTED_VERSION") or None,
         )
+        s.llm_prices = parse_prices(e.get("LLM_PRICES"))
         allowed = e.get("ALLOWED_PROVIDERS")
         s.allowed_providers = {x.strip() for x in allowed.split(",") if x.strip()} if allowed else None
         if e.get("REDFLAG_LEXICON_PATH"): s.lexicon_path = Path(e["REDFLAG_LEXICON_PATH"])

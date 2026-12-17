@@ -1,3 +1,4 @@
+import { AiUsage } from "./triage.js";
 import { z } from "zod/v4";
 
 export const PotentialCondition = z.object({ name: z.string(), reasoning: z.string(), source_ref: z.array(z.string()) });
@@ -51,6 +52,7 @@ export const ClinicalSupportResponseV1 = ClinicalBase.extend({
   })).optional(),
   documents_used: z.array(z.object({ documentId: z.string(), filename: z.string() })).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
+  usage: AiUsage.optional(),
 });
 export type ClinicalSupportResponseV1 = z.infer<typeof ClinicalSupportResponseV1>;
 

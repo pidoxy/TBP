@@ -27,18 +27,35 @@ export function adminRoutes(d: Deps): Router {
   /** Aggregates only — no patient identifiers (TC-ADM-03). */
   r.get("/admin/stats", mw.authenticate, mw.requirePerm("admin.stats.read"), asyncHandler(async (req, res) => {
     const org = req.auth!.orgId;
-    const [byStatus, byUrgency, byLang, users, patients] = await Promise.all([
+    const since = new Date(Date.now() - 30 * 86_400_000);
+    const ai = (mode: "TRIAGE" | "CLINICAL") => db.chat.aggregate({
+      where: { organizationId: org, sender: "SYSTEM", createdAt: { gte: since }, consultation: { mode } },
+      _sum: { aiCostMicroUsd: true, aiInputTokens: true, aiOutputTokens: true },
+    });
+    const [byStatus, byUrgency, byLang, users, patients, triageCost, clinicalCost, triagesDone] = await Promise.all([
       db.consultation.groupBy({ by: ["status"], where: { organizationId: org }, _count: { _all: true } }),
       db.chat.groupBy({ by: ["urgencyLevel"], where: { organizationId: org, urgencyLevel: { not: null } }, _count: { _all: true } }),
       db.consultation.groupBy({ by: ["languageSetting"], where: { organizationId: org }, _count: { _all: true } }),
       db.user.count({ where: { organizationId: org, status: "ACTIVE" } }),
       db.patient.count({ where: { organizationId: org, isActive: true } }),
+      ai("TRIAGE"), ai("CLINICAL"),
+      // completed AI triages (a result with an urgency, not a rule-only fallback, which costs nothing)
+      db.chat.count({ where: { organizationId: org, sender: "SYSTEM", createdAt: { gte: since }, urgencyLevel: { not: null }, aiCostMicroUsd: { not: null }, consultation: { mode: "TRIAGE" } } }),
     ]);
+    const usd = (micro: number | null | undefined) => Math.round(micro ?? 0) / 1_000_000;
+    const triageUsd = usd(triageCost._sum.aiCostMicroUsd);
+    const perTriageUsd = triagesDone ? Math.round((triageUsd / triagesDone) * 1_000_000) / 1_000_000 : null;
     res.json({
       users, patients,
       consultationsByStatus: Object.fromEntries(byStatus.map((x) => [x.status, x._count._all])),
       urgencyMix: Object.fromEntries(byUrgency.map((x) => [x.urgencyLevel, x._count._all])),
       languageMix: Object.fromEntries(byLang.map((x) => [x.languageSetting, x._count._all])),
+      // NFR-14: model cost over the last 30 days. Follow-up questions are counted in the triage they belong to.
+      aiCost: {
+        days: 30, triages: triagesDone, triageUsd, clinicalUsd: usd(clinicalCost._sum.aiCostMicroUsd), perTriageUsd,
+        budgetPerTriageUsd: d.cfg.TRIAGE_COST_BUDGET_USD, overBudget: perTriageUsd !== null && perTriageUsd > d.cfg.TRIAGE_COST_BUDGET_USD,
+        tokens: { input: (triageCost._sum.aiInputTokens ?? 0) + (clinicalCost._sum.aiInputTokens ?? 0), output: (triageCost._sum.aiOutputTokens ?? 0) + (clinicalCost._sum.aiOutputTokens ?? 0) },
+      },
     });
   }));
   /** Review queue (FR-ADM-04): flags raised by staff or by the safety rules, oldest open first, with enough of the message to judge it.

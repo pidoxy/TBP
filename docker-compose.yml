@@ -15,7 +15,7 @@ services:
   migrate:
     build: { context: ., dockerfile: services/api/Dockerfile }
     command: ["npx", "prisma", "migrate", "deploy", "--schema=/app/packages/database/prisma/schema.prisma"]
-    environment: { DATABASE_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare" }
+    environment: { DATABASE_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare", DIRECT_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare" }
     user: root
     depends_on: { postgres: { condition: service_healthy } }
     restart: "no"
@@ -39,6 +39,7 @@ services:
       NODE_ENV: development
       PORT: "4000"
       DATABASE_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare"
+      DIRECT_URL: "postgresql://aidcare:aidcare_dev@postgres:5432/aidcare"
       ENGINE_URL: "http://engine:8080"
       ENGINE_INTERNAL_KEY: ${ENGINE_INTERNAL_KEY:-dev-internal-key-change-me-0123456789}
       SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me-0123456789abcdef}

@@ -65,4 +65,17 @@ export const ha: Record<string, string> = {
   'pub.privacy': "Ba ma adana abin da ka rubuta. Ana sarrafa shi ta hanyar sabis na AI don ba da shawara.",
   'pub.error': "Ba mu iya dubawa yanzu ba. Idan gaggawa ce, kira 112.",
   'pub.footer': "Shawara ce kawai — ba bincike ba.",
+  // Start cards, sidebar and summary panel (from the AidCare Figma file)
+  'side.recent': "Shawarwari na baya-bayan nan",
+  'side.menu': "Menu",
+  'start.audio': "Yi amfani da murya",
+  'start.audioSub': "Za mu saurara mu fitar da muhimman abubuwa",
+  'start.upload': "Loda fayil",
+  'start.uploadSub': "Saka sakamakon gwaji ko hoton bayanai",
+  'start.uploadFailed': "Ba a iya saka fayil ba. Sake gwadawa.",
+  'start.listening': "AidCare na saurare…",
+  'start.pdf': "Sauke a matsayin PDF",
+  'panel.title': "Takaitawa",
+  'panel.reported': "Abin da aka faɗa zuwa yanzu",
+  'panel.nothing': "Abin da kuka faɗa ko kuka rubuta zai bayyana a nan.",
 };

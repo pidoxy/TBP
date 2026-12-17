@@ -2,6 +2,7 @@
 run without any SDK installed; PROVIDER_MODE=fake needs no keys or network."""
 from __future__ import annotations
 
+import contextvars
 import json
 import os
 import re
@@ -29,6 +30,54 @@ def _loads(raw: str) -> dict:
     return data
 
 
+# ───────────────────────────── usage and cost (NFR-14) ─────────────────────────────
+# Each request that may call the model opens a UsageMeter; every provider call made inside it adds (model, input tokens, output tokens).
+# A context variable, not a field on the shared LLM object, so concurrent requests never mix their counts.
+_usage: contextvars.ContextVar[list[tuple[str, int, int]] | None] = contextvars.ContextVar("aidcare_llm_usage", default=None)
+
+# USD per million tokens (input, output), from docs/17-cost-model.md. Override with LLM_PRICES="model=in/out,model=in/out".
+DEFAULT_PRICES: dict[str, tuple[float, float]] = {
+    "gpt-5.6-luna": (0.20, 1.20), "gpt-4o-mini": (0.15, 0.60), "gemini-2.5-flash": (0.30, 2.50), "fake-llm-1": (0.0, 0.0),
+}
+
+
+def record_usage(model: str, input_tokens: int, output_tokens: int) -> None:
+    calls = _usage.get()
+    if calls is not None:
+        calls.append((model, max(0, int(input_tokens or 0)), max(0, int(output_tokens or 0))))
+
+
+class UsageMeter:
+    """with UsageMeter() as m: ...; m.summary(prices) → {"calls", "inputTokens", "outputTokens", "costUsd", "unpricedModels"}."""
+
+    def __enter__(self) -> "UsageMeter":
+        self.calls: list[tuple[str, int, int]] = []
+        self._token = _usage.set(self.calls)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        _usage.reset(self._token)
+
+    def summary(self, prices: dict[str, tuple[float, float]]) -> dict:
+        cost, unpriced = 0.0, sorted({m for m, _, _ in self.calls if m not in prices})
+        for m, i, o in self.calls:
+            if m in prices:
+                cost += (i * prices[m][0] + o * prices[m][1]) / 1_000_000
+        return {"calls": len(self.calls), "inputTokens": sum(i for _, i, _ in self.calls), "outputTokens": sum(o for _, _, o in self.calls),
+                "costUsd": round(cost, 8), "unpricedModels": unpriced}
+
+
+def parse_prices(raw: str | None) -> dict[str, tuple[float, float]]:
+    out = dict(DEFAULT_PRICES)
+    for part in (raw or "").split(","):
+        m = re.fullmatch(r"\s*([\w.:-]+)\s*=\s*([\d.]+)\s*/\s*([\d.]+)\s*", part)
+        if m:
+            out[m.group(1)] = (float(m.group(2)), float(m.group(3)))
+        elif part.strip():
+            raise ValueError(f"LLM_PRICES: cannot read '{part.strip()}' (expected model=input/output in USD per 1M tokens)")
+    return out
+
+
 # ───────────────────────────── fake (hermetic) ─────────────────────────────
 _SYMPTOM_WORDS = {
     "fever": ["fever", "zazzabi", "iba", "ahu oku", "hot body", "body hot"], "cough": ["cough", "tari", "ikọ", "ikoko", "ikọ́"],
@@ -50,6 +99,15 @@ class FakeLLM:
         return self.model
 
     def complete_json(self, task: str, system: str, prompt: str, payload: dict) -> dict:
+        out = self._answer(task, payload)
+        record_usage(self.model, (len(system) + len(prompt)) // 4, len(json.dumps(out)) // 4)   # rough 4-characters-per-token estimate
+        return out
+
+    def _answer(self, task: str, payload: dict) -> dict:
+        # Load tests only (TC-PERF-01): FAKE_LLM_LATENCY_MS makes each call take roughly as long as a real model. Default 0.
+        delay = int(os.environ.get("FAKE_LLM_LATENCY_MS", "0") or 0)
+        if delay > 0:
+            time.sleep(delay / 1000)
         t = (payload.get("text") or "").lower()
         if task == "extract_symptoms":
             found = [s for s, words in _SYMPTOM_WORDS.items() if any(w in t for w in words)]
@@ -116,6 +174,9 @@ class OpenAILLM:
             model=model, response_format={"type": "json_object"}, **kw,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         )
+        u = getattr(r, "usage", None)   # billed even if the answer below fails to parse; completion tokens include reasoning tokens
+        if u is not None:
+            record_usage(model, getattr(u, "prompt_tokens", 0), getattr(u, "completion_tokens", 0))
         return _loads(r.choices[0].message.content or "")
 
 
@@ -134,6 +195,10 @@ class GeminiLLM:
         genai.configure(api_key=key)
         m = genai.GenerativeModel(self.model, system_instruction=system)
         r = m.generate_content(prompt, generation_config={"temperature": 0.15, "response_mime_type": "application/json"})
+        u = getattr(r, "usage_metadata", None)
+        if u is not None:
+            record_usage(self.model, getattr(u, "prompt_token_count", 0) or 0,
+                         (getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0))
         return _loads(r.text)
 
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { AuthLayout } from '@/components/core/AppShell';
-import { Alert, Button, Field, Input } from '@/components/core/ui';
+import { capsCls, FocusPage } from '@/components/core/FocusPage';
+import { Alert, Field, Input, Spinner } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useT } from '@/lib/lang';
 
@@ -12,13 +12,13 @@ export default function Forgot() {
     try { await api.post('/auth/forgot-password', { email: email.trim() }); setDone(true); } catch (x) { setErr((x as ApiError).message); } finally { setBusy(false); }
   }
   return (
-    <AuthLayout title={t('auth.forgot.title')} footer={<Link className="underline" href="/login">{t('auth.login.title')}</Link>}>
-      {done ? <Alert kind="success">{t('auth.forgot.done')}</Alert> : (
-        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <FocusPage title={t('auth.forgot.title')} backHref="/login" small={<Link href="/login">{t('auth.login.submit')}</Link>}>
+      {done ? <div className="text-center"><Alert kind="success">{t('auth.forgot.done')}</Alert></div> : (
+        <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
           {err && <Alert>{err}</Alert>}
-          <Field label={t('auth.email')} htmlFor="email"><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-          <Button type="submit" loading={busy} disabled={!email}>{t('auth.forgot.submit')}</Button>
+          <Field code label={t('auth.email')} htmlFor="email"><Input code id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+          <button type="submit" className={capsCls} aria-busy={busy || undefined} disabled={busy || !email}>{busy && <Spinner small />}{t('auth.forgot.submit')}</button>
         </form>)}
-    </AuthLayout>
+    </FocusPage>
   );
 }

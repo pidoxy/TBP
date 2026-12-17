@@ -2,65 +2,21 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, ClipboardCheck, CloudOff, Menu, MessagesSquare, RefreshCw, ScrollText, ShieldCheck, Users, UsersRound } from 'lucide-react';
+import { CloudOff, Menu, RefreshCw, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { UI_LANGS, isDraft, type UiLang } from '@/lib/i18n';
+import { UI_LANGS, isDraft } from '@/lib/i18n';
 import { useLang, useT } from '@/lib/lang';
 import { useOfflineQueue } from '@/lib/offline/useOfflineQueue';
+import { Logo } from './brand';
+import { EditIcon } from './icons';
+import { Sidebar } from './Sidebar';
 import { cx, Spinner } from './ui';
+
+export { Logo } from './brand';
 
 export function Splash() { return <div className="flex min-h-screen items-center justify-center text-brand-800"><Spinner /></div>; }
 
-export const initials = (first?: string, last?: string) => `${(first ?? '').trim().charAt(0)}${(last ?? '').trim().charAt(0)}`.toUpperCase() || '?';
-
-export function Logo({ className }: { className?: string }) {
-  const t = useT();
-  return (
-    <span className={cx('inline-flex text-[22px] font-bold leading-8 text-brand-800', className)}>{t('app.name')}</span>
-  );
-}
-
-/** Avatar menu: language, who you are, sign out, and the standing disclaimer (moved out of a permanent footer). */
-function AvatarMenu() {
-  const { t, lang, setLang } = useLang(); const { me, signOut } = useAuth(); const router = useRouter();
-  const [open, setOpen] = useState(false); const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', onDoc); document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
-  }, [open]);
-  const ini = initials(me?.user.firstName, me?.user.lastName);
-  return (
-    <div ref={ref} className="relative flex items-center gap-2">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} className="inline-flex h-11 items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-semibold text-ink">{lang.toUpperCase()}</button>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-label={t('menu.account')} aria-haspopup="menu" aria-expanded={open} className="grid h-11 w-11 place-items-center rounded-md bg-brand-800 text-sm font-semibold text-white">{ini}</button>
-      {open && (
-        <div role="menu" className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 rounded-lg border border-line bg-surface p-3 ">
-          <div className="border-b border-line px-1 pb-3">
-            <div className="font-semibold text-ink">{me?.user.firstName} {me?.user.lastName}</div>
-            <div className="text-sm text-muted">{me?.organization?.name} · {t(`role.${me?.user.role ?? 'CHW'}` as never)}</div>
-          </div>
-          <div className="py-2">
-            <div className="px-1 pb-1 text-sm font-semibold text-muted">{t('menu.language')}</div>
-            {UI_LANGS.map((l) => (
-              <button key={l.code} role="menuitemradio" aria-checked={lang === l.code} type="button" onClick={() => { setLang(l.code as UiLang); setOpen(false); }}
-                className={cx('flex min-h-11 w-full items-center justify-between rounded-md px-2 text-left text-base', lang === l.code ? 'bg-brand-50 font-semibold text-brand-800' : 'text-ink hover:bg-canvas')}>
-                <span>{l.label}{isDraft(l.code) && <span className="ml-2 rounded-md bg-draft-bg px-2 py-0.5 text-xs font-semibold text-draft-fg">draft</span>}</span>
-                {lang === l.code && <Check size={18} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-          <button type="button" role="menuitem" onClick={async () => { await signOut(); await router.replace('/login'); }} className="mt-1 flex min-h-11 w-full items-center rounded-md px-2 text-left font-semibold text-act-fg hover:bg-act-tint">{t('nav.signout')}</button>
-          <p className="mt-2 border-t border-line px-1 pt-2 text-sm leading-snug text-muted">{t('disclaimer.footer')}</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Header sync status (FR-OFF-01/02): hidden while online with nothing waiting; otherwise a plain link to the Sync page.
+/** Sync status (FR-OFF-01/02): hidden while online with nothing waiting; otherwise a plain link to the Sync page.
  *  Mounting it also replays the offline queue when the app opens and whenever the device comes back online. */
 function SyncStatus() {
   const t = useT(); const { online, pending, failed } = useOfflineQueue();
@@ -68,7 +24,7 @@ function SyncStatus() {
   if (online && waiting === 0) return null;
   const Icon = online ? RefreshCw : CloudOff;
   return (
-    <Link href="/app/sync" className={cx('inline-flex h-11 items-center gap-1.5 rounded-md border px-3 text-sm font-semibold', failed.length ? 'border-refer text-refer-fg' : 'border-line-strong text-ink-2')}>
+    <Link href="/app/sync" className="flex min-h-11 shrink-0 items-center justify-center gap-2 bg-brand-50 px-4 text-sm text-ink">
       <Icon size={16} aria-hidden="true" /><span>{online ? t('sync.pendingBanner', { n: waiting }) : waiting ? `${t('sync.offlineShort')} · ${waiting}` : t('sync.offlineShort')}</span>
     </Link>
   );
@@ -78,99 +34,90 @@ export function DraftBanner() {
   const { lang, setLang, t } = useLang();
   if (!isDraft(lang)) return null;
   return (
-    <div role="note" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-draft-bg px-4 py-2 text-sm text-draft-fg">
+    <div role="note" className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-1 text-sm text-muted">
       <span>{t('draft.banner')}</span>
-      <button type="button" onClick={() => setLang('en')} className="min-h-9 font-semibold underline">{t('draft.showEnglish')}</button>
+      <button type="button" onClick={() => setLang('en')} className="min-h-9 text-ink underline">{t('draft.showEnglish')}</button>
     </div>
   );
 }
 
-export function AppShell({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
-  const { t } = useLang(); const { me, can } = useAuth(); const router = useRouter();
-  const isAdmin = me?.user.role === 'ORG_ADMIN';
-  const nav = [
-    { href: '/app', label: t('nav.patients'), icon: Users, show: true },
-    { href: '/app/consultations', label: t('nav.consultations'), icon: MessagesSquare, show: !!me && !isAdmin },
-    { href: '/app/review', label: t('nav.review'), icon: ClipboardCheck, show: can('review.queue.read') },
-    { href: '/admin/users', label: t('nav.team'), icon: UsersRound, show: isAdmin },
-    { href: '/admin/audit', label: t('nav.audit'), icon: ScrollText, show: isAdmin },
-  ].filter((n) => n.show);
-  const active = (h: string) => (h === '/app' ? router.pathname === '/app' || router.pathname.startsWith('/app/patients') : router.pathname.startsWith(h));
+/** Phones: the same sidebar as a drawer. Focus moves in, Escape or the dimmed area closes it, and focus returns to the menu button. */
+function Drawer({ onClose }: { onClose(): void }) {
+  const t = useT(); const close = useRef<HTMLButtonElement>(null); const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null; close.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Tab' || !box.current) return;
+      const f = [...box.current.querySelectorAll<HTMLElement>('a[href],button,input')]; const first = f[0]; const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener('keydown', onKey); document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; back?.focus(); };
+  }, [onClose]);
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="fixed inset-0 z-50 bg-ink/40 lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} role="dialog" aria-modal="true" aria-label={t('side.menu')} className="relative h-full w-[282px]">
+        <button ref={close} type="button" onClick={onClose} aria-label={t('common.close')} className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:right-2 focus-visible:top-6 focus-visible:z-10 focus-visible:grid focus-visible:h-11 focus-visible:w-11 focus-visible:place-items-center"><X size={22} aria-hidden="true" /></button>
+        <Sidebar onNavigate={onClose} idPrefix="drawer" />
+      </div>
+    </div>
+  );
+}
+
+/** Frame for every signed-in page: the sidebar from 1024 px up; below that a bar with the menu, the wordmark and the new-record pen. The page
+ *  fills the height itself (see ChatPage). */
+export function AppShell({ title, children }: { title: string; children: ReactNode }) {
+  const { t } = useLang(); const { me, can } = useAuth(); const router = useRouter(); const [drawer, setDrawer] = useState(false);
+  useEffect(() => { setDrawer(false); }, [router.asPath]);
+  return (
+    <div className="flex h-dvh bg-canvas text-ink">
       <Head><title>{`${title} · ${t('app.name')}`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /></Head>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-5 md:px-8">
+      <aside className="hidden h-dvh w-[282px] shrink-0 border-r border-line lg:block"><Sidebar /></aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="z-30 flex h-16 shrink-0 items-center justify-between border-b border-line bg-surface px-2 lg:hidden">
+          <button type="button" onClick={() => setDrawer(true)} aria-label={t('side.menu')} aria-haspopup="dialog" aria-expanded={drawer} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink"><Menu size={24} strokeWidth={1.75} aria-hidden="true" /></button>
           <Link href="/app" aria-label={t('app.name')}><Logo /></Link>
-          <nav aria-label="Main" className="ml-4 hidden flex-1 gap-1 sm:flex">
-            {nav.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={active(n.href) ? 'page' : undefined}
-                className={cx('inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold', active(n.href) ? 'bg-brand-50 text-brand-800' : 'text-ink-2 hover:bg-canvas')}>{n.label}</Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-2 sm:ml-0">{me && <SyncStatus />}<AvatarMenu /></div>
-        </div>
-      </header>
-      <DraftBanner />
-      <main className={cx('mx-auto w-full flex-1 px-5 py-6 pb-24 md:px-8 sm:pb-8', wide ? 'max-w-[1440px]' : 'max-w-4xl')}>{children}</main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-surface sm:hidden" style={{ gridTemplateColumns: `repeat(${nav.length + 1}, minmax(0, 1fr))` }}>
-        {nav.map((n) => {
-          const I = n.icon;
-          return (
-            <Link key={n.href} href={n.href} aria-current={active(n.href) ? 'page' : undefined} className={cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold', active(n.href) ? 'text-brand-800' : 'text-ink-2')}>
-              <span className={cx('grid h-8 w-14 place-items-center rounded-md', active(n.href) && 'bg-brand-50')}><I size={22} aria-hidden="true" /></span>{n.label}
-            </Link>
-          );
-        })}
-        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('button[aria-label][aria-haspopup="menu"]')?.click()} className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold text-ink-2">
-          <span className="grid h-8 w-14 place-items-center rounded-full"><Menu size={22} aria-hidden="true" /></span>{t('nav.more')}
-        </button>
-      </nav>
+          {can('patients.create') ? <Link href="/app?new=1" aria-label={t('patients.new')} className="grid h-11 w-11 place-items-center text-black"><EditIcon /></Link> : <span className="w-11" />}
+        </header>
+        {me && <SyncStatus />}
+        <DraftBanner />
+        <main className="relative flex min-h-0 flex-1 flex-col">{children}</main>
+      </div>
+      {drawer && <Drawer onClose={() => setDrawer(false)} />}
     </div>
   );
 }
 
-function LanguageChips() {
-  const { lang, setLang } = useLang();
+function LanguagePicker() {
+  const { lang, setLang, t } = useLang();
   return (
-    <div role="radiogroup" aria-label="Language" className="flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {UI_LANGS.map((l) => (
-        <button key={l.code} type="button" role="radio" aria-checked={lang === l.code} onClick={() => setLang(l.code)}
-          className={cx('min-h-11 shrink-0 rounded-md border px-4 text-[15px] font-semibold', lang === l.code ? 'border-brand-800 bg-brand-800 text-white' : 'border-line-strong bg-surface text-ink')}>
-          {l.label.replace('Nigerian ', '')}{isDraft(l.code) && lang !== l.code && <span className="ml-1 text-xs font-medium text-muted">draft</span>}
-        </button>
-      ))}
-    </div>
+    <label className="flex min-w-0 items-center gap-2 text-sm text-muted"><span>{t('menu.language')}</span>
+      <select value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} className="min-h-11 min-w-0 rounded-md border border-line-strong bg-surface px-3 text-sm text-ink-2">
+        {UI_LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}{isDraft(l.code) ? ' (draft)' : ''}</option>)}
+      </select>
+    </label>
   );
 }
 
-export function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
+/** Account pages from the file. `split` is create-an-account, with the title at the left and the picture on the right; otherwise it is the log-in
+ *  column. The password pages use FocusPage. */
+export function AuthLayout({ title, children, footer, sub, split }: { title: string; children: ReactNode; footer?: ReactNode; sub?: ReactNode; split?: boolean }) {
   const t = useT();
   return (
-    <div className="grid min-h-screen grid-cols-[minmax(0,1fr)] bg-canvas text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className={cx('min-h-screen bg-canvas text-ink', split && 'lg:grid lg:grid-cols-[843fr_597fr]')}>
       <Head><title>{`${title} · ${t('app.name')}`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /></Head>
-      <aside className="relative hidden flex-col justify-between border-r border-line bg-subtle p-12 text-ink lg:flex">
-        <Link href="/" className="text-[22px] font-bold text-brand-800">{t('app.name')}</Link>
-        <div className="max-w-md">
-          <p className="text-[32px] font-semibold leading-10 text-ink">{t('auth.hero')}</p>
-          <p className="mt-4 flex items-center gap-2 text-lg text-muted"><ShieldCheck size={22} aria-hidden="true" />{t('auth.heroSub')}</p>
-        </div>
-        <p className="max-w-md text-sm text-muted">{t('disclaimer.footer')}</p>
-      </aside>
-      <div className="flex min-w-0 flex-col px-4 py-6 sm:px-10">
-        <LanguageChips />
+      <div className="flex min-h-screen min-w-0 flex-col">
         <DraftBanner />
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
-          <Link href="/" className="mb-6 lg:hidden"><Logo className="text-2xl" /></Link>
-          <p className="mb-6 text-base text-ink-2 lg:hidden">{t('auth.tagline')}</p>
-          <div className="bg-surface py-6 ">
-            <h1 className="mb-5 text-2xl font-semibold text-ink">{title}</h1>
-            {children}
-          </div>
-          {footer && <div className="mt-4 text-center text-[15px] text-ink-2 [&_a]:font-semibold [&_a]:text-brand-800 [&_a]:underline">{footer}</div>}
-          <p className="mt-8 text-center text-sm text-muted lg:hidden">{t('disclaimer.footer')}</p>
-        </div>
+        <main className={cx('flex w-full flex-1 flex-col justify-center px-4 py-12', split ? 'mx-auto max-w-[729px] sm:px-8 lg:mx-0 lg:max-w-[785px] lg:pl-[88px]' : 'mx-auto max-w-[612px]')}>
+          <h1 className="text-[28px] font-medium leading-tight text-brand-800 sm:text-[32px]">{title}</h1>
+          {sub && <div className="mt-1.5 text-base leading-5 text-ink-2 [&_a]:text-ink [&_a]:underline">{sub}</div>}
+          <div className="mt-8">{children}</div>
+          {footer && <div className={cx('mt-5 text-base [&_a]:text-ink [&_a]:underline', split ? 'text-ink-2' : 'text-center text-muted [&_a]:font-medium')}>{footer}</div>}
+          <div className={cx('mt-10 flex flex-col gap-3 text-sm text-muted', !split && 'items-center text-center')}><p>{t('disclaimer.footer')}</p><LanguagePicker /></div>
+        </main>
       </div>
+      {split && <div aria-hidden="true" className="sticky top-0 hidden h-dvh bg-cover bg-center lg:block" style={{ backgroundImage: 'url(/design/auth.webp)' }} />}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router';
 import { useState, type FormEvent } from 'react';
-import { AuthLayout } from '@/components/core/AppShell';
-import { Alert, Button, Field, Input } from '@/components/core/ui';
+import { capsCls, FocusPage } from '@/components/core/FocusPage';
+import { Alert, PasswordField, Spinner } from '@/components/core/ui';
 import { api, ApiError } from '@/lib/api';
 import { useT } from '@/lib/lang';
 
@@ -13,12 +13,12 @@ export default function Reset() {
     catch (x) { setErr(x instanceof ApiError ? (x.fieldError('password') ?? x.message) : t('error.generic')); } finally { setBusy(false); }
   }
   return (
-    <AuthLayout title={t('auth.reset.title')}>
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <FocusPage title={t('auth.reset.title')} backHref="/login">
+      <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
         {err && <Alert>{err}</Alert>}
-        <Field label={t('auth.password')} htmlFor="pw" hint={t('auth.passwordHint')}><Input id="pw" type="password" autoComplete="new-password" minLength={10} required value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
-        <Button type="submit" loading={busy} disabled={pw.length < 10}>{t('auth.reset.submit')}</Button>
+        <PasswordField code id="pw" label={t('auth.password')} hint={t('auth.passwordHint')} showLabel={t('patient.show')} hideLabel={t('patient.hide')} autoComplete="new-password" minLength={10} required value={pw} onChange={(e) => setPw(e.target.value)} />
+        <button type="submit" className={capsCls} aria-busy={busy || undefined} disabled={busy || pw.length < 10}>{busy && <Spinner small />}{t('auth.reset.submit')}</button>
       </form>
-    </AuthLayout>
+    </FocusPage>
   );
 }

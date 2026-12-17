@@ -65,4 +65,17 @@ export const yo: Record<string, string> = {
   'pub.privacy': "A kò fi ohun tí o kọ pamọ́. Àwọn iṣẹ́ AI ló ń ṣe é láti fúnni ní ìmọ̀ràn.",
   'pub.error': "A kò lè ṣàyẹ̀wò báyìí. Tí ó bá jẹ́ pàjáwìrì, pe 112.",
   'pub.footer': "Ìmọ̀ràn nìkan ni — kìí ṣe ìwádìí àìsàn.",
+  // Start cards, sidebar and summary panel (from the AidCare Figma file)
+  'side.recent': "Àwọn ìjíròrò àìpẹ́",
+  'side.menu': "Àkójọ",
+  'start.audio': "Lo ohùn",
+  'start.audioSub': "A ó gbọ́, a ó sì mú kókó ọ̀rọ̀ jáde",
+  'start.upload': "Fi fáìlì ránṣẹ́",
+  'start.uploadSub': "Fi èsì àyẹ̀wò tàbí fọ́tò àkọsílẹ̀ kún un",
+  'start.uploadFailed': "Fáìlì náà kò wọlé. Tún gbìyànjú.",
+  'start.listening': "AidCare ń gbọ́…",
+  'start.pdf': "Gbà á sílẹ̀ bí PDF",
+  'panel.title': "Àkópọ̀",
+  'panel.reported': "Ohun tí a ti sọ",
+  'panel.nothing': "Ohun tí o bá sọ tàbí tẹ̀ yóò hàn níbí.",
 };

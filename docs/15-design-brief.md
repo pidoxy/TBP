@@ -1,5 +1,7 @@
 # 15 — Design Brief (whole application)
 
+> **2026-12-16:** the visual rules here (brand colour, urgency palette) are superseded by the owner's Figma file; see the change history in `13-decision-log.md`.
+
 **Audience:** a product designer (or an AI design tool) producing the full AidCare Core design system and screens.
 **Status:** v1, 2026-10-09. Grounded in what is built (`apps/web`) and what [01-PRD](01-PRD.md) still requires. Where a screen is *Built* the designer should improve it, not reinvent its behaviour; where it is *To design* nothing exists yet.
 

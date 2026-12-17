@@ -128,6 +128,7 @@
 | ID | Method & path | Notes |
 |---|---|---|
 | API-PUB-01 | `POST /public/triage/turn` `{sessionId?, languageSetting, text, history[]}` | returns same envelope as engine `TriageTurnResponse` minus patient context |
+| API-PUB-03 | `POST /public/human` `{token}` → `{pass, expiresAt}` | **built 2026-11-27** (ADR-25). 404 unless `TURNSTILE_SECRET_KEY` is set. Verifies a Cloudflare Turnstile token; the pass goes in `x-human-pass` on `/public/triage` and `/public/asr`. Without it: a red flag still gets the rule answer, anything else is 403 with `details: [{path: "x-human-pass"}]`. `GET /config` returns `humanCheck: {provider, siteKey}` or `null` |
 | API-PUB-02 | `POST /public/asr` (multipart `audio` ≤ 4 MB, `language`) → `{transcript, provider, fallbackUsed}` | **built 2026-11-26.** No cookie, nothing stored; own per-IP limit (`PUBLIC_ASR_PER_IP_10MIN`, default 10) and the shared daily public spend cap; empty speech → `ASR_EMPTY` |
 | API-PUB-03 | `POST /public/tts` | |
 | API-PUB-04 | `POST /public/triage/sessions` | persist (flag-gated) |
@@ -137,7 +138,7 @@ Controls: per-IP + per-device-token rate limits, daily spend cap, bot challenge 
 | ID | Method & path | Notes |
 |---|---|---|
 | API-ADM-01 | `GET /admin/audit?actor=&action=&from=&to=&cursor=` | admin |
-| API-ADM-02 | `GET /admin/stats?from=&to=` | aggregates only |
+| API-ADM-02 | `GET /admin/stats?from=&to=` | aggregates only. **Since 2026-11-27** also `aiCost {days: 30, triages, triageUsd, clinicalUsd, perTriageUsd, budgetPerTriageUsd, overBudget, tokens {input, output}}` (ADR-26) |
 | API-ADM-03 | `GET /admin/review-queue?status=OPEN\|RESOLVED\|DISMISSED&reason=&cursor=&limit=` → `{openCount, items[], nextCursor}` · `PATCH /admin/review-queue/:id {status: RESOLVED\|DISMISSED, resolution}` | **built 2026-11-26.** Permissions `review.queue.read` / `review.queue.resolve` (CLINICIAN only: items carry a 200-character excerpt of the flagged message, which is clinical content — ADR-20). Open items oldest first; `raisedBy: null` = raised by the safety rules. Resolving is audited with status and reason only |
 | API-OPS-01 | `GET /health` (liveness) · `GET /ready` (DB + engine + job backlog) | unauthenticated; no secrets |
 | API-OPS-02 | `GET /metrics` (Prometheus text) | **built 2026-11-26.** Off unless `METRICS_TOKEN` is set; `Authorization: Bearer <token>`; labels are route templates, engine operations and job names only |
@@ -234,6 +235,7 @@ Rules: `urgency_level` is **never lower** than the highest `red_flags[].severity
 // or
 { "status": "COMPLETE", "result": TriageRecommendationResponseV1 }
 ```
+Both statuses (and the clinical response) may carry `"usage": {"calls": 2, "inputTokens": 3120, "outputTokens": 980, "costUsd": 0.00180, "unpricedModels": []}`: the model cost of this turn, priced by the engine's `LLM_PRICES` (ADR-26). Optional, so an engine without it still validates; the API stores it on the AI message and never returns it in the stored triage data.
 `ASKING` is only allowed when no `URGENT/EMERGENCY` red flag has fired; a red flag forces `COMPLETE`.
 
 ### 4.4 `ClinicalSupportResponseV1`

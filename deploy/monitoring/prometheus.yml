@@ -1,0 +1,17 @@
+# Minimal Prometheus config for AidCare (example). Replace the host names and supply METRICS_TOKEN as a file.
+global: { scrape_interval: 30s, evaluation_interval: 30s }
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: aidcare-api
+    scheme: https
+    metrics_path: /api/v1/metrics
+    authorization: { type: Bearer, credentials_file: /etc/prometheus/aidcare-metrics-token }
+    static_configs: [{ targets: ["api.example.org"] }]
+  # /ready through the blackbox exporter (http_2xx module): feeds the AidCareNotReady alert.
+  - job_name: aidcare-ready
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs: [{ targets: ["https://api.example.org/api/v1/ready"] }]
+    relabel_configs:
+      - { source_labels: [__address__], target_label: __param_target }
+      - { target_label: __address__, replacement: "blackbox-exporter:9115" }

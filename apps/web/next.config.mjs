@@ -14,9 +14,10 @@ const wsOrigin = (u) => u.replace(/^http/, 'ws');
 // Content-Security-Policy (production only: the Next dev server needs eval). Inline scripts/styles are required by Next's hydration payload.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",   // Turnstile bot check on /triage (FR-PUB-04)
+  "frame-src https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   `connect-src ${[...new Set(["'self'", api, ws, wsOrigin(ws)])].join(' ')}`,
@@ -33,7 +34,7 @@ const csp = [
 // may load the SDK from Vatar. Every other page stays unframable.
 const VATAR_FRAMERS = ['https://lagoslife.app', 'https://www.lagoslife.app', 'https://naijalife.app', 'https://www.naijalife.app', 'https://lagoslife.eliysites.com'];
 const chcCsp = csp
-  .replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' https://lagoslife.app")
+  .replace("script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com", "script-src 'self' 'unsafe-inline' https://lagoslife.app")
   .replace("frame-ancestors 'none'", `frame-ancestors ${VATAR_FRAMERS.join(' ')}`);
 const chcHeaders = [
   { key: 'Content-Security-Policy', value: chcCsp },
@@ -64,6 +65,7 @@ const nextConfig = {
       { source: '/:path((?!chc(?:/|$)).*)', headers: securityHeaders },
       { source: '/chc', headers: chcHeaders },
       { source: '/chc/:path*', headers: chcHeaders },
+      { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Content-Type', value: 'application/javascript; charset=utf-8' }] },
     ] : [];
   },

@@ -26,6 +26,7 @@ export function healthRoutes(d: Deps): Router {
       mixedLanguage: d.cfg.ENABLE_MIXED_LANGUAGE,
       featureFlags: { crossLanguage: d.cfg.FEATURE_CROSS_LANGUAGE, publicPersistence: d.cfg.FEATURE_PUBLIC_PERSISTENCE, copilot: d.cfg.FEATURE_COPILOT },
       limits: { maxUploadBytes: d.cfg.MAX_UPLOAD_BYTES },
+      humanCheck: d.human.enabled ? { provider: "turnstile", siteKey: d.human.siteKey } : null,
     });
   });
   /** Prometheus scrape (NFR-09). Off unless METRICS_TOKEN is set; constant-time token check; no PHI in any label. */

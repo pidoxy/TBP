@@ -19,9 +19,8 @@ test.describe("review queue", () => {
     await page.getByRole("button").filter({ hasText: note }).click();
     await expect(page.getByRole("heading", { name: "Could be unsafe", level: 2 })).toBeVisible();
     await expect(page.getByText("What AidCare answered")).toBeVisible();
-    const save = page.getByRole("button", { name: "Save review" });
+    const save = page.getByRole("button", { name: "Report is right" });
     await expect(save).toBeDisabled();
-    await page.getByLabel("There was a problem and I dealt with it").check();
     await page.getByLabel("What you did or found").fill("Called the CHW; child referred to the general hospital.");
     await save.click();
     await expect(page.getByText("Review saved.")).toBeVisible();

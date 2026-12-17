@@ -33,7 +33,7 @@ export function createApp(d: Deps): Express {
     next();
   });
   app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
-  app.use(cors({ origin: d.cfg.corsOrigins, credentials: true, allowedHeaders: ["content-type", "x-csrf-token", "x-request-id", "idempotency-key", "authorization"] }));
+  app.use(cors({ origin: d.cfg.corsOrigins, credentials: true, allowedHeaders: ["content-type", "x-csrf-token", "x-request-id", "idempotency-key", "authorization", "x-human-pass"] }));
   app.use((_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); }); // PHI responses must not be cached
   app.use(express.json({ limit: "256kb" }));
   app.use((req, _res, next) => { req.log = req.log ?? d.log; next(); });

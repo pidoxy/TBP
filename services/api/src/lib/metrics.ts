@@ -35,11 +35,17 @@ class Histogram {
   }
 }
 
+export type AiKind = "chw_triage" | "clinical" | "public_triage";
+
 export interface Metrics {
   httpRequest(method: string, route: string, status: number, ms: number): void;
   engineCall(op: string, outcome: "ok" | "error", ms: number): void;
   jobFinished(name: string, outcome: "done" | "retry" | "failed", ms: number): void;
   safetyFloorApplied(source: "engine" | "api"): void;
+  /** Model cost of one engine turn (NFR-14). kind: chw_triage | clinical | public_triage. */
+  aiUsage(kind: AiKind, u: { inputTokens: number; outputTokens: number; costUsd: number }): void;
+  /** A triage reached a result (the denominator for cost per triage). */
+  triageCompleted(kind: "chw_triage" | "public_triage"): void;
   render(): string;
 }
 
@@ -48,16 +54,21 @@ export function makeMetrics(): Metrics {
   const engine = new Histogram("aidcare_engine_call_duration_ms", "Engine call latency by operation and outcome");
   const jobs = new Histogram("aidcare_job_duration_ms", "Background job attempt duration by job and outcome");
   const floors = new Counter("aidcare_safety_floor_applied_total", "Times a deterministic safety floor raised the urgency");
+  const cost = new Counter("aidcare_ai_cost_usd_total", "Model cost of engine turns in USD, priced by the engine (LLM_PRICES)");
+  const tokens = new Counter("aidcare_ai_tokens_total", "Model tokens used by engine turns, by direction");
+  const completed = new Counter("aidcare_triage_completed_total", "Triages that reached a result");
   const started = Date.now();
   return {
     httpRequest: (method, route, status, ms) => http.observe({ method, route, status: `${Math.floor(status / 100)}xx` }, ms),
     engineCall: (op, outcome, ms) => engine.observe({ op, outcome }, ms),
     jobFinished: (name, outcome, ms) => jobs.observe({ job: name, outcome }, ms),
     safetyFloorApplied: (source) => floors.inc({ source }),
+    aiUsage: (kind, u) => { cost.inc({ kind }, u.costUsd); tokens.inc({ kind, direction: "input" }, u.inputTokens); tokens.inc({ kind, direction: "output" }, u.outputTokens); },
+    triageCompleted: (kind) => completed.inc({ kind }),
     render: () => [
       "# HELP aidcare_process_uptime_seconds Seconds since this API instance started", "# TYPE aidcare_process_uptime_seconds gauge",
       `aidcare_process_uptime_seconds ${Math.round((Date.now() - started) / 1000)}`,
-      ...http.render(), ...engine.render(), ...jobs.render(), ...floors.render(), "",
+      ...http.render(), ...engine.render(), ...jobs.render(), ...floors.render(), ...cost.render(), ...tokens.render(), ...completed.render(), "",
     ].join("\n"),
   };
 }

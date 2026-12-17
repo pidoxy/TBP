@@ -93,12 +93,43 @@ ui,result.showLess,Show less,Show less,,,
 ui,result.warnTitle,Warning signs found,Danger signs wey we see,,,
 ui,result.source,Source,Where e come from,,,
 ui,result.guidanceOnly,Guidance only. Confirm with a qualified health worker.,Na guidance only. Confirm with qualified health worker.,,,
+ui,pub.title,Check symptoms,Check wetin dey do you,,,
+ui,pub.disclaimer.title,Before you start,Before you start,,,
+ui,pub.disclaimer.body,"AidCare gives guidance, not a diagnosis. It cannot replace a health worker. If someone is very sick, not breathing well, bleeding badly or not waking up, call 112 now.","AidCare dey give guide, e no be diagnosis. E no fit replace health worker. If person sick well well, no fit breathe well, dey bleed plenty or no wake, call 112 now.",,,
+ui,pub.disclaimer.ok,I understand,I don understand,,,
+ui,pub.lang.title,Choose your language,Choose your language,,,
+ui,pub.lang.mixed,Mixed — I mix languages,Mix — I dey mix language,,,
+ui,pub.ask.title,What is wrong?,Wetin dey do you?,,,
+ui,pub.ask.hint,Say it in your own words. You can mix languages.,Talk am your own way. You fit mix language.,,,
+ui,pub.continue,Continue,Continue,,,
+ui,pub.answer.title,One more question,One more question,,,
+ui,pub.level.EMERGENCY,Emergency,Emergency,,,
+ui,pub.level.URGENT,Urgent,Urgent,,,
+ui,pub.level.MONITOR,Keep watch,Dey watch am,,,
+ui,pub.call,Call 112,Call 112,,,
+ui,pub.again,Start again,Start again,,,
+ui,pub.share,Share,Share,,,
+ui,pub.privacy,We do not save what you type. It is processed by AI services to give guidance.,We no dey save wetin you type. AI services dey process am to give guide.,,,
+ui,pub.error,"We could not check this now. If it is an emergency, call 112.","We no fit check am now. If na emergency, call 112.",,,
+ui,pub.footer,Guidance only — not a diagnosis.,Guide only — e no be diagnosis.,,,
+ui,side.recent,Recent consultations,Recent consultations,,,
+ui,side.menu,Menu,Menu,,,
+ui,start.audio,Use audio,Use your voice,,,
+ui,start.audioSub,Let us listen and extract key points,"Make we listen, pick di main points",,,
+ui,start.upload,Upload media,Upload file,,,
+ui,start.uploadSub,Add lab results or a photo of a record,Add lab result or photo of record,,,
+ui,start.uploadFailed,The file could not be added. Try again.,Di file no gree enter. Try again.,,,
+ui,start.listening,AidCare is listening…,AidCare dey listen…,,,
+ui,start.pdf,Download as PDF,Download as PDF,,,
+ui,panel.title,Summary,Summary,,,
+ui,panel.reported,Reported so far,Wetin dem don talk,,,
+ui,panel.nothing,What you say or type will be listed here.,Wetin you talk or type go show here.,,,
 safety-phrase,EMERGENCY_GENERIC,This may be an emergency. Go to the nearest health facility now. Do not wait.,Dis one fit be emergency. Go di nearest hospital or clinic now now. No wait.,,,STATIC safety text — highest priority
 safety-phrase,REFER_SOON,Please see a health worker or visit the nearest clinic soon.,Abeg go see health worker or go clinic soon.,,,STATIC safety text — highest priority
 safety-phrase,CRISIS_SELF_HARM,You are not alone. Please talk to someone you trust right now and go to the nearest health facility.,You no dey alone. Abeg talk to person wey you trust now and go di nearest clinic.,,,STATIC safety text — highest priority
 safety-phrase,QUESTION_DURATION,How long have you had these symptoms?,How long you don dey feel dis thing?,,,STATIC safety text — highest priority
 safety-phrase,QUESTION_SEVERITY,How bad is it? Is it getting worse?,E don bad pass before? E dey worse?,,,STATIC safety text — highest priority
-safety-phrase,QUESTION_OTHER,"Are there any other symptoms, like fever, vomiting or difficulty breathing?","Any other thing dey worry you, like fever, vomit or hard breathing?",,,STATIC safety text — highest priority
+safety-phrase,QUESTION_OTHER,"Do you have other signs, like fever, vomiting or trouble breathing?","Any other thing dey worry you, like fever, vomit or hard breathing?",,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_ROUTINE,This looks like a routine case.,Dis one look like normal case.,,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_MONITOR,"Keep watching, and check again if it gets worse.","Dey watch am, and check again if e worse.",,,STATIC safety text — highest priority
 safety-phrase,URGENCY_SPOKEN_REFER,Please send the patient to a health facility soon.,Abeg send di patient go clinic soon.,,,STATIC safety text — highest priority

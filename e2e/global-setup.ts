@@ -9,7 +9,7 @@ export default async function globalSetup(config: FullConfig) {
   for (const [role, email] of Object.entries(ACCOUNTS)) {
     const ctx = await browser.newContext({ baseURL }); const page = await ctx.newPage();
     await page.goto("/login"); await page.getByLabel("Email").fill(email); await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click(); await page.waitForURL(/\/(app|admin)/, { timeout: 30_000 });
+    await page.getByRole("button", { name: "Log in" }).click(); await page.waitForURL(/\/(app|admin)/, { timeout: 30_000 });
     await ctx.storageState({ path: `e2e/.auth/${role}.json` }); await ctx.close();
   }
   await browser.close();

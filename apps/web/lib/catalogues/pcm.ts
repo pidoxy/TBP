@@ -65,4 +65,17 @@ export const pcm: Record<string, string> = {
   'pub.privacy': "We no dey save wetin you type. AI services dey process am to give guide.",
   'pub.error': "We no fit check am now. If na emergency, call 112.",
   'pub.footer': "Guide only — e no be diagnosis.",
+  // Start cards, sidebar and summary panel (from the AidCare Figma file)
+  'side.recent': "Recent consultations",
+  'side.menu': "Menu",
+  'start.audio': "Use your voice",
+  'start.audioSub': "Make we listen, pick di main points",
+  'start.upload': "Upload file",
+  'start.uploadSub': "Add lab result or photo of record",
+  'start.uploadFailed': "Di file no gree enter. Try again.",
+  'start.listening': "AidCare dey listen…",
+  'start.pdf': "Download as PDF",
+  'panel.title': "Summary",
+  'panel.reported': "Wetin dem don talk",
+  'panel.nothing': "Wetin you talk or type go show here.",
 };

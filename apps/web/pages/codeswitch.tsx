@@ -3,6 +3,7 @@
 // One code-switched voice note drives an agentic triage action (referral), and a
 // side-by-side panel benchmarks every ASR model on the SAME clip (live WER/CER).
 
+import { MicIcon, Orb } from '@/components/core/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import { LANGUAGES, LANGUAGE_ORDER, getLanguage } from '@/lib/triage/languages';
@@ -181,9 +182,9 @@ export default function CodeSwitchPage() {
         <title>AidCare CodeSwitch — Voice Triage for How Nigeria Speaks</title>
         <style>{`
           @keyframes aidcarePulseRing {
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(27, 67, 50, 0.18); }
-            70% { transform: scale(1.05); box-shadow: 0 0 0 28px rgba(27, 67, 50, 0); }
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(27, 67, 50, 0); }
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(88, 101, 242, 0.18); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 28px rgba(88, 101, 242, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(88, 101, 242, 0); }
           }
           @keyframes aidcareFadePulse {
             0%, 100% { opacity: 0.28; transform: scale(1); }
@@ -229,7 +230,7 @@ export default function CodeSwitchPage() {
                 </div>
                 <div style={S.centerAction}>
                   <button onClick={startRecording} style={S.bigMicButton}>
-                    <span style={S.bigMicIcon}>⌄</span>
+                    <MicIcon size={64} style={{ margin: "0 auto" }} />
                     <span style={S.bigMicLabel}>Speak</span>
                   </button>
                   <div style={S.startLabel}>Tap to start speaking</div>
@@ -267,7 +268,7 @@ export default function CodeSwitchPage() {
                 <div style={S.pulseOuter} />
                 <div style={S.pulseInner} />
                 <button onClick={stopRecording} style={{ ...S.bigMicButton, ...S.listeningMicButton }}>
-                  <span style={S.bigMicIcon}>⌄</span>
+                  <Orb size={180} />
                 </button>
               </div>
               <h2 style={S.listeningTitle}>We&apos;re listening.</h2>
@@ -555,23 +556,23 @@ function buildReferralNote(t: NaijaTriageResult, langName: string): string {
 }
 
 function riskStyle(risk: string): React.CSSProperties {
-  if (risk === 'high') return { background: 'var(--color-subtle)', color: 'var(--color-act-fg)' };
+  if (risk === 'high') return { background: 'var(--color-subtle)', color: 'var(--color-error)' };
   if (risk === 'low') return { background: 'var(--color-subtle)', color: 'var(--color-brand-800)' };
-  return { background: 'var(--color-subtle)', color: 'var(--color-monitor)' };
+  return { background: 'var(--color-subtle)', color: 'var(--color-ink)' };
 }
 function riskLabelColor(risk: string): string {
-  if (risk === 'high') return 'var(--color-act-fg)';
+  if (risk === 'high') return 'var(--color-error)';
   if (risk === 'low') return 'var(--color-brand-800)';
-  return 'var(--color-monitor)';
+  return 'var(--color-ink)';
 }
 function riskToneStyle(risk: string): React.CSSProperties {
-  if (risk === 'high') return { background: 'var(--color-subtle)', borderColor: 'var(--color-emergency)' };
-  if (risk === 'low') return { background: 'var(--color-subtle)', borderColor: 'var(--color-ok-fg)' };
+  if (risk === 'high') return { background: 'var(--color-subtle)', borderColor: 'var(--color-error)' };
+  if (risk === 'low') return { background: 'var(--color-subtle)', borderColor: 'var(--color-ink)' };
   return { background: 'var(--color-subtle)', borderColor: 'var(--color-muted)' };
 }
 const fmtPct = (v?: number) => (v === undefined ? '—' : `${(v * 100).toFixed(0)}%`);
 
-// Paper-derived presentation; voice and benchmark behavior remain unchanged.
+// Same palette, type and pill controls as the app; voice and benchmark behaviour is unchanged.
 const S: Record<string, React.CSSProperties> = {
   page: {
     maxWidth: 1440,
@@ -580,7 +581,7 @@ const S: Record<string, React.CSSProperties> = {
     padding: '20px 16px 96px',
     fontFamily: 'var(--font-sans)',
     color: 'var(--color-ink)',
-    background: 'var(--color-subtle)',
+    background: 'var(--color-surface)',
   },
   topBar: {
     display: 'flex',
@@ -594,7 +595,7 @@ const S: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: 999,
     color: 'var(--color-muted)',
     fontSize: 20,
     fontWeight: 600,
@@ -603,14 +604,14 @@ const S: Record<string, React.CSSProperties> = {
     fontFamily: 'var(--font-sans)',
     fontSize: 24,
     fontWeight: 600,
-    letterSpacing: -0.7,
+    
     color: 'var(--color-brand-800)',
   },
   modeBar: {
     display: 'inline-flex',
     gap: 8,
     padding: 6,
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     marginBottom: 16,
@@ -618,7 +619,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   modeBtn: {
     padding: '10px 16px',
-    borderRadius: 8,
+    borderRadius: 999,
     border: 'none',
     background: 'transparent',
     color: 'var(--color-muted)',
@@ -654,7 +655,7 @@ const S: Record<string, React.CSSProperties> = {
     fontSize: 32,
     lineHeight: 1.08,
     fontWeight: 600,
-    letterSpacing: -1.2,
+    
     color: 'var(--color-ink)',
   },
   welcomeText: {
@@ -680,12 +681,6 @@ const S: Record<string, React.CSSProperties> = {
     cursor: 'pointer',
     color: 'var(--color-brand-800)',
   },
-  bigMicIcon: {
-    fontSize: 52,
-    lineHeight: 1,
-    transform: 'rotate(180deg)',
-    display: 'block',
-  },
   bigMicLabel: {
     display: 'block',
     marginTop: 6,
@@ -699,7 +694,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   languagePickerCard: {
     padding: 18,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     boxShadow: 'none',
@@ -715,7 +710,7 @@ const S: Record<string, React.CSSProperties> = {
   chips: { display: 'flex', gap: 8, flexWrap: 'wrap' },
   chip: {
     padding: '9px 14px',
-    borderRadius: 8,
+    borderRadius: 999,
     border: '1px solid var(--color-subtle)',
     background: 'var(--color-surface)',
     cursor: 'pointer',
@@ -735,7 +730,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   secondaryAction: {
     height: 54,
-    borderRadius: 8,
+    borderRadius: 999,
     border: '1px solid var(--color-line)',
     background: 'var(--color-surface)',
     color: 'var(--color-brand-800)',
@@ -748,7 +743,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   demoControlsCard: {
     padding: 18,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     boxShadow: 'none',
@@ -769,10 +764,10 @@ const S: Record<string, React.CSSProperties> = {
   microNote: {
     margin: 0,
     padding: '10px 12px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
-    color: 'var(--color-act-fg)',
+    color: 'var(--color-error)',
     fontSize: 13,
     lineHeight: 1.5,
   },
@@ -786,7 +781,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   listeningPill: {
     padding: '8px 16px',
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-subtle)',
     color: 'var(--color-muted)',
     fontSize: 14,
@@ -853,7 +848,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   processingPill: {
     padding: '8px 16px',
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-subtle)',
     color: 'var(--color-muted)',
     fontSize: 14,
@@ -907,7 +902,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   processingStep: {
     padding: '12px 14px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     color: 'var(--color-brand-800)',
@@ -919,7 +914,7 @@ const S: Record<string, React.CSSProperties> = {
     minHeight: 56,
     width: '100%',
     border: 'none',
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-brand-800)',
     color: '#FFFFFF',
     fontFamily: 'var(--font-sans)',
@@ -933,7 +928,7 @@ const S: Record<string, React.CSSProperties> = {
     minHeight: 56,
     width: '100%',
     border: '1px solid var(--color-line)',
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-surface)',
     color: 'var(--color-brand-800)',
     fontFamily: 'var(--font-sans)',
@@ -944,7 +939,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   reviewStage: {
     padding: '26px 18px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     boxShadow: 'none',
@@ -982,7 +977,7 @@ const S: Record<string, React.CSSProperties> = {
   audioPlayer: {
     width: '100%',
     maxWidth: 340,
-    borderRadius: 8,
+    borderRadius: 14,
   },
   actionsStack: {
     width: '100%',
@@ -991,7 +986,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   confirmStage: {
     padding: '26px 18px 6px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     boxShadow: 'none',
@@ -1003,7 +998,7 @@ const S: Record<string, React.CSSProperties> = {
   transcriptCard: {
     width: '100%',
     padding: 18,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
     display: 'grid',
@@ -1023,7 +1018,7 @@ const S: Record<string, React.CSSProperties> = {
   listenButton: {
     minHeight: 48,
     border: 'none',
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-surface)',
     color: 'var(--color-brand-800)',
     fontSize: 15,
@@ -1032,7 +1027,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   nextStepsStage: {
     padding: '24px 18px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
     boxShadow: 'none',
@@ -1052,7 +1047,7 @@ const S: Record<string, React.CSSProperties> = {
     width: 48,
     height: 48,
     borderRadius: '50%',
-    background: 'var(--color-act-fg)',
+    background: 'var(--color-error)',
     color: 'var(--color-surface)',
     display: 'grid',
     placeItems: 'center',
@@ -1083,7 +1078,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   symptomPanel: {
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
     display: 'grid',
@@ -1097,7 +1092,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   symptom: {
     padding: '7px 12px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-surface)',
     color: 'var(--color-brand-800)',
     fontSize: 13,
@@ -1106,7 +1101,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   referralPanel: {
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     display: 'grid',
     gap: 12,
@@ -1128,7 +1123,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   warningPanel: {
     padding: '14px 16px',
-    borderRadius: 8,
+    borderRadius: 14,
     border: '1px solid var(--color-line)',
     color: 'var(--color-muted)',
     fontSize: 14,
@@ -1142,7 +1137,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   metaPill: {
     padding: '8px 12px',
-    borderRadius: 8,
+    borderRadius: 999,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
     color: 'var(--color-muted)',
@@ -1152,7 +1147,7 @@ const S: Record<string, React.CSSProperties> = {
   metaPillWarn: {
     background: 'var(--color-subtle)',
     borderColor: 'var(--color-line)',
-    color: 'var(--color-act-fg)',
+    color: 'var(--color-error)',
   },
   fieldGroup: { display: 'grid', gap: 8 },
   fieldLabel: {
@@ -1163,7 +1158,7 @@ const S: Record<string, React.CSSProperties> = {
   input: {
     width: '100%',
     padding: '14px 16px',
-    borderRadius: 8,
+    borderRadius: 14,
     border: '1px solid var(--color-line)',
     fontSize: 15,
     color: 'var(--color-ink)',
@@ -1177,7 +1172,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   btn: {
     padding: '12px 18px',
-    borderRadius: 8,
+    borderRadius: 999,
     border: 'none',
     fontSize: 15,
     fontWeight: 600,
@@ -1192,7 +1187,7 @@ const S: Record<string, React.CSSProperties> = {
   compareStatusCard: {
     marginTop: 4,
     padding: 14,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
     display: 'grid',
@@ -1218,8 +1213,8 @@ const S: Record<string, React.CSSProperties> = {
     width: '100%',
     minHeight: 58,
     border: 'none',
-    borderRadius: 8,
-    background: 'var(--color-act-fg)',
+    borderRadius: 14,
+    background: 'var(--color-error)',
     color: 'var(--color-surface)',
     fontFamily: 'var(--font-sans)',
     fontSize: 15,
@@ -1230,7 +1225,7 @@ const S: Record<string, React.CSSProperties> = {
   card: {
     background: 'var(--color-surface)',
     border: '1px solid var(--color-line)',
-    borderRadius: 8,
+    borderRadius: 14,
     padding: 22,
     margin: '24px auto 0',
     maxWidth: 1180,
@@ -1254,7 +1249,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   benchmarkControlsCard: {
     padding: 18,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
     display: 'grid',
@@ -1274,7 +1269,7 @@ const S: Record<string, React.CSSProperties> = {
   },
   emptyBench: {
     padding: 18,
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px dashed var(--color-line)',
     marginBottom: 12,
@@ -1294,7 +1289,7 @@ const S: Record<string, React.CSSProperties> = {
   benchmarkTopline: {
     marginBottom: 12,
     padding: '14px 16px',
-    borderRadius: 8,
+    borderRadius: 14,
     background: 'var(--color-subtle)',
     border: '1px solid var(--color-line)',
     color: 'var(--color-brand-800)',
@@ -1307,7 +1302,7 @@ const S: Record<string, React.CSSProperties> = {
     borderCollapse: 'collapse',
     fontSize: 14,
     background: 'var(--color-surface)',
-    borderRadius: 8,
+    borderRadius: 999,
     overflow: 'hidden',
   },
   th: {
@@ -1333,9 +1328,9 @@ const S: Record<string, React.CSSProperties> = {
   },
   errorBox: {
     background: 'var(--color-subtle)',
-    color: 'var(--color-act-fg)',
+    color: 'var(--color-error)',
     border: '1px solid var(--color-line)',
-    borderRadius: 8,
+    borderRadius: 14,
     padding: 14,
     marginBottom: 16,
   },

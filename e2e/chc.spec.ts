@@ -6,6 +6,7 @@ test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 375, h
 test("someone is sick: describe it, guess, and get the Standing Orders answer in the chosen language", async ({ page }) => {
   await page.goto("/chc");
   await expect(page.getByText("Demo · no money, nothing saved")).toBeVisible();
+  await page.getByRole("button", { name: "Change" }).click();
   await page.getByRole("button", { name: "Hausa" }).click();
   await page.getByRole("button", { name: /Someone is sick/ }).click();
   await page.getByRole("button", { name: /Snake bite on the farm/ }).click();
