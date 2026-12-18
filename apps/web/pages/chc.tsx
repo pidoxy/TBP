@@ -111,7 +111,7 @@ export default function CommunityHealthCentre() {
 function Shell({ children, mode, paused }: { children: React.ReactNode; mode?: string; paused?: boolean }) {
   return (
     <>
-      <Head><title>AidCare Community Health Centre</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex" /></Head>
+      <Head><title>ComCare Community Health Centre</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex" /></Head>
       <div className="min-h-dvh bg-canvas text-ink" style={THEME}>
         <div className="mx-auto flex min-h-dvh max-w-[569px] flex-col px-4 pb-6 pt-4">
           {mode && mode !== 'live' && (

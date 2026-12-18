@@ -1,6 +1,6 @@
 {
-  "name": "AidCare - AI-Powered Healthcare Support",
-  "short_name": "AidCare",
+  "name": "ComCare - AI-Powered Healthcare Support",
+  "short_name": "ComCare",
   "description": "AI-Powered Healthcare Support for Communities & Clinicians",
   "start_url": "/",
   "display": "standalone",

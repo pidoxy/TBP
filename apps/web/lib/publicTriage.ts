@@ -44,4 +44,4 @@ export const readAck = () => { try { return localStorage.getItem(DISCLAIMER_KEY)
 export const writeAck = () => { try { localStorage.setItem(DISCLAIMER_KEY, '1'); } catch { /* private mode: asks again next visit */ } };
 
 /** Plain-text version for sharing/printing (FR-PUB-05). */
-export const shareText = (level: string, instruction: string, steps: string[]) => [`AidCare — ${level}`, instruction, ...steps.map((s, i) => `${i + 1}. ${s}`), 'Guidance only, not a diagnosis. Emergency: call 112.'].join('\n');
+export const shareText = (level: string, instruction: string, steps: string[]) => [`ComCare — ${level}`, instruction, ...steps.map((s, i) => `${i + 1}. ${s}`), 'Guidance only, not a diagnosis. Emergency: call 112.'].join('\n');

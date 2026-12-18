@@ -14,7 +14,7 @@ export function FocusPage({ head, title, text, mark, onBack, backHref = '/', chi
   const { t } = useLang(); const back = 'absolute left-3 top-4 grid h-11 w-11 place-items-center text-ink'; const arrow = <ArrowLeft size={24} strokeWidth={1.75} aria-hidden="true" />;
   return (
     <div className="relative flex min-h-screen flex-col bg-canvas text-ink">
-      <Head><title>{`${head ?? title} · AidCare`}</title><meta name="viewport" content="width=device-width, initial-scale=1" />{noindex && <meta name="robots" content="noindex" />}</Head>
+      <Head><title>{`${head ?? title} · ComCare`}</title><meta name="viewport" content="width=device-width, initial-scale=1" />{noindex && <meta name="robots" content="noindex" />}</Head>
       {onBack ? <button type="button" onClick={onBack} aria-label={t('common.back')} className={back}>{arrow}</button> : <Link href={backHref} aria-label={t('common.back')} className={back}>{arrow}</Link>}
       <main data-testid={testId} className="mx-auto flex w-full max-w-[569px] flex-1 flex-col justify-center gap-6 px-4 pb-10 pt-20">
         {mark === 'orb' ? <Orb size={163} className={cx('self-center', busy && 'motion-safe:animate-[acorb_2.4s_ease-in-out_infinite]')} /> : mark && <div className="self-center">{mark}</div>}
