@@ -152,14 +152,16 @@ def kb_version(kb_dir: Path) -> str:
     return "unversioned"
 
 
+# The built 3-cadre NSO KB (chew/cho/jchew), produced by `python -m aidcare_pipeline.kb.build`. Used as the
+# default corpus so a missing KB_LEXICAL_DIR can't silently fall back to the small legacy FAISS index.
+_DEFAULT_LEXICAL_DIR = Path(__file__).resolve().parents[2] / ".kb"
+
+
 def build_retrievers(settings) -> dict[str, Retriever]:
     lex = settings.kb_lexical_dir
-    # Default to the built NSO KB (3-cadre: chew/cho/jchew) when the operator didn't set one, so a missing
-    # KB_LEXICAL_DIR can't silently fall back to the small legacy FAISS index. Fake mode keeps its canned retriever.
-    if not lex and settings.provider_mode != "fake":
-        cand = Path(__file__).resolve().parents[2] / ".kb"
-        if (cand / "kb_chunks.jsonl").exists():
-            lex = cand
+    # Default to the built NSO KB when the operator didn't set one. Fake mode keeps its canned retriever.
+    if not lex and settings.provider_mode != "fake" and (_DEFAULT_LEXICAL_DIR / "kb_chunks.jsonl").exists():
+        lex = _DEFAULT_LEXICAL_DIR
     if lex and (Path(lex) / "kb_chunks.jsonl").exists():
         return {"chw": LexicalEngineRetriever("chw", lex), "clinical": LexicalEngineRetriever("clinical", lex)}
     if settings.provider_mode == "fake":
