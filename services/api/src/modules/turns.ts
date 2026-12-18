@@ -101,7 +101,7 @@ export function makeTurnService(d: Deps) {
     const reqId = String(req.id);
     const lang = lowerSetting(consultation.languageSetting);
     // The acting worker's cadre drives the scope-of-practice gate; null for non-CHW roles (no gating).
-    const actorCadre = ((await db.user.findUnique({ where: { id: req.auth!.userId }, select: { cadre: true } }))?.cadre ?? null) as Cadre | null;
+    const actorCadre = ((await db.user.findFirst({ where: { id: req.auth!.userId, organizationId: orgId }, select: { cadre: true } }))?.cadre ?? null) as Cadre | null;
 
     // 1) Idempotency (TC-CON-02)
     let userChat = await db.chat.findFirst({ where: { organizationId: orgId, consultationId: consultation.id, clientMsgId: input.clientMsgId, sender: "USER" } });
