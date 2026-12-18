@@ -87,7 +87,7 @@ export default function ConsultationPage() {
     spoken.current.add(m.id); void speech().play(m.id, t('speech.failed'));
   }, [chats, autoplay, t]);
 
-  const { connected, paused } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
+  const { connected, paused, participants, typingUserIds, setTyping } = useRoom(id, !!c && can('consultations.read.messages'), { onChat: addChat, onConsultation: (p) => setC((x) => (x ? { ...x, ...p } : x)) });
 
   // A new result scrolls its top edge into view (never under the message bar); anything else scrolls to the end.
   const last = chats[chats.length - 1];
@@ -97,6 +97,13 @@ export default function ConsultationPage() {
     else end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [chats.length, busy, last]);
   useEffect(() => { if (!busy) { setSlow(false); return; } const h = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(h); }, [busy]);
+  // Tell the shared room this person is typing while there is draft text; auto-stops after a short pause or on send.
+  useEffect(() => {
+    if (!can('consultations.read.messages') || !text.trim()) { setTyping(false); return; }
+    setTyping(true);
+    const h = setTimeout(() => setTyping(false), 3000);
+    return () => clearTimeout(h);
+  }, [text, setTyping]);
 
   const pendingQuestion = last && last.sender !== 'USER' && last.triageData && last.triageData.status === 'ASKING' && !busy ? last.triageData.next_question : null;
   const questionNo = chats.filter((m) => m.sender !== 'USER' && m.triageData?.status === 'ASKING').length;
@@ -136,6 +143,8 @@ export default function ConsultationPage() {
       {result?.triageData?.status === 'COMPLETE' && <SpeakButton messageId={result.id} />}
       <button type="button" onClick={() => setMenu(true)} className={pillCls(true)}>{t('consult.menu')}</button>
     </>);
+  const others = participants.filter((p) => p.userId !== me.user.id);
+  const someoneTyping = typingUserIds.some((pid) => pid !== me.user.id);
   const urgency = result?.triageData ? result.urgencyLevel : null;
   const right = urgency ? <RightText label={t('consult.urgency')}><UrgencyWord urgency={urgency} /></RightText> : <RightText label={t('patients.person')}><Link href={`/app/patients/${patient.id}`}>{name}</Link></RightText>;
   // The complaint sits full width above the answer and the Summary, as drawn; the rest of the talk follows in the answer column.
@@ -146,6 +155,7 @@ export default function ConsultationPage() {
       <h1 className="sr-only">{empty ? t('consult.introTitle') : name}</h1>
       {canChat && !connected && !paused && <p role="status" className="shrink-0 px-4 py-1.5 text-center text-sm text-muted">{t('consult.offline')}</p>}
       {c.status === 'ESCALATED' && <p role="status" className="shrink-0 px-4 py-1.5 text-center text-sm text-ink">{t('consult.escalated')}</p>}
+      {canChat && others.length > 0 && <p role="status" className="shrink-0 px-4 py-1 text-center text-xs text-muted">{others.length === 1 ? t('consult.present1') : t('consult.presentN', { n: others.length })}{someoneTyping ? ` · ${t('consult.typing')}` : ''}</p>}
       {listening ? (
         <div className="flex flex-1 flex-col items-center justify-center pb-16"><Listening secs={v.secs} />{composer(false)}</div>
       ) : empty && canChat && !done ? (

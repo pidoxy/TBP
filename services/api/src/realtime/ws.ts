@@ -47,7 +47,18 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
     socket.emit("errorMessage", { clientMsgId: clientMsgId ?? "n/a", code: ae.code, message: ae.message, retryable: ae.retryable });
   };
 
-  const participants = (room: string) => [...(ns.adapter.rooms.get(room) ?? [])].map((id) => ns.sockets.get(id)?.data as SData | undefined).filter(Boolean).map((s) => ({ userId: s!.auth.userId, role: s!.auth.role }));
+  // Deduped by userId, so two browser tabs of one person count as one participant in the shared room.
+  const presenceList = (room: string, excludeSocketId?: string) => {
+    const seen = new Map<string, { userId: string; role: Auth["role"] }>();
+    for (const id of ns.adapter.rooms.get(room) ?? []) {
+      if (id === excludeSocketId) continue;
+      const sd = ns.sockets.get(id)?.data as SData | undefined;
+      if (sd) seen.set(sd.auth.userId, { userId: sd.auth.userId, role: sd.auth.role });
+    }
+    return [...seen.values()];
+  };
+  const emitPresence = (room: string, excludeSocketId?: string) =>
+    ns.to(room).emit("presence", { consultationId: room.slice(2), participants: presenceList(room, excludeSocketId) });
 
   ns.on("connection", (socket) => {
     const { auth } = socket.data as SData;
@@ -67,8 +78,11 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
         await socket.join(`c:${c.id}`);
         const recent = await db.chat.findMany({ where: { organizationId: auth.orgId, consultationId: c.id }, orderBy: { createdAt: "desc" }, take: 50 });
         const { patient: _p, ...meta } = c;
-        socket.emit("joined", { consultation: meta, recentMessages: recent.reverse(), participants: participants(`c:${c.id}`) });
+        socket.emit("joined", { consultation: meta, recentMessages: recent.reverse(), participants: presenceList(`c:${c.id}`) });
         socket.to(`c:${c.id}`).emit("participantJoined", { user: { id: auth.userId, role: auth.role } });
+        emitPresence(`c:${c.id}`);   // authoritative deduped roster to the whole room
+        // A clinician (or anyone) joining a case they do not own is an access event worth recording (NHA s.29, docs/08).
+        if (c.consultantId !== auth.userId) await audit(pseudoReq(socket, auth), { action: "consultation.join", entityType: "consultation", entityId: c.id, metadata: { role: auth.role } });
       } catch (e) { fail(socket, undefined, e instanceof AppError && e.code === "FORBIDDEN" ? e : new AppError("NOT_FOUND", "Consultation not found")); }
     });
 
@@ -76,6 +90,14 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
       const p = idOnly.safeParse(raw); if (!p.success) return;
       await socket.leave(`c:${p.data.consultationId}`);
       socket.to(`c:${p.data.consultationId}`).emit("participantLeft", { user: { id: auth.userId } });
+      emitPresence(`c:${p.data.consultationId}`);
+    });
+
+    // Ephemeral typing indicator for the shared room (never stored); only members of the room, never echoed to the sender.
+    socket.on("typing", (raw: unknown) => {
+      const p = idOnly.extend({ isTyping: z.boolean() }).safeParse(raw);
+      if (!p.success || !socket.rooms.has(`c:${p.data.consultationId}`)) return;
+      socket.to(`c:${p.data.consultationId}`).emit("typing", { user: { id: auth.userId, role: auth.role }, isTyping: p.data.isTyping });
     });
 
     socket.on("turn", async (raw: unknown) => {
@@ -116,7 +138,10 @@ export function attachRealtime(http: HttpServer, d: Deps): Server {
     });
 
     socket.on("disconnecting", () => {
-      for (const room of socket.rooms) if (room.startsWith("c:")) socket.to(room).emit("participantLeft", { user: { id: auth.userId } });
+      for (const room of socket.rooms) if (room.startsWith("c:")) {
+        socket.to(room).emit("participantLeft", { user: { id: auth.userId } });
+        socket.to(room).emit("presence", { consultationId: room.slice(2), participants: presenceList(room, socket.id) });
+      }
     });
   });
 

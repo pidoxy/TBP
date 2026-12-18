@@ -30,6 +30,7 @@ export const en = {
   'consult.language': 'Language', 'consult.placeholder': 'Describe the symptoms…', 'consult.notes': 'Notes for the assistant', 'consult.notesHint': 'Optional context, e.g. “8 months pregnant”.',
   'consult.escalate': 'Escalate to clinician', 'consult.complete': 'End consultation', 'consult.escalated': 'Escalated — clinicians have been notified.', 'consult.completed': 'This consultation has ended.',
   'consult.sendFailed': 'This message could not be processed.', 'consult.live': 'Live', 'consult.offline': 'Reconnecting…',
+  'consult.present1': 'Another participant is here', 'consult.presentN': '{n} others are here', 'consult.typing': 'Typing…',
   'result.draft': 'AI draft — not yet reviewed', 'result.reviewed': 'Reviewed by a clinician', 'result.actions': 'What to do now', 'result.redFlags': 'Warning signs found', 'result.refs': 'Based on',
   'nav.more': 'More', 'menu.account': 'Account and language', 'menu.language': 'App language',
   'draft.banner': 'Draft translation. Not yet checked by a native speaker.', 'draft.showEnglish': 'Show English',

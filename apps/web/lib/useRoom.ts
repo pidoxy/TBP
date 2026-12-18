@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { API_URL } from './api';
 import type { Chat, Consultation } from './types';
 
 export interface RoomHandlers { onChat(c: Chat): void; onConsultation(patch: Partial<Consultation>): void }
+export interface Participant { userId: string; role: string }
 
 const HIDDEN_PAUSE_MS = 60_000;        // tab hidden this long -> pause the live connection
 const IDLE_PAUSE_MS = 10 * 60_000;     // nobody touched the page this long -> pause
@@ -18,9 +19,13 @@ const HEARTBEAT_MS = 60_000;           // while someone is using the page, tell 
 export function useRoom(consultationId: string | undefined, enabled: boolean, h: RoomHandlers) {
   const [connected, setConnected] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [participants, setParticipants] = useState<Participant[]>([]);     // who else is in the room (deduped by the server)
+  const [typingUserIds, setTypingUserIds] = useState<string[]>([]);        // other participants currently typing
+  const socketRef = useRef<Socket | null>(null);
   useEffect(() => {
     if (!consultationId || !enabled) return;
     const s: Socket = io(`${API_URL}/ws`, { path: '/socket.io/', transports: ['websocket'], withCredentials: true, reconnectionDelayMax: 5000 });
+    socketRef.current = s;
     let lastActive = Date.now(); let lastBeat = 0; let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
     const join = () => s.emit('join', { consultationId });
     const pause = () => { if (s.connected || s.active) { s.disconnect(); setPaused(true); } };
@@ -47,6 +52,10 @@ export function useRoom(consultationId: string | undefined, enabled: boolean, h:
     s.on('joined', (p: { recentMessages: Chat[] }) => p.recentMessages.forEach(h.onChat));
     s.on('consultationUpdated', (p: Partial<Consultation>) => h.onConsultation(p));
     s.on('escalated', () => h.onConsultation({ status: 'ESCALATED' }));
+    s.on('presence', (p: { participants: Participant[] }) => setParticipants(p.participants ?? []));
+    s.on('typing', (p: { user: { id: string }; isTyping: boolean }) =>
+      setTypingUserIds((cur) => (p.isTyping ? [...new Set([...cur, p.user.id])] : cur.filter((id) => id !== p.user.id))));
+    s.on('participantLeft', (p: { user: { id: string } }) => setTypingUserIds((cur) => cur.filter((id) => id !== p.user.id)));
 
     const evs = ['pointerdown', 'keydown', 'touchstart', 'focus'] as const;
     evs.forEach((e) => window.addEventListener(e, activity, { passive: true }));
@@ -55,9 +64,14 @@ export function useRoom(consultationId: string | undefined, enabled: boolean, h:
       clearInterval(idleCheck); clearTimeout(hiddenTimer);
       evs.forEach((e) => window.removeEventListener(e, activity));
       document.removeEventListener('visibilitychange', onVisibility);
+      socketRef.current = null; setParticipants([]); setTypingUserIds([]);
       s.removeAllListeners(); s.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [consultationId, enabled]);
-  return { connected, paused };
+  // Tell the room this user started/stopped typing (ephemeral; no-op while paused/disconnected).
+  const setTyping = useCallback((isTyping: boolean) => {
+    if (consultationId) socketRef.current?.emit('typing', { consultationId, isTyping });
+  }, [consultationId]);
+  return { connected, paused, participants, typingUserIds, setTyping };
 }

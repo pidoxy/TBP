@@ -73,6 +73,24 @@ describe("socket protocol (docs/06 §3)", () => {
     sc.close(); sd.close();
   });
 
+  it("broadcasts a deduped presence roster and relays ephemeral typing to others only", async () => {
+    const sc = socketFor(h, chw), sd = socketFor(h, clin); await Promise.all([once(sc, "connect"), once(sd, "connect")]);
+    const j1 = once(sc, "joined"); sc.emit("join", { consultationId: cid }); await j1;
+    // The CHW already in the room gets an authoritative roster when the clinician joins.
+    const pres = once<any>(sc, "presence"); const j2 = once(sd, "joined"); sd.emit("join", { consultationId: cid });
+    const roster = (await pres).participants; await j2;
+    expect(roster.length).toBe(2);
+    expect(roster.map((p: any) => p.role).sort()).toEqual(["CHW", "CLINICIAN"]);
+    // A second tab of the CHW must not double-count that person.
+    const sc2 = socketFor(h, chw); await once(sc2, "connect");
+    const pres2 = once<any>(sd, "presence"); sc2.emit("join", { consultationId: cid });
+    expect((await pres2).participants.length).toBe(2);
+    // Typing is relayed to other participants only — never echoed to the sender.
+    const typing = once<any>(sd, "typing"); sc.emit("typing", { consultationId: cid, isTyping: true });
+    const t = await typing; expect(t.user.role).toBe("CHW"); expect(t.isTyping).toBe(true);
+    sc.close(); sc2.close(); sd.close();
+  });
+
   it("setLanguage updates the consultation for everyone in the room", async () => {
     const sc = socketFor(h, chw); await once(sc, "connect"); const j = once(sc, "joined"); sc.emit("join", { consultationId: cid }); await j;
     const upd = once<any>(sc, "consultationUpdated"); sc.emit("setLanguage", { consultationId: cid, languageSetting: "MIXED" });
