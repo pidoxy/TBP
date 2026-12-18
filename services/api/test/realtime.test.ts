@@ -75,13 +75,14 @@ describe("socket protocol (docs/06 §3)", () => {
 
   it("broadcasts a deduped presence roster and relays ephemeral typing to others only", async () => {
     const sc = socketFor(h, chw), sd = socketFor(h, clin); await Promise.all([once(sc, "connect"), once(sd, "connect")]);
-    const j1 = once(sc, "joined"); sc.emit("join", { consultationId: cid }); await j1;
-    // The CHW already in the room gets an authoritative roster when the clinician joins.
-    const pres = once<any>(sc, "presence"); const j2 = once(sd, "joined"); sd.emit("join", { consultationId: cid });
-    const roster = (await pres).participants; await j2;
+    // Each join broadcasts exactly one presence to the whole room; consume them in order so no stale roster is captured.
+    const selfPres = once(sc, "presence"); const j1 = once(sc, "joined"); sc.emit("join", { consultationId: cid }); await Promise.all([j1, selfPres]);  // room = {CHW}, roster 1
+    // The CHW already in the room gets an authoritative 2-person roster when the clinician joins.
+    const pres = once<any>(sc, "presence"); const sdPres = once(sd, "presence"); const j2 = once(sd, "joined"); sd.emit("join", { consultationId: cid });
+    const roster = (await pres).participants; await Promise.all([j2, sdPres]);
     expect(roster.length).toBe(2);
     expect(roster.map((p: any) => p.role).sort()).toEqual(["CHW", "CLINICIAN"]);
-    // A second tab of the CHW must not double-count that person.
+    // A second tab of the CHW must not double-count that person: three sockets, two users, roster stays 2.
     const sc2 = socketFor(h, chw); await once(sc2, "connect");
     const pres2 = once<any>(sd, "presence"); sc2.emit("join", { consultationId: cid });
     expect((await pres2).participants.length).toBe(2);

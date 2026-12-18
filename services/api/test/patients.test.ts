@@ -123,3 +123,74 @@ describe("documents (TC-PAT-06…08)", () => {
     expect((await client.del(`/documents/${up.json.documentId}`)).status).toBe(204);
   });
 });
+
+describe("data-subject rights (NDPA 2023, docs/08 §7.4)", () => {
+  it("access/portability export is a full JSON bundle, excludes blobs, is role-gated, tenant-scoped and audited", async () => {
+    const { client } = await signupAndLogin(h);                     // ORG_ADMIN
+    const chw = (await inviteAndAccept(h, client, "CHW")).client;
+    const p = (await client.post("/patients", patientBody({ consentDataUse: true }))).json;
+    const cid = (await chw.post("/consultations", { patientId: p.id, mode: "TRIAGE", languageSetting: "EN" })).json.id;
+    await chw.post(`/consultations/${cid}/turns`, { clientMsgId: "dsr-seed-0001", text: "fever" });
+    h.engine.ocrImpl = () => ({ text: "Hb 9.1 g/dL (low)", status: "COMPLETED", provider: "fake-ocr" });
+    await client.upload(`/patients/${p.id}/documents`, "file", PDF, "note.pdf", "application/pdf");
+    await h.deps.jobs.drain();
+
+    const ex = await client.get(`/patients/${p.id}/export`);
+    expect(ex.status).toBe(200);
+    expect(ex.headers.get("content-disposition")).toContain(`patient-${p.id}-export.json`);
+    const bundle = ex.json;
+    expect(bundle.right).toBe("access_and_portability");
+    expect(bundle.patient.id).toBe(p.id);
+    expect(bundle.consultations).toHaveLength(1);
+    expect(bundle.consultations[0].messages.length).toBeGreaterThan(0);
+    expect(bundle.documents).toHaveLength(1);
+    // the export is portable metadata, never the raw blob or extracted text
+    expect(bundle.documents[0]).not.toHaveProperty("storageKey");
+    expect(bundle.documents[0]).not.toHaveProperty("extractedText");
+    expect(bundle.documents[0].hasExtractedText).toBe(true);
+
+    // role-gated: a CHW has no patients.export permission
+    expect((await chw.get(`/patients/${p.id}/export`)).status).toBe(403);
+    // tenant-scoped: another org's admin sees a non-existent id
+    const other = (await signupAndLogin(h, "Other")).client;
+    expect((await other.get(`/patients/${p.id}/export`)).status).toBe(404);
+
+    const audit = (await client.get("/admin/audit?limit=50")).json.items.map((x: { action: string }) => x.action);
+    expect(audit).toContain("patient.export");
+  }, 20_000);
+
+  it("erasure hard-deletes the patient and dependents, removes blobs, keeps only ids in the audit, and is role-gated and tenant-scoped", async () => {
+    const { client } = await signupAndLogin(h);                     // ORG_ADMIN
+    const chw = (await inviteAndAccept(h, client, "CHW")).client;
+    const clinician = (await inviteAndAccept(h, client, "CLINICIAN")).client;
+    const p = (await client.post("/patients", patientBody({ lastName: "Eraseme", phoneNumber: "+2348010000000" }))).json;
+    const cid = (await chw.post("/consultations", { patientId: p.id, mode: "TRIAGE", languageSetting: "EN" })).json.id;
+    await chw.post(`/consultations/${cid}/turns`, { clientMsgId: "dsr-erase-0001", text: "fever" });
+    await client.upload(`/patients/${p.id}/documents`, "file", PDF, "scan.pdf", "application/pdf");
+    await h.deps.jobs.drain();
+    const key = (await h.deps.unscopedDb.patientDocument.findFirst({ where: { patientId: p.id }, select: { storageKey: true } }))!.storageKey;
+    await expect(h.deps.storage.get(key)).resolves.toBeInstanceOf(Buffer);   // blob exists before erasure
+
+    // role-gated: neither a CHW nor a CLINICIAN may erase — only the org admin fulfils the request
+    expect((await chw.del(`/patients/${p.id}`)).status).toBe(403);
+    expect((await clinician.del(`/patients/${p.id}`)).status).toBe(403);
+    // tenant-scoped: another org's admin cannot erase and learns nothing
+    const other = (await signupAndLogin(h, "Other")).client;
+    expect((await other.del(`/patients/${p.id}`)).status).toBe(404);
+
+    expect((await client.del(`/patients/${p.id}`)).status).toBe(204);
+
+    // the patient and every dependent row are gone, and the blob is removed from storage
+    expect((await client.get(`/patients/${p.id}`)).status).toBe(404);
+    expect(await h.deps.unscopedDb.consultation.count({ where: { patientId: p.id } })).toBe(0);
+    expect(await h.deps.unscopedDb.patientDocument.count({ where: { patientId: p.id } })).toBe(0);
+    await expect(h.deps.storage.get(key)).rejects.toThrow();
+
+    // the audit records the erasure but keeps only ids/counts — never the erased content
+    const erase = await h.deps.unscopedDb.auditLog.findMany({ where: { action: "patient.erase" } });
+    expect(erase).toHaveLength(1);
+    expect(erase[0]!.entityId).toBe(p.id);
+    expect(JSON.stringify(erase[0]!.metadata)).not.toMatch(/Eraseme|2348010/);
+    expect(erase[0]!.metadata).toMatchObject({ right: "erasure" });
+  }, 20_000);
+});
