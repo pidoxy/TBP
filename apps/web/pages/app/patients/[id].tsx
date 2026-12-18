@@ -120,7 +120,7 @@ export default function PatientPage() {
         <Modal title={t(starting === 'TRIAGE' ? 'patient.startTriage' : 'patient.startClinical')} onClose={() => setStarting(null)}>
           <div className="flex flex-col gap-4">
             {startErr && <Alert>{startErr.message}</Alert>}
-            <Field label={t('consult.language')} htmlFor="lang"><Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as LanguageSetting)}>{languageOptions().map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>
+            {languageOptions().length > 1 && <Field label={t('consult.language')} htmlFor="lang"><Select id="lang" value={lang} onChange={(e) => setLang(e.target.value as LanguageSetting)}>{languageOptions().map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
             <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setStarting(null)}>{t('common.cancel')}</Button><Button onClick={start}>{t('common.create')}</Button></div>
           </div>
         </Modal>)}

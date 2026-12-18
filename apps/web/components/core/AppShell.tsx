@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CloudOff, Menu, RefreshCw, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { UI_LANGS, isDraft } from '@/lib/i18n';
+import { ALL_LANGUAGES } from '@/lib/languages';
 import { useLang, useT } from '@/lib/lang';
 import { useOfflineQueue } from '@/lib/offline/useOfflineQueue';
 import { Logo } from './brand';
@@ -91,6 +92,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
 
 function LanguagePicker() {
   const { lang, setLang, t } = useLang();
+  if (!ALL_LANGUAGES) return null;   // English-only for now
   return (
     <label className="flex min-w-0 items-center gap-2 text-sm text-muted"><span>{t('menu.language')}</span>
       <select value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} className="min-h-11 min-w-0 rounded-md border border-line-strong bg-surface px-3 text-sm text-ink-2">

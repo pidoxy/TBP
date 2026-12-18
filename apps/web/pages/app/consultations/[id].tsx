@@ -189,7 +189,7 @@ export default function ConsultationPage() {
               <div className="flex flex-col gap-4">
                 <Link href={`/app/patients/${patient.id}`} className={menuRow}><PersonIcon size={24} className="shrink-0" />{t('consult.patientRecord')}</Link>
                 {!done && canChat && <Field label={t('consult.notes')} hint={t('consult.notesHint')} htmlFor="cn"><Textarea id="cn" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>}
-                {!done && canChat && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{languageOptions(c.languageSetting).map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
+                {!done && canChat && languageOptions(c.languageSetting).length > 1 && <Field label={t('consult.language')} htmlFor="cl"><Select id="cl" value={c.languageSetting} onChange={(e) => void changeLang(e.target.value as LanguageSetting)}>{languageOptions(c.languageSetting).map((l) => <option key={l} value={l}>{t(`lang.${l}` as never)}</option>)}</Select></Field>}
                 {canChat && c.mode === 'TRIAGE' && (
                   <label className="flex min-h-12 items-center gap-3 text-base "><input type="checkbox" className="h-5 w-5 accent-brand-800" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); writeAutoplay(e.target.checked); if (!e.target.checked) speech().stop(); }} />{t('consult.autoplay')}</label>)}
                 {can('reports.generate') && canChat && <ReportActions consultationId={c.id} />}

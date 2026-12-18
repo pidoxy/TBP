@@ -1,8 +1,10 @@
 import { UI_LANGS, isDraft, isUiLang } from '@/lib/i18n';
+import { ALL_LANGUAGES } from '@/lib/languages';
 import { useLang } from '@/lib/lang';
 
 export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const { lang, setLang, t } = useLang();
+  if (!ALL_LANGUAGES) return null;   // English-only for now
   return (
     <label className={`flex items-center gap-1 text-sm text-ink-2 ${className}`}>
       <span className="sr-only">{t('consult.language')}</span>
