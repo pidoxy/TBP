@@ -113,6 +113,19 @@ describe("public voice input (FR-PUB-03)", () => {
     expect(asrCalls()).toMatchObject([{ language: "ha", mime: "audio/webm", bytes: 400 }]);
   });
 
+  it("names the clip with an extension that matches its type — providers read the format from it, and an extensionless name fails for real", async () => {
+    const send = async (type: string) => {
+      h.engine.calls.length = 0;
+      const fd = new FormData(); fd.set("language", "EN"); fd.set("audio", new Blob([new Uint8Array(400)], { type }), "blob");
+      expect((await post(fd)).status).toBe(200);
+      return (h.engine.calls.find((c) => c.fn === "asr")!.req as { filename: string }).filename;
+    };
+    expect(await send("audio/webm;codecs=opus")).toBe("public-audio.webm");   // Chrome / Firefox
+    expect(await send("audio/mp4")).toBe("public-audio.mp4");                 // Safari / iOS
+    expect(await send("audio/wav")).toBe("public-audio.wav");
+    expect(await send("audio/ogg")).toBe("public-audio.ogg");
+  });
+
   it("empty speech gives ASR_EMPTY, so the page can offer typing", async () => {
     h.engine.asrImpl = () => ({ text: " ", provider: "fake", model: "f", latency_ms: 1, fallback_used: false, attempts: [], language_hint: "en" });
     try {

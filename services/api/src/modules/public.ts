@@ -15,6 +15,17 @@ type Level = "EMERGENCY" | "URGENT" | "MONITOR";
 const RANK: Record<Level, number> = { MONITOR: 0, URGENT: 1, EMERGENCY: 2 };
 const LANGS = ["EN", "HA", "YO", "IG", "PCM", "MIXED"] as const;
 
+/** File extension for a recorded clip's MIME type: Chrome/Firefox record webm or ogg, Safari/iOS mp4, uploads may be wav/mp3/aac. Unknown → webm. */
+export function audioExt(mime: string): string {
+  const m = mime.toLowerCase().split(";")[0]!.trim();
+  if (m === "audio/mp4" || m === "audio/x-m4a" || m === "audio/m4a" || m === "video/mp4") return "mp4";
+  if (m === "audio/mpeg" || m === "audio/mp3") return "mp3";
+  if (m === "audio/wav" || m === "audio/x-wav" || m === "audio/wave") return "wav";
+  if (m === "audio/ogg" || m === "application/ogg") return "ogg";
+  if (m === "audio/aac") return "aac";
+  return "webm";
+}
+
 const Body = z.object({
   text: z.string().trim().min(1).max(1000),
   language: z.enum(LANGS),
@@ -124,7 +135,10 @@ export function publicRoutes(d: Deps): Router {
       if (lang === "MIXED" && !cfg.ENABLE_MIXED_LANGUAGE) throw new AppError("VALIDATION_FAILED", "Mixed language is not available yet; choose one language");
       if (!req.file) throw new AppError("VALIDATION_FAILED", "audio is required");
       if (!(await underCap())) throw new AppError("RATE_LIMITED", "Voice input is busy. Please type instead. If this is an emergency, call 112.");
-      const asr = await engine.asr(req.file.buffer, "public-audio", req.file.mimetype || "audio/webm", lang === "MIXED" ? "auto" : lang.toLowerCase(), String(req.id));
+      const mime = req.file.mimetype || "audio/webm";
+      // The speech providers (OpenAI especially) decide the audio format from the FILE EXTENSION, so the name must carry one that matches the
+      // clip. An extensionless name is rejected as "corrupted or unsupported" and the whole request fails.
+      const asr = await engine.asr(req.file.buffer, `public-audio.${audioExt(mime)}`, mime, lang === "MIXED" ? "auto" : lang.toLowerCase(), String(req.id));
       if (!asr.text.trim()) throw new AppError("ASR_EMPTY", "We could not hear any words. Try again closer to the phone, or type instead.");
       log.info({ kind: "public.asr", provider: asr.provider, latencyMs: asr.latency_ms }, "public asr");
       res.json({ transcript: asr.text, provider: asr.provider, fallbackUsed: asr.fallback_used });
