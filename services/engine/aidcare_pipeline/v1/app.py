@@ -146,7 +146,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         else:
             checks["llm"] = {"ok": True, "detail": "fake"}
         ok = all(v.get("ok") for v in checks.values())  # type: ignore[union-attr]
-        return JSONResponse(status_code=200 if ok else 503, content={"status": "ready" if ok else "degraded", "mode": settings.provider_mode, "kbVersion": c.kb_version, "checks": checks})
+        # Voice providers are informational: ASR/TTS degrade gracefully (text triage is unaffected), so they never gate /ready.
+        voice = {"asr": c.asr.providers(), "tts": c.tts.providers()}
+        return JSONResponse(status_code=200 if ok else 503, content={"status": "ready" if ok else "degraded", "mode": settings.provider_mode, "kbVersion": c.kb_version, "checks": checks, "voiceProviders": voice})
 
     @app.post("/v1/safety/check", dependencies=auth)
     def safety_check(r: SafetyRequest):
@@ -211,7 +213,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     @app.get("/v1/providers", dependencies=auth)
     def providers():
         out = c.asr.providers() + c.tts.providers()
-        out.append({"kind": "llm", "name": getattr(c.llm, "name", "?"), "available": True, "reason": ""})
+        llm_ok = settings.provider_mode == "fake" or bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+        out.append({"kind": "llm", "name": getattr(c.llm, "name", "?"), "available": llm_ok,
+                    "reason": "" if llm_ok else "no OPENAI_API_KEY/GOOGLE_API_KEY"})
         return out
 
     return app
