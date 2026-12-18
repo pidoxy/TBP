@@ -6,8 +6,22 @@ import { MAX_BYTES, MAX_SECONDS, extFor, mapMediaError, pickMime, type VoiceErro
 export interface VoiceResult { transcript: string; asr: { provider?: string; model?: string; latencyMs?: number; fallbackUsed?: boolean } }
 export type VoicePhase = 'idle' | 'recording' | 'uploading';
 
+/** Sends one recorded clip somewhere and returns its transcript. Throw an ApiError (or anything) to show an error; `code` 'ASR_EMPTY' = nothing heard. */
+export type UploadClip = (blob: Blob, mime: string) => Promise<VoiceResult>;
+
 /** Record → stop → upload → transcript (FR-VOI-01/03/04). The composer shows the transcript for editing before anything is sent. */
 export function useVoiceRecorder(consultationId: string, onTranscript: (r: VoiceResult) => void) {
+  const uploadClip: UploadClip = async (blob, mime) => {
+    const form = new FormData(); form.set('audio', blob, `recording.${extFor(mime)}`);
+    const r = await api.upload<{ transcript: string; asr: VoiceResult['asr'] }>(`/consultations/${consultationId}/audio`, form);
+    return { transcript: r.transcript, asr: r.asr };
+  };
+  return useAudioRecorder(uploadClip, onTranscript);
+}
+
+/** The recorder itself, independent of where the clip goes: the signed-in consultation and the anonymous public triage both use it.
+ *  `maxBytes` lets a caller with a smaller server limit (public voice: 4 MB) refuse early with the same "too long" message. */
+export function useAudioRecorder(uploadClip: UploadClip, onTranscript: (r: VoiceResult) => void, maxBytes: number = MAX_BYTES) {
   const t = useT(); const [phase, setPhase] = useState<VoicePhase>('idle'); const [secs, setSecs] = useState(0);
   const [err, setErr] = useState<string | null>(null); const [blocked, setBlocked] = useState(false);
   const rec = useRef<MediaRecorder | null>(null); const stream = useRef<MediaStream | null>(null); const parts = useRef<Blob[]>([]);
@@ -23,9 +37,7 @@ export function useVoiceRecorder(consultationId: string, onTranscript: (r: Voice
   async function upload(blob: Blob, mime: string) {
     setPhase('uploading');
     try {
-      const form = new FormData(); form.set('audio', blob, `recording.${extFor(mime)}`);
-      const r = await api.upload<{ transcript: string; asr: VoiceResult['asr'] }>(`/consultations/${consultationId}/audio`, form);
-      onTranscript({ transcript: r.transcript, asr: r.asr });
+      onTranscript(await uploadClip(blob, mime));
     } catch (e) { setErr(e instanceof ApiError ? (e.code === 'ASR_EMPTY' ? message('EMPTY') : e.message) : t('voice.err.UNSUPPORTED')); }
     finally { setPhase('idle'); }
   }
@@ -47,7 +59,7 @@ export function useVoiceRecorder(consultationId: string, onTranscript: (r: Voice
         if (cancelled.current) { setPhase('idle'); return; }
         const type = mr.mimeType || mime || 'audio/webm'; const blob = new Blob(parts.current, { type });
         if (blob.size === 0) { setErr(message('EMPTY')); setPhase('idle'); return; }
-        if (blob.size > MAX_BYTES) { setErr(message('TOO_LARGE')); setPhase('idle'); return; }
+        if (blob.size > maxBytes) { setErr(message('TOO_LARGE')); setPhase('idle'); return; }
         void upload(blob, type);
       };
       rec.current = mr; mr.start(); setSecs(0); setPhase('recording');

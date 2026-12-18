@@ -63,6 +63,8 @@ export const ha: Record<string, string> = {
   'pub.again': "Sake farawa",
   'pub.share': "Raba",
   'pub.privacy': "Ba ma adana abin da ka rubuta. Ana sarrafa shi ta hanyar sabis na AI don ba da shawara.",
+  'pub.isEmergency': "Wannan gaggawa ce?", 'pub.somethingElse': "Akwai wata matsala kuma?", 'pub.steps': "Abin da za a yi yanzu", 'pub.human': "Ɗan bincike ne cewa kai mutum ne. Yawanci ba sai ka danna komai ba.",
+  'pub.voice.privacy': "Ana mayar da muryarka rubutu, ba a adana ta.", 'pub.voice.human': "Da fatan ka tabbatar kai mutum ne, sannan ka sake danna Yi magana.",
   'pub.error': "Ba mu iya dubawa yanzu ba. Idan gaggawa ce, kira 112.",
   'pub.footer': "Shawara ce kawai — ba bincike ba.",
   // Start cards, sidebar and summary panel (from the AidCare Figma file)

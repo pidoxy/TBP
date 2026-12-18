@@ -58,7 +58,7 @@ function Drawer({ onClose }: { onClose(): void }) {
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 bg-ink/40 lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} role="dialog" aria-modal="true" aria-label={t('side.menu')} className="relative h-full w-[282px]">
+      <div ref={box} role="dialog" aria-modal="true" aria-label={t('side.menu')} className="relative h-full w-[252px]">
         <button ref={close} type="button" onClick={onClose} aria-label={t('common.close')} className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:right-2 focus-visible:top-6 focus-visible:z-10 focus-visible:grid focus-visible:h-11 focus-visible:w-11 focus-visible:place-items-center"><X size={22} aria-hidden="true" /></button>
         <Sidebar onNavigate={onClose} idPrefix="drawer" />
       </div>
@@ -74,7 +74,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
   return (
     <div className="flex h-dvh bg-canvas text-ink">
       <Head><title>{`${title} · ${t('app.name')}`}</title><meta name="viewport" content="width=device-width, initial-scale=1" /></Head>
-      <aside className="hidden h-dvh w-[282px] shrink-0 border-r border-line lg:block"><Sidebar /></aside>
+      <aside className="hidden h-dvh w-[252px] shrink-0 border-r border-line lg:block"><Sidebar /></aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="z-30 flex h-16 shrink-0 items-center justify-between border-b border-line bg-surface px-2 lg:hidden">
           <button type="button" onClick={() => setDrawer(true)} aria-label={t('side.menu')} aria-haspopup="dialog" aria-expanded={drawer} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink"><Menu size={24} strokeWidth={1.75} aria-hidden="true" /></button>

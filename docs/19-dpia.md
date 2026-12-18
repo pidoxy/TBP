@@ -2,7 +2,7 @@
 
 **Status:** Draft for review. This is an engineering/product assessment, **not legal advice**. Items marked **[counsel]** need review by a qualified Nigerian data-protection lawyer before the pilot; items marked **[DPO]** are owned by the named Data Protection Owner ([08 §4.1](08-safety-privacy-governance.md)).
 **Legal frame:** Nigeria Data Protection Act 2023 (NDPA), the NDPC **General Application and Implementation Directive 2025 (GAID)**, and the National Health Act 2014 (NHA).
-**Scope of this assessment:** the **pilot** as currently built — **English-only, Community Health Worker (CHW) cadre only, text-first** triage on the National Standing Orders ([09](09-test-and-acceptance-plan.md)). Multilingual voice, clinician/Copilot tiers and the public triage flow are **out of pilot scope** and are assessed separately when enabled.
+**Scope of this assessment:** §§1–7 assess the **pilot** as originally scoped — **English-only, Community Health Worker (CHW) cadre only, text-first** triage on the National Standing Orders ([09](09-test-and-acceptance-plan.md)). **[§8 Addendum (2026-12-18)](#8-addendum--public-self-service-voice-and-local-language-voice-2026-12-18)** assesses the two widenings the owner has since asked for — **patients speaking in their own language** (inside a CHW consultation, and on the anonymous public triage page). Clinician/Copilot tiers and public-session persistence remain **out of scope** and are assessed separately when enabled.
 **Linked:** [08 §7 Privacy](08-safety-privacy-governance.md), [05 Data model](05-data-model-and-migration.md), [20 Processor register](20-processor-register.md), [runbooks/breach-response](runbooks/breach-response.md), [21 Pilot-readiness checklist](21-pilot-readiness-checklist.md).
 
 > **Why a DPIA is required (NDPA s.28 / GAID).** The processing is **high-risk**: it concerns **sensitive personal data** (health), is likely to involve **data about children** (paediatric cases are core to CHW practice), and uses **new technology** (AI decision support). Any one of these triggers a DPIA; all three apply.
@@ -121,4 +121,70 @@ A **PDF** access export (in addition to JSON) is a proposed enhancement; JSON sa
 ---
 
 ## 7. Review triggers
-Re-run this DPIA before: enabling multilingual voice; enabling the clinician/Copilot tier; enabling the public triage flow; enabling evaluation use of patient data; changing an AI provider or its region; or any change that broadens the data collected.
+Re-run this DPIA before: enabling the clinician/Copilot tier; enabling evaluation use of patient data; **persisting public sessions** (`FEATURE_PUBLIC_PERSISTENCE`); changing an AI provider or its region; adding any provider that receives audio; or any change that broadens the data collected. *(Multilingual voice and the public triage flow were triggers; they are assessed in [§8](#8-addendum--public-self-service-voice-and-local-language-voice-2026-12-18) but **not yet accepted**.)*
+
+---
+
+## 8. Addendum — public self-service voice and local-language voice (2026-12-18)
+
+**Status: assessed, not accepted.** This addendum is an engineering/product assessment, **not legal advice**; **[counsel]** and **[DPO]** items are unchanged in meaning from §1. It does **not** make the pilot ready — it lists what is new, what is built, and what must still be closed (mirrored as section F of the [21 checklist](21-pilot-readiness-checklist.md)).
+
+### 8.1 What changed
+
+| | Original pilot (§§1–7) | Now |
+|---|---|---|
+| **A. Patient speaks inside a CHW consult** | English, text-first; dictation optional | The consultation language can be Hausa, Yorùbá, Igbo or Pidgin (`NEXT_PUBLIC_CONSULT_LANGUAGES`, reversible); the patient describes symptoms by voice and the CHW reviews the transcript. UI stays English. |
+| **B. Patient speaks on the public page** | Out of scope | `/triage` offers a **Speak** button in en/ha/yo/ig/pcm → `POST /public/asr` → an **editable** transcript → the existing anonymous text triage. |
+
+Both send **audio to a speech-recognition provider in a local language**, which the text-first English pilot did not require.
+
+### 8.2 Data flow and what is (not) kept — public path
+
+```
+Browser ──TLS, no cookies──▶ API (memory only, ≤4 MB) ──HMAC, private──▶ Engine (stateless) ──▶ ASR provider
+   │                                                                                          (Sahara → OpenAI → Gemini → local MMS, by availability)
+   └─ (when bot protection is on) Cloudflare Turnstile: challenge token + caller IP
+```
+- **Audio:** held in API memory (`multer.memoryStorage`), forwarded to the engine, dropped when the reply returns. Never written to disk, object storage or the database. The engine keeps no state (ADR-04).
+- **Transcript/triage text:** returned to the browser, which holds the conversation; the API stores nothing (`FEATURE_PUBLIC_PERSISTENCE` off). Logs carry counts only (`kind`, `provider`, `latencyMs`) — no text, no audio.
+- **Caller address:** used for per-IP abuse limits. It was previously stored **raw** in `rate_counters.key` (swept after 2 days); it is now stored only as a **keyed hash** (`hashId`, as in audit/session records) — see P-13.
+- **Device:** only the one-time disclaimer flag and the chosen UI language (`localStorage`); a short-lived bot-check pass in `sessionStorage` when protection is on. Checked in the browser after a full voice turn: `localStorage` held only those two entries and `sessionStorage` was empty — nothing from the audio or transcript.
+
+### 8.3 Lawful basis, children and voice data
+
+- **No consent capture and no guardian on this path.** The CHW flow rests on care + recorded consent with a CHW attestation for children (§3). The anonymous page has no account, no CHW and no consent record; its basis is the user's own request for **guidance** under the disclaimer gate, with no identifiers collected and nothing stored. **[counsel]** must confirm this is sufficient, in particular for **children using the page alone** (NDPA s.31). HZ-14 specifies an **age prompt**; the web flow has **none** (the engine may ask follow-up questions, but there is no age/guardian step).
+- **Voice as personal data.** A voice recording can be **biometric** data if used to identify a person. Here it is used only to transcribe and is discarded. That purpose limitation must be **contractually** guaranteed by the ASR provider (no voiceprints, no retention, no training) — a DPA matter, not something this codebase can enforce (P-12).
+- **Third parties in the room** (HZ-16/25): an on-screen recording indicator with a running clock is shown; there is no separate consent flag on the public path.
+
+### 8.4 New and changed risks
+
+| # | Risk to the individual | L | I | Controls (implemented unless noted) | Residual |
+|---|---|---|---|---|---|
+| P-11 | A **child's** health data or voice processed with no guardian or CHW | med | major | Disclaimer gate; no identifiers collected; nothing stored. **Gap:** no age/guardian step (HZ-14) **[counsel]** | **med until decided** |
+| P-12 | Audio kept or **trained on** by an ASR provider | med | severe | API memory-only; engine stateless; `ALLOWED_PROVIDERS` allow-list. **Gap:** DPAs with no-retention/no-training pending for **every provider that can hear audio** ([20](20-processor-register.md) rows 3, 4, 5) | **med until DPAs signed** |
+| P-13 | Caller IP retained | low | minor | **Fixed 2026-12-18:** counters keyed on a keyed hash, not the address; swept after 2 days; test pins it (`public.test.ts`) | low |
+| P-14 | **Cloudflare Turnstile** receives caller IP + challenge data and its script loads from a third party | med | minor | Off unless `TURNSTILE_SECRET_KEY` is set; pass is an HMAC, stored nowhere. **Gap:** was **missing from the processor register** — row added ([20](20-processor-register.md) row 13) | **med until DPA/region confirmed** |
+| P-15 | **Mis-heard local-language speech** leads to a wrong or missed triage | med | severe | Transcript is **editable and never auto-sent** (HZ-06); the deterministic red-flag floor reads every language and is re-run server-side (public + consult). **Gap:** ASR accuracy for ha/yo/ig/pcm clinical speech **on this path is unmeasured** (dev uses a fake ASR) | **med until measured** |
+| P-16 | The **privacy notice is wrong or unclear in a local language** ("your voice is not saved") | med | major | Strings are short and plain. **Gap:** all non-English text is **machine-drafted, unreviewed** (WP-38); a patient may rely on it | **med until native review** |
+| P-17 | **The public endpoints are live by default.** `PUBLIC_TRIAGE_ENABLED` defaults to `true`; there is no separate switch for public *voice* | high | major | Documented here. **Gap/control needed:** the CHW-only pilot environment must set `PUBLIC_TRIAGE_ENABLED=false` (checklist F1); a separate `PUBLIC_VOICE_ENABLED` is **recommended, not built** | **high until set** |
+| P-18 | Abuse / cost via voice uploads | low | minor | Bot pass (when on), per-IP limit (10 / 10 min), 4 MB cap, shared daily spend cap; tested | low |
+
+### 8.5 Controls added or verified with this change
+
+- Public voice end-to-end, anonymous: **no cookies, no CSRF, `credentials: 'omit'`** (web test); human pass sent when held; a 403 for the pass is handled and the person is asked to confirm and retry.
+- **The chosen language reaches the speech engine** (`ha`/`yo`/`ig`/`pcm`/`en`) — API test; the clip may arrive before or after the language field — API test.
+- No raw IP in `rate_counters` — API test.
+- Safe failure: the mic is hidden where the browser cannot record; denied permission shows a localized message and **"type instead"**; nothing is sent without the person pressing Continue.
+- Local-language copy for the voice controls and the four previously **untranslated public strings** (emergency question beside the 112 link, "what to do now", etc.) added as **drafts**.
+
+### 8.6 Open before this can be accepted
+
+1. **Decide whether the public page runs in the pilot at all** (P-17). Recommended: **no** — set `PUBLIC_TRIAGE_ENABLED=false` in the pilot environment until the rest of this list is closed. Enabling it is a **controller decision** after sign-off, not an engineering default.
+2. **DPAs with no-retention / no-training** for every provider that can receive audio (Sahara, OpenAI, Gemini; self-hosted MMS stays in-region) and a **decision on residency/transfer** (P-4 applies to audio too). Restrict with `ALLOWED_PROVIDERS` in production.
+3. **Children on the public page:** an age/guardian step or an explicit documented acceptance **[counsel]** (P-11).
+4. **Measure ASR accuracy** for Hausa, Yorùbá, Igbo and Pidgin on short clinical clips through this path, and publish the result with the release (P-15).
+5. **Native-speaker review** (WP-38) of every local-language string a patient sees before any language is called "supported" (P-16). Until then the UI keeps labelling them **draft**.
+6. Add **Cloudflare Turnstile** to the DPA process if bot protection is enabled (P-14).
+7. Optional hardening: a separate `PUBLIC_VOICE_ENABLED` switch, so public text and public voice can be enabled independently.
+
+**Decision:** the **engineering controls** for the addendum are implemented and tested; the addendum **cannot be accepted** until 8.6 items 1–3 are resolved by the controller/counsel and 4–6 are done. This does not change the §6 position: no pilot with real patient data before that section and this one are signed.

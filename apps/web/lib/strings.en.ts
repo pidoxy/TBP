@@ -27,7 +27,7 @@ export const en = {
   'lang.EN': 'English', 'lang.HA': 'Hausa', 'lang.YO': 'Yorùbá', 'lang.IG': 'Igbo', 'lang.PCM': 'Nigerian Pidgin', 'lang.MIXED': 'Mixed (auto)',
   'light.GREEN': 'Lower urgency', 'light.AMBER': 'See a health worker soon', 'light.RED': 'Act now',
   'urgency.ROUTINE': 'Routine', 'urgency.MONITOR': 'Monitor', 'urgency.REFER': 'Refer', 'urgency.URGENT': 'Urgent', 'urgency.EMERGENCY': 'Emergency',
-  'consult.language': 'Language', 'consult.placeholder': 'Describe the symptoms…', 'consult.notes': 'Notes for the assistant', 'consult.notesHint': 'Optional context, e.g. “8 months pregnant”.',
+  'consult.language': 'Language', 'consult.voiceLangHint': 'The patient can describe symptoms by voice in this language — tap the microphone and hand them the phone.', 'consult.placeholder': 'Describe the symptoms…', 'consult.notes': 'Notes for the assistant', 'consult.notesHint': 'Optional context, e.g. “8 months pregnant”.',
   'consult.escalate': 'Escalate to clinician', 'consult.complete': 'End consultation', 'consult.escalated': 'Escalated — clinicians have been notified.', 'consult.completed': 'This consultation has ended.',
   'consult.sendFailed': 'This message could not be processed.', 'consult.live': 'Live', 'consult.offline': 'Reconnecting…',
   'consult.present1': 'Another participant is here', 'consult.presentN': '{n} others are here', 'consult.typing': 'Typing…',
@@ -89,6 +89,7 @@ export const en = {
   'pub.privacy': "We do not save what you type. It is processed by AI services to give guidance.",
   'pub.error': "We could not check this now. If it is an emergency, call 112.",
   'pub.human': "Quick check that you are a person. It usually needs no click.",
+  'pub.voice.privacy': "Your voice is turned into text and is not saved.", 'pub.voice.human': "Please confirm you are a person, then tap Speak again.",
   'pub.footer': "Guidance only — not a diagnosis.",
   // Review queue (FR-ADM-04) — clinicians only
   'nav.review': 'Review',
@@ -121,6 +122,7 @@ export const en = {
   // Start cards, sidebar and summary panel (from the AidCare Figma file)
   'side.recent': "Recent consultations",
   'side.menu': "Menu",
+  'side.group.workspace': "Workspace", 'side.group.clinical': "Clinical", 'side.group.admin': "Admin",
   'start.audio': "Use audio",
   'start.audioSub': "Let us listen and extract key points",
   'start.upload': "Upload media",

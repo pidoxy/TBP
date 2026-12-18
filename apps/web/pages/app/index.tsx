@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { AppShell, Splash } from '@/components/core/AppShell';
-import { ChatPage, Group, linkCls, Panel, PersonCard, TextBar } from '@/components/core/chat';
+import { EButton, ECard, ECardHeader, ListRow, MonoLabel, PageBody, PageHeader, RowDivider, UrgencyLabel, urgencyColor } from '@/components/core/editorial';
 import { PatientForm } from '@/components/core/PatientForm';
-import { UrgencyWord } from '@/components/core/UrgencyBadge';
-import { Button, EmptyState, ErrorAlert, pillCls, Skeleton } from '@/components/core/ui';
+import { Button, EmptyState, ErrorAlert, Skeleton } from '@/components/core/ui';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { ageYears, relativeDay } from '@/lib/format';
@@ -35,28 +36,53 @@ export default function Patients() {
 
   const unfinished = open.data?.items[0]; const items = list.data?.items;
   const when = (at: string) => { const r = relativeDay(at); const s = t(`time.${r.key}` as never, { n: r.n }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const notable = (u?: string | null) => !!u && u !== 'ROUTINE' && u !== 'MONITOR';
   return (
     <AppShell title={t('patients.title')}>
-      <ChatPage
-        pills={mayCreate && <button type="button" onClick={() => setCreating(true)} className={pillCls(true)}>{t('patients.new')}</button>}
-        bar={<TextBar label={t('patients.search')} value={q} onChange={onSearch} onSubmit={() => apply(q)} />}
-        panel={<Panel title={t('panel.title')}>
-          {items && <p>{t('patients.count', { n: items.length === 50 ? '50+' : items.length })}.</p>}
-          {unfinished && <><p>{t('patients.unfinished')}: {unfinished.patient?.firstName} {unfinished.patient?.lastName}{unfinished.lastUrgency && <>. <UrgencyWord urgency={unfinished.lastUrgency} /></>}.{unfinished.preview && ` ${unfinished.preview}`}</p>
-            <Link href={`/app/consultations/${unfinished.id}`} className={linkCls}>{t('patients.continue')}</Link></>}
-        </Panel>}>
-        <ErrorAlert error={list.error} />
-        {list.loading && !items ? <div aria-busy="true" className="flex flex-col gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[58px]" />)}</div>
-          : items?.length === 0 ? (dq ? <p className="py-10 text-center text-muted">{t('patients.noMatch')}</p>
-            : <EmptyState title={t('patients.emptyTitle')} body={t('patients.emptyBody')} action={mayCreate ? <Button onClick={() => setCreating(true)}>{t('patients.new')}</Button> : undefined} />)
-            : items && (
-              <Group as="h1" title={t('patients.title')}>
-                {items.map((p) => { const u = p.lastConsultation?.urgencyLevel; return (
-                  <li key={p.id}><PersonCard href={`/app/patients/${p.id}`} right={p.lastConsultation ? when(p.lastConsultation.at) : undefined}>
-                    {p.firstName} {p.lastName}, {ageYears(p.dateOfBirth)} y, {t(`patient.gender.${p.gender}` as never).toLowerCase()}{u && u !== 'ROUTINE' && u !== 'MONITOR' && <>. <UrgencyWord urgency={u} /></>}
-                  </PersonCard></li>); })}
-              </Group>)}
-      </ChatPage>
+      <PageHeader
+        title={t('patients.title')}
+        subtitle={items ? `${t('patients.count', { n: items.length === 50 ? '50+' : items.length })}.` : undefined}
+        search={{ value: q, onChange: onSearch, onSubmit: () => apply(q), placeholder: t('patients.search'), label: t('patients.search') }}
+        action={mayCreate ? <EButton onClick={() => setCreating(true)} arrow>{t('patients.new')}</EButton> : undefined}
+      />
+      <PageBody>
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-6">
+          <ErrorAlert error={list.error} />
+          {unfinished && (
+            <ECard className="bg-white">
+              <Link href={`/app/consultations/${unfinished.id}`} className="flex items-center justify-between gap-4 px-6 py-5 hover:bg-surface">
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <MonoLabel tone="accent">{t('patients.unfinished')}</MonoLabel>
+                  <span className="truncate text-[19px] font-semibold text-ink">{unfinished.patient?.firstName} {unfinished.patient?.lastName}
+                    {unfinished.lastUrgency && <span className={`ml-2 font-mono text-[11.5px] uppercase tracking-[0.18em] ${urgencyColor(unfinished.lastUrgency)}`}>{unfinished.lastUrgency}</span>}</span>
+                  {unfinished.preview && <span className="truncate text-[13px] text-ink-2">{unfinished.preview}</span>}
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-ink">{t('patients.continue')}<ArrowUpRight size={16} aria-hidden="true" /></span>
+              </Link>
+            </ECard>
+          )}
+          {list.loading && !items ? <div aria-busy="true" className="flex flex-col gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[76px] rounded-[20px]" />)}</div>
+            : items?.length === 0 ? (dq ? <p className="py-10 text-center text-muted">{t('patients.noMatch')}</p>
+              : <EmptyState title={t('patients.emptyTitle')} body={t('patients.emptyBody')} action={mayCreate ? <Button onClick={() => setCreating(true)}>{t('patients.new')}</Button> : undefined} />)
+              : items && (
+                <ECard>
+                  <ECardHeader title={t('patients.title')} action={<MonoLabel>{t('patients.count', { n: items.length === 50 ? '50+' : items.length })}</MonoLabel>} />
+                  <div>
+                    {items.map((p, i) => { const u = p.lastConsultation?.urgencyLevel; const gender = t(`patient.gender.${p.gender}` as never).toLowerCase();
+                      return (
+                        <Fragment key={p.id}>
+                          {i > 0 && <RowDivider />}
+                          <ListRow href={`/app/patients/${p.id}`}
+                            monogram={`${p.firstName[0] ?? ''}${p.lastName[0] ?? ''}`.toUpperCase()}
+                            title={`${p.firstName} ${p.lastName}`}
+                            meta={`${gender} · ${ageYears(p.dateOfBirth)} y${p.lastConsultation ? ` · ${when(p.lastConsultation.at)}` : ''}`}
+                            right={notable(u) ? <UrgencyLabel level={u} /> : undefined}
+                          />
+                        </Fragment>); })}
+                  </div>
+                </ECard>)}
+        </div>
+      </PageBody>
     </AppShell>
   );
 }

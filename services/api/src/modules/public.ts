@@ -3,6 +3,7 @@ import multer from "multer";
 import { z } from "zod";
 import type { AiUsage, LanguageSetting } from "@aidcare/contracts";
 import type { Deps } from "../deps";
+import { hashId } from "../lib/crypto";
 import { AppError, asyncHandler } from "../lib/errors";
 import { validate } from "../lib/validate";
 import { dayKey } from "../lib/quota";
@@ -23,11 +24,14 @@ const Body = z.object({
 export function publicRoutes(d: Deps): Router {
   const r = Router();
   const { cfg, engine, log, quota, human } = d;
+  // The caller's address is personal data (NDPA), so the per-IP counters are keyed on a keyed hash of it, never the address itself, exactly as
+  // the audit log and sessions already do (hashId). The same address always gives the same key, so the limit works; the address is not stored.
+  const ipKey = (req: import("express").Request) => hashId(cfg.SESSION_SECRET, req.ip ?? "unknown");
   // Both limits live in Postgres (lib/quota.ts) so they hold across every API instance — an in-memory counter is per instance.
   const perIp = async (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
     if (!cfg.RATE_LIMIT_ENABLED) return next();
     try {
-      const n = await quota.hit(`pub:ip:${req.ip ?? "unknown"}`, 10 * 60_000);
+      const n = await quota.hit(`pub:ip:${ipKey(req)}`, 10 * 60_000);
       if (n > cfg.PUBLIC_TRIAGE_PER_IP_10MIN) {
         res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many requests. Please wait a few minutes. If this is an emergency, call 112.", retryable: true } });
         return;
@@ -106,7 +110,7 @@ export function publicRoutes(d: Deps): Router {
   const asrPerIp = async (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
     if (!cfg.RATE_LIMIT_ENABLED) return next();
     try {
-      if ((await quota.hit(`pub:asr:${req.ip ?? "unknown"}`, 10 * 60_000)) > cfg.PUBLIC_ASR_PER_IP_10MIN) {
+      if ((await quota.hit(`pub:asr:${ipKey(req)}`, 10 * 60_000)) > cfg.PUBLIC_ASR_PER_IP_10MIN) {
         res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many recordings. Please type instead. If this is an emergency, call 112.", retryable: true } });
         return;
       }

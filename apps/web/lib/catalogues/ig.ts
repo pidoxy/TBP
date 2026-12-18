@@ -63,6 +63,8 @@ export const ig: Record<string, string> = {
   'pub.again': "Malite ọzọ",
   'pub.share': "Kekọrịta",
   'pub.privacy': "Anyị anaghị echekwa ihe ị dere. A na-ahazi ya site na ọrụ AI iji nye nduzi.",
+  'pub.isEmergency': "Ọ̀ bụ ihe mberede?", 'pub.somethingElse': "Ọ̀ nwere ihe ọzọ na-adịghị mma?", 'pub.steps': "Ihe ị ga-eme ugbu a", 'pub.human': "Obere nyocha ka ịmara na ị bụ mmadụ. Ọ na-adịkarị na ọ dịghị mkpa ka ị pịa ihe ọ bụla.",
+  'pub.voice.privacy': "A na-agbanwe olu gị ka ọ bụrụ ederede, anyị anaghị echekwa olu ahụ.", 'pub.voice.human': "Biko jide n'aka na ị bụ mmadụ, wee pịa Kwuo okwu ọzọ.",
   'pub.error': "Anyị enweghị ike ịlele ugbu a. Ọ bụrụ na ọ bụ ihe mberede, kpọọ 112.",
   'pub.footer': "Nduzi naanị — ọ bụghị nyocha ọrịa.",
   // Start cards, sidebar and summary panel (from the AidCare Figma file)

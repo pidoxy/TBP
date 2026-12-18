@@ -9,7 +9,6 @@ import { GuidedStep } from '@/components/core/GuidedStep';
 import { PersonIcon } from '@/components/core/icons';
 import { menuRow, ReportActions } from '@/components/core/ReportActions';
 import { ClinicalResult, TriageResult } from '@/components/core/results';
-import { SpeakButton } from '@/components/core/SpeakButton';
 import { isResult, SummaryPanel } from '@/components/core/SummaryPanel';
 import { UrgencyWord } from '@/components/core/UrgencyBadge';
 import { Button, ErrorAlert, Field, Modal, pillCls, Select, Spinner, Textarea } from '@/components/core/ui';
@@ -139,10 +138,7 @@ export default function ConsultationPage() {
       <Composer float={float} v={v} text={text} setText={setText} voice={voice} clearVoice={() => { setVoice(null); setText(''); }} disabled={!!busy} onFile={upload} uploading={uploading} onSend={sendText} />
     </>);
   const pills = (
-    <>
-      {result?.triageData?.status === 'COMPLETE' && <SpeakButton messageId={result.id} />}
-      <button type="button" onClick={() => setMenu(true)} className={pillCls(true)}>{t('consult.menu')}</button>
-    </>);
+    <button type="button" onClick={() => setMenu(true)} className={pillCls(true)}>{t('consult.menu')}</button>);
   const others = participants.filter((p) => p.userId !== me.user.id);
   const someoneTyping = typingUserIds.some((pid) => pid !== me.user.id);
   const urgency = result?.triageData ? result.urgencyLevel : null;

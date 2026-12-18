@@ -30,7 +30,7 @@ export class FakeEngine implements EngineClient {
   private guard(fn: string, req: unknown) { this.calls.push({ fn, req }); if (this.down || (this.llmDown && (fn === "triage" || fn === "clinical"))) throw new AppError("ENGINE_UNAVAILABLE", "down"); }
   async triageTurn(r: TurnRequest) { this.guard("triage", r); return this.triage(r); }
   async clinicalTurn(r: TurnRequest) { this.guard("clinical", r); return this.clinical(r); }
-  async asr() { this.guard("asr", null); return this.asrImpl(); }
+  async asr(audio?: Buffer, filename?: string, mime?: string, language?: string) { this.guard("asr", { language, mime, filename, bytes: audio?.length }); return this.asrImpl(); }
   async safetyCheck(text: string, _l?: unknown, _id?: string, age?: unknown) { this.calls.push({ fn: "safety", req: text, age }); if (this.down) throw new AppError("ENGINE_UNAVAILABLE", "down"); return this.safety(text); }
   async ocr() { this.guard("ocr", null); return this.ocrImpl(); }
   async tts(text: string, language: string) { this.guard("tts", { text, language }); return { audio: Buffer.from("RIFF-fake-wav"), mime: "audio/wav", provider: "fake" }; }

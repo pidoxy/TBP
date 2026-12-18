@@ -41,7 +41,7 @@ Severity: **C**ritical (death/serious harm), **M**ajor, **m**inor. Residual risk
 | HZ-11 | Prompt injection via patient text or documents | Malicious doc/transcript | M | Content treated as data; fixed system prompts; JSON-schema validation; urgency floor post-LLM; doc length caps; strip control tokens; no tool-calling with side effects | TC-SEC-08 |
 | HZ-12 | Outage during emergency | Provider/DB/engine failure | C | Degradation matrix ([04 §10](04-architecture.md)); offline static guidance bundle (FR-OFF-03); health alerts | TC-OPS-02 |
 | HZ-13 | Stale/incorrect knowledge base | Outdated NSO; bad OCR of source | M | KB version shown; provenance + sign-off pipeline (FR-KB-03); retrieval eval; integrity checks | TC-KB-01…03 |
-| HZ-14 | Public misuse (self-treatment, minors, mental-health crisis) | No professional present | M | Disclaimer gate; **no medication/dosing advice in public mode**; suicidal/self-harm statements trigger crisis guidance via phrase bank + referral; age prompt | TC-PUB-04 |
+| HZ-14 | Public misuse (self-treatment, minors, mental-health crisis) | No professional present | M | Disclaimer gate; **no medication/dosing advice in public mode**; suicidal/self-harm statements trigger crisis guidance via phrase bank + referral; age prompt **(specified, but not yet in the web flow — [19 §8](19-dpia.md) P-11)** | TC-PUB-04 |
 | HZ-15 | Automation bias | Clinician over-trusts AI | M | Show sources and "no match" honestly; require review action; show uncertainty; periodic disagreement review | TC-CLN-06 |
 | HZ-16 | Recording consent breach | Third-party voices | M | Consent flag; delete audio by default; on-screen recording indicator | TC-PRIV-05 |
 | HZ-17 | Account takeover | Weak password; token theft | M | Lockout; refresh rotation; cookie flags; email verification; MFA (P1) | TC-SEC-05 |
@@ -228,6 +228,7 @@ Consent text is localised and reviewed; changes are versioned (`consentVersion`)
 - [ ] Clinical governor named; lexicon, phrase bank, prompts, KB version signed.
 - [ ] Native review completed for each language marked "supported".
 - [ ] DPIA done; processor register complete; consent texts approved; retention jobs live.
+- [ ] If patients speak (in a CHW consult or on the public page), or the public page is enabled: [19 §8](19-dpia.md) accepted — audio-provider DPAs (no retention / no training), a decision on children on the public page, local-language ASR measured and native-reviewed — **or** the public page switched off in the pilot environment (`PUBLIC_TRIAGE_ENABLED=false`; it is **on by default**). Tracked as [21 §F](21-pilot-readiness-checklist.md).
 - [ ] External security test done; high findings closed.
 - [ ] Runbooks and on-call contact; incident drill executed once.
 - [ ] Pilot site lead trained users; local escalation pathway documented.

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { FormEvent, ReactNode } from 'react';
 import { Avatar } from './Avatar';
-import { Orb, SendIcon } from './icons';
+import { SendIcon } from './icons';
 import { Spinner, cx } from './ui';
 
 /** The one in-app layout, from the AidCare Figma chat frames: the orb with its pill, avatar and card rows, plain headings with bullets,
@@ -29,10 +29,12 @@ export function ChatPage({ title, pills, right, top, panel, bar, children, busy 
 
 export function OrbRow({ pills, right, busy, className }: { pills?: ReactNode; right?: ReactNode; busy?: boolean; className?: string }) {
   return (
-    <div className={cx('flex items-center gap-x-[19px]', className)}>
-      <Orb size={59} className={busy ? 'motion-safe:animate-[acorb_2.4s_ease-in-out_infinite]' : ''} />
+    <div className={cx('flex items-center gap-x-4', className)}>
+      <span aria-hidden="true" className={cx('grid size-10 shrink-0 place-items-center rounded-full border border-line bg-raised', busy && 'motion-safe:animate-pulse')}>
+        <span className="size-2.5 rounded-full bg-accent" />
+      </span>
       {pills && <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-3">{pills}</div>}
-      {right && <div className="ml-auto shrink-0 text-right text-base leading-5 max-sm:max-w-[45%]">{right}</div>}
+      {right && <div className="ml-auto shrink-0 text-right text-[15px] leading-snug max-sm:max-w-[45%]">{right}</div>}
     </div>
   );
 }
@@ -67,15 +69,15 @@ export function Group({ title, children, as: H = 'h2', action }: { title: string
 
 /** The answer: a plain heading, then bullets. 40 px between sections as drawn. */
 export const Section = ({ title, children, as: H = 'h2', ...p }: { title: string; children: ReactNode; as?: 'h2' | 'h3' } & Omit<React.HTMLAttributes<HTMLDivElement>, 'title'>) => (
-  <div {...p}><H className="text-base font-normal leading-5 text-ink">{title}</H><div className="mt-5">{children}</div></div>);
+  <div {...p}><H className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{title}</H><div className="mt-3">{children}</div></div>);
 export const bullets = 'list-disc space-y-3 pl-[26px] text-base leading-5';
 
 /** The cyan Summary: a centred title and plain paragraphs. */
 export function Panel({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <aside aria-label={title} className="min-h-full rounded-[10px] bg-panel px-7 pb-8 pt-7 text-base leading-5 text-panel-fg xl:sticky xl:top-[38px] xl:min-h-[min(677px,calc(100dvh-250px))]">
-      <h2 className="text-center text-2xl font-normal leading-7 text-panel-title">{title}</h2>
-      {children && <div className="mt-6 flex flex-col gap-5 break-words">{children}</div>}
+    <aside aria-label={title} className="min-h-full rounded-[20px] border border-line bg-raised px-6 pb-7 pt-6 text-[15px] leading-relaxed text-ink-2 xl:sticky xl:top-[38px] xl:min-h-[min(677px,calc(100dvh-250px))]">
+      <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{title}</h2>
+      {children && <div className="mt-4 flex flex-col gap-4 break-words">{children}</div>}
     </aside>
   );
 }

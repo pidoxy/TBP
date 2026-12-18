@@ -63,6 +63,8 @@ export const yo: Record<string, string> = {
   'pub.again': "Bẹ̀rẹ̀ lẹ́ẹ̀kan síi",
   'pub.share': "Pín",
   'pub.privacy': "A kò fi ohun tí o kọ pamọ́. Àwọn iṣẹ́ AI ló ń ṣe é láti fúnni ní ìmọ̀ràn.",
+  'pub.isEmergency': "Ṣé pàjáwìrì ni?", 'pub.somethingElse': "Ǹjẹ́ nǹkan mìíràn tún ń ṣe ọ́?", 'pub.steps': "Ohun tí o gbọ́dọ̀ ṣe nísinsìnyí", 'pub.human': "Àyẹ̀wò kékeré pé ènìyàn ni ọ́. Ó sábà máa ń jẹ́ pé kò sí ohun tí o máa tẹ̀.",
+  'pub.voice.privacy': "A ń sọ ohùn rẹ di ọ̀rọ̀ àkọsílẹ̀, a kò sì fi ohùn náà pamọ́.", 'pub.voice.human': "Jọ̀wọ́ jẹ́rìí sí i pé ènìyàn ni ọ́, lẹ́yìn náà tún tẹ Sọ̀rọ̀.",
   'pub.error': "A kò lè ṣàyẹ̀wò báyìí. Tí ó bá jẹ́ pàjáwìrì, pe 112.",
   'pub.footer': "Ìmọ̀ràn nìkan ni — kìí ṣe ìwádìí àìsàn.",
   // Start cards, sidebar and summary panel (from the AidCare Figma file)

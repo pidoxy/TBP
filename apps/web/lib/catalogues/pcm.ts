@@ -63,6 +63,8 @@ export const pcm: Record<string, string> = {
   'pub.again': "Start again",
   'pub.share': "Share",
   'pub.privacy': "We no dey save wetin you type. AI services dey process am to give guide.",
+  'pub.isEmergency': "Na emergency?", 'pub.somethingElse': "Anything else dey worry you?", 'pub.steps': "Wetin to do now", 'pub.human': "Small check say you be person. Most times you no need click anything.",
+  'pub.voice.privacy': "We dey turn your voice to writing, we no dey save the voice.", 'pub.voice.human': "Abeg confirm say you be person, then press Talk again.",
   'pub.error': "We no fit check am now. If na emergency, call 112.",
   'pub.footer': "Guide only — e no be diagnosis.",
   // Start cards, sidebar and summary panel (from the AidCare Figma file)

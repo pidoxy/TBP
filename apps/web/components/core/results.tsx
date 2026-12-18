@@ -7,6 +7,8 @@ import { useT } from '@/lib/lang';
 import type { StringKey } from '@/lib/strings.en';
 import type { Chat } from '@/lib/types';
 import { bullets, BtnRow, Section as Sec, smallBtn } from './chat';
+import { MonoLabel } from './editorial';
+import { SpeakButton } from './SpeakButton';
 import { ReportPdfButton } from './ReportActions';
 import { Alert, Button, Field, pillCls, Select, Textarea, cx } from './ui';
 
@@ -14,6 +16,22 @@ const Section = (p: React.ComponentProps<typeof Sec>) => <Sec as="h3" {...p} />;
 
 type Level = 'ACT' | 'REFER' | 'OK';
 const levelOf = (u: string): Level => (u === 'URGENT' || u === 'EMERGENCY' ? 'ACT' : u === 'REFER' ? 'REFER' : 'OK');
+
+/** Editorial result section: a Space Mono micro-label over its content, matching the Figma triage layout. */
+const EResult = ({ label, children, role, ariaLabel }: { label: string; children: React.ReactNode; role?: string; ariaLabel?: string }) => (
+  <section role={role} aria-label={ariaLabel} className="flex flex-col gap-2.5 px-6 py-5">
+    <MonoLabel>{label}</MonoLabel>
+    <div className="text-[15px] leading-relaxed text-ink">{children}</div>
+  </section>
+);
+
+type Tone = { text: string; dot: string; soft: string };
+const TONES: Record<string, Tone> = {
+  emergency: { text: 'text-emergency', dot: 'bg-emergency', soft: 'bg-emergency/[0.07]' },
+  urgent: { text: 'text-urgent', dot: 'bg-urgent', soft: 'bg-urgent/[0.08]' },
+  monitor: { text: 'text-monitor', dot: 'bg-monitor', soft: 'bg-monitor/[0.08]' },
+  routine: { text: 'text-muted', dot: 'bg-muted', soft: 'bg-surface' },
+};
 
 /** What the assessment was based on besides the words spoken: patient record fields and uploaded documents (never hidden from the worker). */
 function ContextUsed({ r }: { r: { patient_context_used?: { has_medical_history?: boolean; has_allergies?: boolean; has_current_medications?: boolean }; documents_used?: { documentId: string; filename: string }[] } }) {
@@ -35,25 +53,64 @@ export function TriageResult({ r, chat }: { r: TriageRecommendationResponseV1; c
   const level = rec.referral_level as ReferralLevel | undefined; const showDest = !!level && lvl !== 'OK'; const destName = level ? t(`dest.${level}` as never) : '';
   const steps = rec.recommended_actions_for_chw.map((a) => a.replace(/^\s*\d+[.)]\s*/, ''));
   const flags = [...new Set(r.red_flags.filter((f) => !f.negated).map((f) => f.id.replace('RF-', '').replaceAll('-', ' ').toLowerCase()))];
+  const tone = TONES[rec.urgency_level === 'EMERGENCY' ? 'emergency' : (rec.urgency_level === 'URGENT' || lvl === 'REFER') ? 'urgent' : rec.urgency_level === 'MONITOR' ? 'monitor' : 'routine'];
   return (
-    <section role="region" aria-label={t('result.regionAria', { urgency: `${word}. ${sub}`, dest: destName || '—' })} className="flex flex-col gap-10 text-ink">
-      <Section title={t('consult.urgency')}><ul className={bullets}><li><span className="font-medium">{word}</span>. {sub}</li>{rec.urgency_source !== 'LLM' && <li>{t('result.safetyRaised')}</li>}</ul></Section>
-      {noMatch && <Section title={t('result.noMatchTitle')}><ul className={bullets}><li>{t('result.noMatchBody')}</li></ul></Section>}
-      {rec.emergency_instruction && (
-        <Section role="note" aria-label={t('result.official')} title={t('result.official')}><ul className={bullets}>{rec.emergency_instruction.split('\n').filter((l) => l.trim()).map((line, i) => <li key={i}>{line}</li>)}</ul></Section>)}
-      {showDest && <Section title={t('result.goTo')}><ul className={bullets}><li>{destName}</li></ul></Section>}
-      <Section title={t('result.actions')}><ol className="list-decimal space-y-3 pl-[26px] text-base leading-5">{steps.map((s, i) => <li key={i}>{s}</li>)}</ol></Section>
-      {flags.length > 0 && <Section title={t('clin.alerts')}><ul className={bullets}>{flags.map((f) => <li key={f} className="first-letter:uppercase">{f}</li>)}</ul></Section>}
-      {open && (
-        <>
-          {!!rec.important_notes_for_chw?.length && <ul className={bullets}>{rec.important_notes_for_chw.map((n, i) => <li key={i}>{n}</li>)}</ul>}
-          {!noMatch && <Section title={t('result.source')}><p className="text-sm leading-5 text-muted">{rec.key_guideline_references.join(' · ')}</p></Section>}
-          <ContextUsed r={r} />
-          <Section title={t('result.careNote')}><p className="whitespace-pre-line text-base leading-6">{r.care_note_en}</p></Section>
-          <p className="text-sm leading-5 text-muted">{t('result.guidanceOnly')}</p>
-        </>)}
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex min-h-11 items-center self-start text-base underline underline-offset-2">{open ? t('result.showLess') : t('result.showMore')}</button>
-      <ReviewBar chat={chat} />
+    <section role="region" aria-label={t('result.regionAria', { urgency: `${word}. ${sub}`, dest: destName || '—' })}
+      className="overflow-hidden rounded-[20px] border border-line bg-raised text-ink shadow-float">
+      {/* Urgency header — the one thing the worker must read first. */}
+      <header className={cx('flex flex-col gap-2 border-b border-line px-6 py-5', tone.soft)}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className={cx('size-2.5 shrink-0 rounded-full', tone.dot)} aria-hidden="true" />
+            <MonoLabel>{t('consult.urgency')}</MonoLabel>
+          </div>
+          <SpeakButton messageId={chat.id} />
+        </div>
+        <p className="text-[26px] font-semibold leading-tight tracking-[-0.01em]"><span className={tone.text}>{word}.</span> <span className="font-normal text-ink-2">{sub}</span></p>
+        {rec.urgency_source !== 'LLM' && <p className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-ink-2">{t('result.safetyRaised')}</p>}
+      </header>
+
+      <div className="divide-y divide-line">
+        {noMatch && <EResult label={t('result.noMatchTitle')}>{t('result.noMatchBody')}</EResult>}
+        {rec.emergency_instruction && (
+          <EResult label={t('result.official')} role="note" ariaLabel={t('result.official')}>
+            <ul className={bullets}>{rec.emergency_instruction.split('\n').filter((l) => l.trim()).map((line, i) => <li key={i}>{line}</li>)}</ul>
+          </EResult>)}
+        {showDest && (
+          <EResult label={t('result.goTo')}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[15px] font-medium text-ink">
+              <span className={cx('size-1.5 rounded-full', tone.dot)} aria-hidden="true" />{destName}</span>
+          </EResult>)}
+        <EResult label={t('result.actions')}>
+          <ol className="flex list-none flex-col gap-3 text-[15px] leading-relaxed">
+            {steps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface font-mono text-[12px] text-ink-2" aria-hidden="true">{i + 1}</span>
+                <span className="pt-0.5">{s}</span>
+              </li>))}
+          </ol>
+        </EResult>
+        {flags.length > 0 && (
+          <EResult label={t('clin.alerts')}>
+            <div className="flex flex-wrap gap-2">{flags.map((f) => (
+              <span key={f} className="inline-flex items-center gap-1.5 rounded-full bg-emergency/[0.08] px-3 py-1 text-[13px] font-medium capitalize text-emergency">
+                <span className="size-1.5 rounded-full bg-emergency" aria-hidden="true" />{f}</span>))}</div>
+          </EResult>)}
+        {open && (
+          <>
+            {!!rec.important_notes_for_chw?.length && (
+              <div className="px-6 py-5"><ul className={bullets}>{rec.important_notes_for_chw.map((n, i) => <li key={i}>{n}</li>)}</ul></div>)}
+            <EResult label={t('result.careNote')}><p className="whitespace-pre-line leading-relaxed">{r.care_note_en}</p></EResult>
+            {!noMatch && <EResult label={t('result.source')}><p className="text-[13px] leading-relaxed text-ink-2">{rec.key_guideline_references.join(' · ')}</p></EResult>}
+            <div className="px-6 pt-5"><ContextUsed r={r} /></div>
+            <div className="px-6 py-5"><p className="text-[13px] leading-relaxed text-muted">{t('result.guidanceOnly')}</p></div>
+          </>)}
+      </div>
+
+      <div className="flex flex-col gap-4 border-t border-line px-6 py-5">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex min-h-9 items-center self-start text-[15px] font-medium text-accent underline-offset-2 hover:underline">{open ? t('result.showLess') : t('result.showMore')}</button>
+        <ReviewBar chat={chat} />
+      </div>
     </section>
   );
 }

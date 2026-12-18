@@ -98,6 +98,21 @@ describe("public voice input (FR-PUB-03)", () => {
     expect(await res.json()).toMatchObject({ transcript: "child has fever", provider: "fake" });
   });
 
+  const asrCalls = () => h.engine.calls.filter((c) => c.fn === "asr").map((c) => c.req as { language: string; mime: string; bytes: number });
+
+  it("passes the language the person chose to the speech engine, so Hausa, Yorùbá, Igbo and Pidgin are heard as themselves", async () => {
+    h.engine.calls.length = 0;
+    for (const l of ["HA", "YO", "IG", "PCM", "EN"]) expect((await post(clip(l))).status).toBe(200);
+    expect(asrCalls().map((c) => c.language)).toEqual(["ha", "yo", "ig", "pcm", "en"]);
+  });
+
+  it("does not depend on the order of the form fields (the clip may arrive before the language)", async () => {
+    h.engine.calls.length = 0;
+    const fd = new FormData(); fd.set("audio", new Blob([new Uint8Array(400)], { type: "audio/webm" }), "x.webm"); fd.set("language", "HA");
+    expect((await post(fd)).status).toBe(200);
+    expect(asrCalls()).toMatchObject([{ language: "ha", mime: "audio/webm", bytes: 400 }]);
+  });
+
   it("empty speech gives ASR_EMPTY, so the page can offer typing", async () => {
     h.engine.asrImpl = () => ({ text: " ", provider: "fake", model: "f", latency_ms: 1, fallback_used: false, attempts: [], language_hint: "en" });
     try {
@@ -121,5 +136,16 @@ describe("public voice input (FR-PUB-03)", () => {
       expect((await p(clip())).status).toBe(200);
       expect((await p(clip())).status).toBe(429);
     } finally { await lim.deps.unscopedDb.rateCounter.deleteMany({ where: { key: { startsWith: "pub:asr:" } } }); await lim.close(); }
+  });
+
+  it("keeps no raw IP address: the per-IP counters are keyed on a keyed hash (NDPA — an address is personal data)", async () => {
+    const lim = await startHarness({ RATE_LIMIT_ENABLED: "true", PUBLIC_ASR_PER_IP_10MIN: "5" });
+    try {
+      expect((await fetch(`${lim.url}/api/v1/public/asr`, { method: "POST", body: clip() })).status).toBe(200);
+      const rows = await lim.deps.unscopedDb.rateCounter.findMany({ where: { key: { startsWith: "pub:asr:" } } });
+      expect(rows).toHaveLength(1);                                           // the limit still counts per caller...
+      expect(rows[0]!.key).toMatch(/^pub:asr:[0-9a-f]{32}$/);                 // ...but under a hash,
+      expect(rows[0]!.key).not.toMatch(/127\.0\.0\.1|::1|\d+\.\d+\.\d+\.\d+/); // never the address itself
+    } finally { await lim.deps.unscopedDb.rateCounter.deleteMany({ where: { key: { startsWith: "pub:" } } }); await lim.close(); }
   });
 });

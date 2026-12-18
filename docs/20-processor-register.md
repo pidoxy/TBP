@@ -22,14 +22,14 @@ Status reflects engineering configuration, not legal confirmation; a ✅ still n
 
 ## 2. Register (pilot configuration)
 
-The **pilot is English-only, CHW-only, text-first**. Only the rows marked **enabled for pilot** are in the data path; the rest are in the codebase but off.
+The **pilot was scoped English-only, CHW-only, text-first**; the owner has since asked for **patient voice in local languages** ([19 §8](19-dpia.md)), which puts audio in the data path (rows 3–5) and, if the public page is enabled, Turnstile (row 13). Only the rows marked **enabled / required** are in the data path; the rest are in the codebase but off.
 
 | # | Function | Vendor | Role | Enabled for pilot | Data sent | DPA | Region | No-train / zero-retention | Gate |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | LLM (recommend + extract) | **OpenAI** (`gpt-5.6-luna`, fallback `gpt-4o-mini`) | sub-processor | **yes** | minimised case text: symptoms, age/gender, history, allergies, meds — **no name/phone/address** | ⏳ accept OpenAI DPA + zero-data-retention | ⏳ confirm (US default) **[counsel]** cross-border | ⏳ set no-training + ZDR | ⛔→⏳ |
 | 2 | TTS (spoken reply) | **OpenAI** (`gpt-4o-mini-tts`) | sub-processor | **no** (text-first pilot) | AI reply text (no PHI by design) | ⏳ as row 1 | ⏳ | ⏳ | off |
-| 3 | ASR (dictation) | **Intron / Sahara** (`sahara-2.5`) | sub-processor | **optional** (if dictation used; audio discarded after transcription) | audio clip | ⏳ DPA + retention terms | ⏳ confirm | ⏳ no-retention | ⏳ |
-| 4 | LLM / ASR alternate | **Google (Gemini)** | sub-processor | **no** | as rows 1/3 | ⏳ | ⏳ | ⏳ | off |
+| 3 | ASR (dictation, **local-language voice**) | **Intron / Sahara** (`sahara-2.5`) | sub-processor | **required if** dictation, patient voice in a CHW consult, or the public Speak button is used — i.e. for **any** local-language audio ([19 §8](19-dpia.md)); audio discarded after transcription | audio clip (a patient's voice, possibly a child's) | ⏳ DPA + retention terms | ⏳ confirm | ⏳ no-retention, **no voiceprint / no training** | ⏳ |
+| 4 | LLM / ASR alternate | **Google (Gemini)** | sub-processor | **no** by default — **but it is in the ASR fallback order** (Sahara → OpenAI → Gemini → MMS), so it can hear audio unless excluded with `ALLOWED_PROVIDERS` | as rows 1/3 | ⏳ | ⏳ | ⏳ | off — **keep excluded in production unless its DPA is signed** |
 | 5 | ASR local | **MMS** (self-hosted) | — | **no** | audio (stays in our infra) | n/a (self-hosted) | our region | n/a | ✅ when hosted |
 | 6 | OCR | **Tesseract** (self-hosted) | — | **yes** (document text) | document images (stay in our infra) | n/a | our region | n/a | ✅ |
 | 7 | Web hosting | **Vercel** | infrastructure | **yes** | all request traffic (served app) | ⏳ accept Vercel DPA | ⚠️ region `fra1` today ([11]) — confirm NDPA transfer route | n/a | ⏳ |
@@ -38,6 +38,7 @@ The **pilot is English-only, CHW-only, text-first**. Only the rows marked **enab
 | 10 | Object storage | **S3-compatible** (R2 / S3 / MinIO) | infrastructure | **yes** | uploaded documents at rest | ⏳ DPA + encryption | ⏳ confirm region | n/a | ⏳ |
 | 11 | Email | transactional mailer | sub-processor | **yes** | staff email + verification/invite links (no patient PHI) | ⏳ DPA | ⏳ | n/a | ⏳ |
 | 12 | Analytics | GA (optional) | sub-processor | **no** (off until consent) | route names + anonymous counters only, **no PHI** ([08 §7.5]) | ⏳ | ⏳ | n/a | off |
+| 13 | Bot protection (public page only) | **Cloudflare Turnstile** | sub-processor | **no** unless `TURNSTILE_SECRET_KEY` is set — then **yes** for every anonymous visitor to the public page ([19 §8](19-dpia.md), P-14) | challenge token + caller IP; the browser also loads Cloudflare's script | ⏳ accept Cloudflare DPA | ⏳ confirm | n/a | off — **add to the DPA process before enabling** |
 
 ⚠️ **Residency is the critical open item** (DPIA P-4). The default hosting regions above are non-Nigerian; NDPA permits cross-border transfer only under specific conditions. Either host in an adequate/approved region or document a lawful transfer basis **[counsel]** before enabling rows 7–10 with real data.
 
@@ -47,7 +48,8 @@ The **pilot is English-only, CHW-only, text-first**. Only the rows marked **enab
 
 - [ ] Every **enabled** row (1, 3?, 6, 7, 8, 9, 10, 11) has a signed/accepted DPA.
 - [ ] OpenAI configured with **no-training** and **zero/short data-retention**; setting recorded.
-- [ ] If dictation is used, Sahara ASR retention terms accept **no audio retention**.
+- [ ] If dictation, patient voice or the public Speak button is used, **every ASR provider that can receive audio** (rows 3, 4, 5 — and OpenAI, row 1's vendor, when it is the fallback) has terms accepting **no audio retention and no training**; production sets `ALLOWED_PROVIDERS` to exactly those.
+- [ ] If the public page is enabled with bot protection, Cloudflare Turnstile (row 13) has an accepted DPA and a confirmed region.
 - [ ] Database and object-storage **region chosen** (OQ-06) with a documented NDPA transfer basis.
 - [ ] Vercel/Railway regions confirmed or transfer basis documented **[counsel]**.
 - [ ] Any row still ⛔/⏳ at go-live is **disabled by configuration**, not merely unused.
