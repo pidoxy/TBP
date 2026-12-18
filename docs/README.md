@@ -36,6 +36,10 @@ This folder is the single source of truth for what AidCare is, what it was, and 
 | 16 | [Traceability Matrix](16-traceability.md) | See every requirement's status and the test that proves it |
 | 17 | [Cost Model](17-cost-model.md) | Estimate running costs from pilot to a million users |
 | 18 | [Community Health Centre in Lagos Life](18-lagos-life-chc.md) | Run the AidCare game inside Lagos Life and test with real players |
+| 19 | [Data Protection Impact Assessment (DPIA)](19-dpia.md) | Assess the pilot's privacy risk (NDPA 2023 / GAID 2025 / NHA 2014) |
+| 20 | [Processor Register and DPA Status](20-processor-register.md) | Track every third party, what data it gets, and its DPA (release gate) |
+| 21 | [Pilot-Readiness Checklist](21-pilot-readiness-checklist.md) | The single all-true gate before any pilot with real patient data |
+| — | [Runbooks](runbooks/README.md) | Operational procedures (breach response, …) |
 
 ## Identifier conventions
 
