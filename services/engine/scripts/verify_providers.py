@@ -25,6 +25,15 @@ from pathlib import Path
 ENGINE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE_ROOT))
 
+# Load services/engine/.env the same way the service does, so keys "just work" when run locally.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ENGINE_ROOT / ".env", override=False)
+except Exception:  # noqa: BLE001 — dotenv is optional; env may already be exported
+    pass
+# This tool calls providers directly, not the HMAC-protected HTTP API, so the internal key is irrelevant here.
+os.environ.setdefault("ENGINE_INTERNAL_KEY", "verify-providers-local-key")
+
 from aidcare_pipeline.v1.config import Settings          # noqa: E402
 from aidcare_pipeline.v1.llm import LLMError, UsageMeter, build_llm  # noqa: E402
 from aidcare_pipeline.v1.asr_service import AsrService    # noqa: E402
